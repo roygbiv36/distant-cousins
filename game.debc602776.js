@@ -19816,15 +19816,15 @@
     let stop = ear;
     while (ear.prev !== ear.next) {
       const prev = ear.prev;
-      const next = ear.next;
+      const next2 = ear.next;
       if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
-        triangles.push(prev.i, ear.i, next.i);
+        triangles.push(prev.i, ear.i, next2.i);
         removeNode(ear);
-        ear = next.next;
-        stop = next.next;
+        ear = next2.next;
+        stop = next2.next;
         continue;
       }
-      ear = next;
+      ear = next2;
       if (ear === stop) {
         if (!pass2) {
           earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
@@ -36958,12 +36958,12 @@
         break;
       } else {
         const map = container.map;
-        let next = map[id];
-        if (next === void 0) {
-          next = new StructuredUniform(id);
-          addUniform(container, next);
+        let next2 = map[id];
+        if (next2 === void 0) {
+          next2 = new StructuredUniform(id);
+          addUniform(container, next2);
         }
-        container = next;
+        container = next2;
       }
     }
   }
@@ -45125,14 +45125,14 @@ void main() {
       for (let j = 0; j < nv; j++) r[j] = a6[from[j]];
       return R;
     };
-    const went = (S3, K2, nw, to, was, at2) => {
+    const went = (S3, K2, nw, to, was, at3) => {
       const { B, hF } = S3, { A, L } = K2;
       for (let i = 0; i < nw; i++) {
         if (was && was[i] !== i) {
           to[i] = was[i];
           continue;
         }
-        const g = B[at2++];
+        const g = B[at3++];
         if (g === 0) to[i] = i;
         else if (g < 255) to[i] = L[A[i] + g - 1];
         else {
@@ -45141,7 +45141,7 @@ void main() {
         }
       }
       follow2(to, nw);
-      return at2;
+      return at3;
     };
     const left = (S3, nt, to) => {
       const { W: W3, W2: W22 } = S3;
@@ -45308,8 +45308,8 @@ void main() {
     return new Response(new Blob([u4]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
   };
   var K = {};
-  var flat = (B, at2, m2) => {
-    const n = m2.nv, S3 = new Uint8Array(B, at2, n * 18 + m2.ni * 3), u4 = new Uint16Array(n * 10), b6 = new Uint8Array(u4.buffer), I = n > 65535 ? new Uint32Array(m2.ni) : new Uint16Array(m2.ni);
+  var flat = (B, at3, m2) => {
+    const n = m2.nv, S3 = new Uint8Array(B, at3, n * 18 + m2.ni * 3), u4 = new Uint16Array(n * 10), b6 = new Uint8Array(u4.buffer), I = n > 65535 ? new Uint32Array(m2.ni) : new Uint16Array(m2.ni);
     let o = 0;
     for (let k = 0; k < 3; k++) {
       let l = 0;
@@ -45335,8 +45335,8 @@ void main() {
     }
     return { u: u4, b: b6, I };
   };
-  var geom = (B, at2, m2) => {
-    const g = new BufferGeometry(), n = m2.nv, P = new Float32Array(n * 3), N4 = new Int8Array(n * 4), D = new Uint8Array(n * 4), E = new Uint8Array(n * 4), W3 = m2.p && flat(B, at2, m2), u4 = W3 ? W3.u : new Uint16Array(B, at2, n * 10), b6 = W3 ? W3.b : new Uint8Array(B, at2, n * 20);
+  var geom = (B, at3, m2) => {
+    const g = new BufferGeometry(), n = m2.nv, P = new Float32Array(n * 3), N4 = new Int8Array(n * 4), D = new Uint8Array(n * 4), E = new Uint8Array(n * 4), W3 = m2.p && flat(B, at3, m2), u4 = W3 ? W3.u : new Uint16Array(B, at3, n * 10), b6 = W3 ? W3.b : new Uint8Array(B, at3, n * 20);
     for (let i = 0; i < n; i++) {
       for (let k = 0; k < 3; k++) P[i * 3 + k] = m2.lo[k] + u4[i * 10 + k] / 65535 * (m2.hi[k] - m2.lo[k]);
       const o = i * 20;
@@ -45351,7 +45351,7 @@ void main() {
     g.setAttribute("aN", new BufferAttribute(N4, 4, true));
     g.setAttribute("aC", new BufferAttribute(D, 4, true));
     g.setAttribute("aE", new BufferAttribute(E, 4, true));
-    const I = W3 ? W3.I : n > 65535 ? new Uint32Array(B, at2 + n * 20, m2.ni) : new Uint16Array(B, at2 + n * 20, m2.ni);
+    const I = W3 ? W3.I : n > 65535 ? new Uint32Array(B, at3 + n * 20, m2.ni) : new Uint16Array(B, at3 + n * 20, m2.ni);
     g.setIndex(new BufferAttribute(I, 1));
     g.boundingBox = new Box3(V(...m2.lo), V(...m2.hi));
     g.boundingSphere = g.boundingBox.getBoundingSphere(new Sphere());
@@ -45889,6 +45889,63 @@ void dust(inout Stuff s,vec3 p,vec3 n,vec3 c,float k){float d=k*clamp(n.y*.55+.2
   }
 
   // src/gfx.js
+  var herdF = new three_module_exports.Frustum();
+  var herdM = new three_module_exports.Matrix4();
+  var herdP = new Float32Array(24);
+  var herdEye = (cam) => {
+    herdF.setFromProjectionMatrix(herdM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    herdF.planes.forEach((p, i) => {
+      herdP[i * 4] = p.normal.x;
+      herdP[i * 4 + 1] = p.normal.y;
+      herdP[i * 4 + 2] = p.normal.z;
+      herdP[i * 4 + 3] = p.constant;
+    });
+    return herdP;
+  };
+  var herdMeets = (P, x, y, z, r) => {
+    for (let k = 0; k < 24; k += 4) if (P[k] * x + P[k + 1] * y + P[k + 2] * z + P[k + 3] < -r) return false;
+    return true;
+  };
+  var herd = (M5, n, g, at3) => {
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    const b6 = g.boundingSphere, o = b6.center, c3 = new Float32Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const j = i * 16, s = Math.max(Math.hypot(M5[j], M5[j + 1], M5[j + 2]), Math.hypot(M5[j + 4], M5[j + 5], M5[j + 6]), Math.hypot(M5[j + 8], M5[j + 9], M5[j + 10]));
+      for (let k = 0; k < 3; k++) c3[i * 4 + k] = M5[j + k] * o.x + M5[j + 4 + k] * o.y + M5[j + 8 + k] * o.z + M5[j + 12 + k];
+      c3[i * 4 + 3] = b6.radius * s * 1.25 + 0.3;
+    }
+    return { n, max: n, ix: null, M: M5, at: at3, c: c3, v: 0 };
+  };
+  var herdSift = (m2, P) => {
+    const a6 = m2.userData.all, c3 = a6.c, ix = a6.ix, W3 = m2.userData.was ||= { l: new Uint32Array(a6.max), n: -1, v: -1 }, l = W3.l;
+    let n = 0, same = W3.v === a6.v;
+    for (let q3 = 0; q3 < a6.n; q3++) {
+      const i = ix ? ix[q3] : q3, k = i * 4;
+      if (P && !herdMeets(P, c3[k], c3[k + 1], c3[k + 2], c3[k + 3])) continue;
+      if (l[n] !== i) {
+        l[n] = i;
+        same = false;
+      }
+      n++;
+    }
+    if (same && n === W3.n) return;
+    W3.n = n;
+    W3.v = a6.v;
+    m2.count = n;
+    if (!n) return;
+    const put = (t, S3, w) => {
+      const D = t.array;
+      for (let q3 = 0; q3 < n; q3++) {
+        const o = q3 * w, i = l[q3] * w;
+        for (let k = 0; k < w; k++) D[o + k] = S3[i + k];
+      }
+      t.clearUpdateRanges();
+      t.addUpdateRange(0, n * w);
+      t.needsUpdate = true;
+    };
+    put(m2.instanceMatrix, a6.M, 16);
+    for (const [name2, S3, w] of a6.at) put(m2.geometry.attributes[name2], S3, w);
+  };
   var u2 = (v) => ({ value: v });
   var m4 = () => new three_module_exports.Matrix4();
   var v42 = (...a6) => new three_module_exports.Vector4(...a6);
@@ -45921,6 +45978,8 @@ void dust(inout Stuff s,vec3 p,vec3 n,vec3 c,float k){float d=k*clamp(n.y*.55+.2
     uWet: u2(v42(0, 0, 17, 3)),
     uUnder: u2(0),
     uCaus: u2(null),
+    /** evening: 0 or 1. The house puts its lights on */
+    uEve: u2(0),
     uWatA: u2(V(0.085, 0.015, 0.018)),
     uWatC: u2(C(8e-3, 0.19, 0.215)),
     uLamp: u2([v42(0, -9999, 0, 0), v42(0, -9999, 0, 0)]),
@@ -46013,6 +46072,7 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
   var Gfx = class {
     constructor(cv2) {
       const R = this.R = new three_module_exports.WebGLRenderer({ canvas: cv2, antialias: false, powerPreference: "high-performance", stencil: false, depth: false });
+      R.debug.checkShaderErrors = /[?&]check\b/.test(globalThis.location?.search || "");
       R.autoClear = false;
       R.info.autoReset = false;
       R.outputColorSpace = three_module_exports.LinearSRGBColorSpace;
@@ -46038,13 +46098,14 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
       });
       this.dome = new three_module_exports.Mesh(new three_module_exports.SphereGeometry(1, 48, 24), new three_module_exports.RawShaderMaterial({ glslVersion: three_module_exports.GLSL3, vertexShader: DOMEV, fragmentShader: DOME, uniforms: U, side: three_module_exports.BackSide, depthWrite: false, depthFunc: three_module_exports.LessEqualDepth }));
       this.dome.frustumCulled = false;
-      this.dome.renderOrder = 50;
+      this.dome.renderOrder = 1e3;
       this.scene.add(this.dome);
       this.post();
       this.net();
     }
     /** the light of an hour (light.js) */
     hour(q3) {
+      U.uEve.value = q3.eve || 0;
       U.uSunD.value.set(...q3.dir).normalize();
       U.uSunC.value.setRGB(...q3.sunC);
       U.uSkyC.value.setRGB(...q3.skyC);
@@ -46064,7 +46125,9 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
     /** put something in the world, with a shadow in the maps l (0 closest .. 3 the whole yard) */
     add(m2, l = [0, 1, 2], to = this.scene, geo2 = null, from = 2) {
       to.add(m2);
-      if (m2.material.shadow && l.length) {
+      if (m2.userData.all) {
+        if (m2.material.shadow) m2.userData.shs = l.map((i) => this.herdTwin(m2, i, geo2 && i >= from ? geo2 : m2.geometry));
+      } else if (m2.material.shadow && l.length) {
         const near3 = geo2 ? l.filter((i) => i < from) : l, far = geo2 ? l.filter((i) => i >= from) : [];
         if (near3.length) m2.userData.sh = this.twin(m2, near3, m2.geometry);
         if (far.length) m2.userData[near3.length ? "sh2" : "sh"] = this.twin(m2, far, geo2);
@@ -46088,17 +46151,54 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
       this.cast.add(t);
       return t;
     }
+    /** a herd has one stand-in for each map, for each map needs others of them */
+    herdTwin(m2, i, geo2) {
+      const a6 = m2.userData.all, g = new three_module_exports.BufferGeometry(), own = a6.at.map((q3) => q3[0]);
+      for (const [k, v] of Object.entries(geo2.attributes)) if (!own.includes(k)) g.setAttribute(k, v);
+      g.setIndex(geo2.index);
+      for (const [k, , w] of a6.at) g.setAttribute(k, new three_module_exports.InstancedBufferAttribute(new Float32Array(a6.max * w), w));
+      const t = new three_module_exports.InstancedMesh(g, m2.material.shadow, a6.max);
+      t.userData = { all: a6 };
+      t.count = 0;
+      t.frustumCulled = false;
+      t.matrixAutoUpdate = t.matrixWorldAutoUpdate = false;
+      t.matrixWorld = m2.matrixWorld;
+      t.layers.disableAll();
+      t.layers.enable(i + 1);
+      this.cast.add(t);
+      return t;
+    }
+    /** all herds, sorted for this eye. No eye, or this.whole: nobody is left out */
+    herds(cam) {
+      const P = cam && !this.whole ? herdEye(cam) : null;
+      for (const s of [this.scene, this.glass]) for (const m2 of s.children) if (m2.userData.all && m2.visible) herdSift(m2, P);
+    }
+    /** the same for the shadow map i, and the tiles of grass that cannot reach into it */
+    herdCast(cam, i) {
+      const P = this.whole ? null : herdEye(cam);
+      for (const t of this.cast.children) {
+        const d2 = t.userData;
+        if (d2.f !== this.fr || !(t.layers.mask >> i + 1 & 1)) continue;
+        if (d2.all) herdSift(t, P);
+        else if (d2.ball) t.visible = !P || herdMeets(P, d2.ball.x, d2.ball.y, d2.ball.z, d2.ball.w);
+      }
+    }
     drop(m2) {
       m2.removeFromParent();
+      for (const t of m2.userData.shs || []) t.removeFromParent();
       m2.userData.sh?.removeFromParent();
       m2.userData.sh2?.removeFromParent();
     }
-    shadows(at2) {
+    shadows(at3) {
       const R = this.R, S3 = U.uSunD.value, q3 = V(), B = new three_module_exports.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
       this.scene.traverseVisible((o) => {
         const t = o.userData.sh, s = o.userData.sh2;
-        if (t) t.userData.f = this.fr;
+        if (t) {
+          t.userData.f = this.fr;
+          t.userData.ball = o.userData.ball;
+        }
         if (s) s.userData.f = this.fr;
+        if (o.userData.shs) for (const w of o.userData.shs) w.userData.f = this.fr;
       });
       for (const t of this.cast.children) if (!t.userData.keep) t.visible = t.userData.f === this.fr;
       const f = V(0, 0, -1).transformDirection(this.cam.matrixWorld);
@@ -46110,7 +46210,7 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
         c3.dirty = false;
         const cam = c3.cam;
         if (i === 3) cam.position.set(...this.mid || [0, 0, 900]);
-        else cam.position.copy(at2).addScaledVector(f, i ? c3.r * 0.55 : 0);
+        else cam.position.copy(at3).addScaledVector(f, i ? c3.r * 0.55 : 0);
         cam.up.set(0, 1, 0);
         cam.position.addScaledVector(S3, c3.d);
         q3.copy(cam.position).sub(S3);
@@ -46120,6 +46220,7 @@ void main(){${o.sfs || ""}}`, colorWrite: false });
         q3.copy(cam.position).applyMatrix4(iv);
         cam.position.add(V(-(q3.x - Math.floor(q3.x / tx) * tx), -(q3.y - Math.floor(q3.y / tx) * tx), 0).applyMatrix4(rot));
         cam.updateMatrixWorld();
+        this.herdCast(cam, i);
         R.setRenderTarget(c3.rt);
         R.clear(true, true, false);
         R.render(this.cast, cam);
@@ -46210,7 +46311,7 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
       U.uRes.value.set(w, h, 1 / w, 1 / h);
     }
     /** what a mirror and a drop see: six pictures of the world from one place. In the dark things with userData.dry are left out (the water itself) */
-    probe(at2, n = 256) {
+    probe(at3, n = 256) {
       const R = this.R, old = U.uCam.value.clone(), was = U.uUnder.value, hid = [];
       if (!this.cube) {
         this.cube = new three_module_exports.WebGLCubeRenderTarget(n, { ...F11, generateMipmaps: true, minFilter: three_module_exports.LinearMipmapLinearFilter });
@@ -46223,7 +46324,7 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
         });
       }
       U.uEnv.value = this.blank ||= this.black();
-      U.uCam.value.copy(at2);
+      U.uCam.value.copy(at3);
       U.uUnder.value = 0;
       this.scene.traverse((o) => {
         if (o.userData.dry && o.visible) {
@@ -46231,8 +46332,9 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
           hid.push(o);
         }
       });
+      this.herds(null);
       this.pc.forEach((m2, i) => {
-        m2.position.copy(at2);
+        m2.position.copy(at3);
         m2.updateMatrixWorld();
         m2.matrixWorldInverse.copy(m2.matrixWorld).invert();
         R.setRenderTarget(this.cube, i);
@@ -46251,15 +46353,74 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
       t.needsUpdate = true;
       return t;
     }
-    warm() {
-      const R = this.R;
+    /** before the first picture: every program made ready, and then each used once by itself with a breath in between. All of them at once would stop even the light on the loading picture for seconds, for the chip does nothing else meanwhile */
+    async warm() {
+      const R = this.R, gl = R.getContext(), cam = this.cam, P = Object.values(this).filter((m2) => m2 && m2.isRawShaderMaterial), qs3 = new three_module_exports.Scene(), qg = new three_module_exports.PlaneGeometry(2, 2);
+      for (const m2 of P) {
+        const k = new three_module_exports.Mesh(qg, m2);
+        k.frustumCulled = false;
+        qs3.add(k);
+      }
       R.setRenderTarget(this.rt);
-      const w = [R.compileAsync(this.scene, this.cam), R.compileAsync(this.cast, this.cam), R.compileAsync(this.glass, this.cam)];
+      const w = [R.compileAsync(this.scene, cam), R.compileAsync(this.cast, cam), R.compileAsync(this.glass, cam), R.compileAsync(qs3, cam), R.compileAsync(this.cauS, this.cauC)];
       R.setRenderTarget(null);
-      return Promise.all(w).catch(() => {
+      await Promise.all(w).catch(() => {
       });
+      const done = async () => {
+        const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();
+        if (!f) return;
+        for (let i = 0; i < 120; i++) {
+          await new Promise((r) => setTimeout(r, i ? 4 : 0));
+          if (gl.clientWaitSync(f, 0, 0) !== gl.TIMEOUT_EXPIRED) break;
+        }
+        gl.deleteSync(f);
+      };
+      const kinds = (sc) => {
+        const M5 = /* @__PURE__ */ new Map();
+        sc.traverse((o) => {
+          if (!o.isMesh || !o.material) return;
+          const g = R.properties.get(o.material).currentProgram, k = (g ? g.id : o.material.uuid) + Object.keys(o.geometry.attributes).join() + (o.instanceColor ? "c" : "");
+          if (!M5.has(k)) M5.set(k, o);
+        });
+        return [...M5.values()];
+      };
+      const once = async (sc, o, c3, rt, face) => {
+        const was = [c3.layers.mask, o.layers.mask, o.frustumCulled, o.count], up2 = [];
+        for (let q3 = o; q3; q3 = q3.parent) if (!q3.visible) {
+          q3.visible = true;
+          up2.push(q3);
+        }
+        c3.layers.mask = 1 << 30;
+        o.layers.mask = 1 << 30;
+        o.frustumCulled = false;
+        if (o.isInstancedMesh) o.count = 1;
+        R.setRenderTarget(rt, face);
+        R.render(sc, c3);
+        R.setRenderTarget(null);
+        [c3.layers.mask, o.layers.mask, o.frustumCulled] = was;
+        if (o.isInstancedMesh) o.count = was[3];
+        for (const q3 of up2) q3.visible = false;
+        await done();
+      };
+      try {
+        R.setRenderTarget(this.cau);
+        R.render(this.cauS, this.cauC);
+        await done();
+        const S3 = kinds(this.scene);
+        for (const o of S3) await once(this.scene, o, cam, this.rt, 0);
+        for (const o of kinds(this.cast)) await once(this.cast, o, this.casc[0].cam, this.casc[0].rt, 0);
+        for (const o of kinds(this.glass)) await once(this.glass, o, cam, this.rt, 0);
+        for (const [m2, t] of [[this.pCopy, this.bk], [this.pAO, this.A[0]], [this.pBl, this.A[1]], [this.pVol, this.vo], [this.pDown, this.L[0]], [this.pUp, this.L[1]], [this.pHalf, this.hf], [this.pDof, this.df], [this.pOut, null]]) if (m2) {
+          draw(R, m2, t);
+          await done();
+        }
+      } catch (e2) {
+        console.log("> warm", e2.message);
+      }
+      R.setRenderTarget(null);
     }
-    render(at2) {
+    render(at3) {
       const R = this.R, cam = this.cam, o = this.o, w = this.w, h = this.h;
       this.fr++;
       R.info.reset();
@@ -46281,7 +46442,7 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
           off.push(m2);
         }
       }
-      this.shadows(at2);
+      this.shadows(at3);
       if (!this.probed) this.probe(this.probeAt || e2);
       const hid = [];
       if (U.uUnder.value > 0.5 && this.outside) {
@@ -46290,6 +46451,7 @@ uniform sampler2DShadow uS0,uS1,uS2,uS3;in vec2 q;out vec4 o;uniform sampler2D d
           hid.push(m2);
         }
       }
+      this.herds(cam);
       R.setRenderTarget(this.rt);
       R.clear(true, true, false);
       R.render(this.scene, cam);
@@ -46403,6 +46565,7 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
     },
     /* after sunset is near: the light comes in low and red over the fence, and everything away from it is blue */
     dusk: {
+      eve: 1,
       dir: sun(-118, 7.5),
       sunC: [4.7, 2.05, 0.7],
       skyC: [0.44, 0.47, 0.88],
@@ -46790,7 +46953,7 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
       this.beds[n] = g;
     }
     /** one sound, at a place in the world or right here. Never the same take twice in a row */
-    say(what, at2, k = 1) {
+    say(what, at3, k = 1) {
       const m2 = MAP[what];
       if (!m2 || !this.A || this.A.state !== "running") return;
       const [n, loud, a6, b6, gap, from = 0, to = 99] = m2, B = this.B[n], now2 = this.A.currentTime;
@@ -46804,8 +46967,8 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
       s.buffer = B;
       s.playbackRate.value = lerp2(a6, b6, Math.random());
       let q3 = loud * k;
-      if (at2) {
-        const c3 = this.G.gfx.cam, r = V().copy(at2).sub(c3.position), d2 = r.length(), x = r.applyQuaternion(c3.quaternion.clone().invert()).x / (d2 || 1);
+      if (at3) {
+        const c3 = this.G.gfx.cam, r = V().copy(at3).sub(c3.position), d2 = r.length(), x = r.applyQuaternion(c3.quaternion.clone().invert()).x / (d2 || 1);
         q3 *= 1 / (1 + (d2 / 9) ** 2);
         if (p) p.pan.value = clamp2(x * 0.7, -0.8, 0.8);
       }
@@ -46852,7 +47015,7 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
         this.frog();
       }
       const under = this.G.U.uUnder.value > 0.5 ? 1 : 0;
-      this.wet = damp2(this.wet, under, 5, dt);
+      this.wet = damp2(this.wet, this.deaf ? 1 : under, 5, dt);
       this.out.gain.value = this.G.set.vol;
       this.air.frequency.value = lerp2(16e3, 420, this.wet);
       for (const n in this.beds) this.beds[n].gain.value = lerp2(BEDS[n][1], BEDS[n][0], this.wet) * (this.night ? { bed_peeper: 3, bed_meadow: 0.35 }[n] ?? 1 : 1);
@@ -46941,7 +47104,7 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
  vec3 ms=mix(vec3(.016,.062,.010),vec3(.095,.235,.022),smoothstep(.3,.75,dA.b))*mix(.8,1.35,dB.a);
  /* the lawn from far off: stripes where the mower went, clover, a few dry places */ float st=sin(q.x*.0476+.8+.25*sin(q.y*.004))*.5+.5;st=smoothstep(.30,.70,st);vec3 lw=mix(vec3(.080,.235,.016),vec3(.150,.340,.026),st);lw=mix(lw,vec3(.045,.185,.030),smoothstep(.55,.66,dC.b)*.75);lw=mix(lw,vec3(.26,.30,.045),smoothstep(.64,.74,dC.r)*.45);/* the wild part: fresh and blue green in the wet places, gold and rose where it has gone to seed */ float wi=wild(q);vec3 ww=mix(vec3(.085,.215,.026),vec3(.036,.150,.034),smoothstep(.40,.62,dC.b));ww=mix(ww,vec3(.200,.235,.042),smoothstep(.50,.72,dC.r)*.70);ww=mix(ww,vec3(.215,.170,.080),smoothstep(.58,.74,texture(uDet,q*.0047+.21).g)*.45);ww*=.62+.75*texture(uDet,q*.034).g;lw=mix(lw,ww,wi);lw*=.80+.45*texture(uDet,q*.021).g;vec3 under=vec3(.030,.055,.010);vec3 gl=mix(under,lw,smoothstep(110.,420.,dl));/* the path: bare earth, pale where it is dry, and many feet have kept it so */ {float tk=(1.-smoothstep(9.,27.,abs(q.x-track(q.y))+5.*sin(q.y*.05)+9.*(texture(uDet,q*.019).b-.5)))*smoothstep(56.,66.,q.y)*step(q.y,1720.);vec3 ea=mix(vec3(.205,.120,.060),vec3(.400,.270,.150),texture(uDet,q*.047).g);ea*=.80+.40*texture(uDet,q*.21).b;gl=mix(gl,ea,tk*.92);}
  vec3 al=mix(so,ms,mo);al=mix(al,gl,gr);float wet=c.a*(1.-gr)*.8*smoothstep(.2,.5,c.a);float ao=mix(.55+.45*hh,1.,gr);if(gr>.5)n=normalize(mix(n,vec3(0,1,0),.6));Stuff s=stuff(al,mix(.92,.75,gr),ao);s.wet=wet*(1.-mo);s.sheen=ms*mo*.5+lw*gr*.35*smoothstep(110.,420.,dl);s.fuzz=.6;vec3 v=normalize(uCam-vP);put(lit(s,vP,n,v,sunAt(vP,n)),vP);` });
-      const ring = (n, hole) => {
+      const ring2 = (n, hole) => {
         const g = new three_module_exports.BufferGeometry(), P = [], I = [];
         for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) P.push(i / n * 2 - 1, 0, j / n * 2 - 1);
         const W3 = n + 1;
@@ -46958,8 +47121,9 @@ vec2 waveS(vec2 p,float t){return waveH(p,t).xy;}`;
       this.L = [26, 78, 234, 702, 2106, 6318].map((r, i) => {
         const n = i > 3 ? 90 : 156, cell = 2 * r / n, M5 = m2.clone();
         M5.uniforms = { ...m2.uniforms, uGrid: { value: new three_module_exports.Vector4(0, 0, r, i * i * 0.012) } };
-        const k = new three_module_exports.Mesh(ring(n, i ? 0.318 : 0), M5);
+        const k = new three_module_exports.Mesh(ring2(n, i ? 0.318 : 0), M5);
         k.frustumCulled = false;
+        k.renderOrder = 400 + i;
         G2.gfx.scene.add(k);
         return { k, r, cell: cell * (i ? 1 : 1), u: M5.uniforms.uGrid.value };
       });
@@ -47040,6 +47204,8 @@ float sh=sunAt(vP,n);`;
     m2.geometry.setAttribute("aI", new three_module_exports.InstancedBufferAttribute(A, 4));
     m2.computeBoundingSphere();
     if (o.cull === false) m2.frustumCulled = false;
+    if (o.order) m2.renderOrder = o.order;
+    if (L.length > 1 && !o.moves) m2.userData.all = herd(m2.instanceMatrix.array.slice(), L.length, m2.geometry, [["aI", A.slice(), 4]]);
     G2.gfx.add(m2, o.sh || [0, 1, 2]);
     return m2;
   }
@@ -47108,8 +47274,8 @@ float sh=sunAt(vP,n);`;
       return this;
     }
     /** a leaf or petal. at: where it starts, dir: which way it sets off, up: which side is its face. len, w (half width at the widest), shape(t) 0..1, bend: how far it turns down on its way (radians), fold: how much its halves are lifted, curl: turned under across, wave: [how many, how deep] along the rim, tooth: [how many, how deep], cup */
-    leaf(at2, dir, upv, o) {
-      const nv = o.nv || 10, nu = o.nu || 4, L = o.len, W3 = o.w, kind = o.kind ?? KIND.leaf, sh = o.shape || ((t) => Math.pow(sin(PI * Math.pow(t, 0.72)), 0.8)), col = typeof o.col === "function" ? o.col : () => o.col, thru = o.thru ?? 0.7, rough = o.rough ?? 0.45, s0 = this.n, f = dir.clone().normalize(), n = upv.clone().addScaledVector(f, -upv.dot(f)).normalize(), s = V().crossVectors(f, n), p = at2.clone(), st = L / nv, Q5 = [];
+    leaf(at3, dir, upv, o) {
+      const nv = o.nv || 10, nu = o.nu || 4, L = o.len, W3 = o.w, kind = o.kind ?? KIND.leaf, sh = o.shape || ((t) => Math.pow(sin(PI * Math.pow(t, 0.72)), 0.8)), col = typeof o.col === "function" ? o.col : () => o.col, thru = o.thru ?? 0.7, rough = o.rough ?? 0.45, s0 = this.n, f = dir.clone().normalize(), n = upv.clone().addScaledVector(f, -upv.dot(f)).normalize(), s = V().crossVectors(f, n), p = at3.clone(), st = L / nv, Q5 = [];
       const bend = typeof o.bend === "function" ? o.bend : () => o.bend || 0, twist = o.twist || 0;
       for (let j = 0; j <= nv; j++) {
         const t = j / nv;
@@ -47164,7 +47330,7 @@ float sh=sunAt(vP,n);`;
       return this;
     }
     /** turned on a lathe: prof [[r, y], ..], about an axis at `at` */
-    turn(at2, prof, o = {}) {
+    turn(at3, prof, o = {}) {
       const S3 = o.sides || 32, K2 = prof.length, s0 = this.n, col = typeof o.col === "function" ? o.col : () => o.col, kind = o.kind ?? KIND.solid, q3 = o.q;
       for (let k = 0; k < K2; k++) {
         const [r, y] = prof[k], p0 = prof[max(0, k - 1)], p1 = prof[Math.min(K2 - 1, k + 1)];
@@ -47180,7 +47346,7 @@ float sh=sunAt(vP,n);`;
             d.applyQuaternion(q3);
             e.applyQuaternion(q3);
           }
-          d.add(at2);
+          d.add(at3);
           this.pt(d, e, col(k / (K2 - 1), w), typeof o.thru === "function" ? o.thru(k / (K2 - 1)) : o.thru ?? 0, i / S3 * 2 - 1, k / (K2 - 1), kind, o.rough ?? 0.6, o.ao ? o.ao(k / (K2 - 1)) : 1);
         }
       }
@@ -47191,13 +47357,13 @@ float sh=sunAt(vP,n);`;
       return this;
     }
     /** a small ball or egg */
-    ball(at2, r, o = {}) {
+    ball(at3, r, o = {}) {
       const K2 = o.rings || 7, pr = [];
       for (let i = 0; i <= K2; i++) {
         const t = i / K2 * PI;
         pr.push([sin(t) * r * (o.wx || 1), -cos(t) * r * (o.wy || 1)]);
       }
-      return this.turn(at2, pr, { sides: o.sides || 10, ...o });
+      return this.turn(at3, pr, { sides: o.sides || 10, ...o });
     }
     /** put another heap in, moved */
     put(H2, M5) {
@@ -47249,13 +47415,14 @@ float sh=sunAt(vP,n);`;
     constructor(G2) {
       this.G = G2;
       const R = rng(41);
-      const m2 = this.m = mat({ name: "grass", side: three_module_exports.DoubleSide, vh: LANDG + `in vec3 position;in vec4 aB,aD;uniform vec4 uTile;out vec3 vO,vM;out vec4 vC,vU;out vec2 vW;`, vs: `vec2 q=uTile.xy+aB.xy*uTile.z;vec4 cv=coverAt(q);float keep=step(.42+.3*aD.w,cv.g);float dl=length(q-uCam.xz);keep*=smoothstep(uTile.w,uTile.w*.82,dl+aD.w*uTile.w*.15);
-  /* the mower does not come close to the bricks: there it is tall and goes to seed */ float ed=smoothstep(26.,0.,q.y-60.)*smoothstep(330.,250.,abs(q.x));float wi=wild(q),hi_=wi*(.35+.65*texture(uDet,q*.0062).g*1.5);/* tussocks: it stands in clumps, with low places between */ float tu=smoothstep(.40,.66,texture(uDet,q*.017+.37).r);hi_*=mix(.38,1.45,tu);float tk=mix(1.,smoothstep(9.,27.,abs(q.x-track(q.y))+5.*sin(q.y*.05)),smoothstep(56.,66.,q.y)*step(q.y,1700.));keep*=step(.80*(1.-tk),aB.w);ed*=tk;float hgt=mix(.42,1.,tk)*aD.x*(1.+ed*1.7*aD.w*(1.-wi)+hi_*(1.4+3.9*aD.w*aD.w))*keep;float st=smoothstep(.30,.70,sin(q.x*.0476+.8+.25*sin(q.y*.004))*.5+.5);
-  float t=position.y,a=aB.z;vec2 d=vec2(cos(a),sin(a));/* the mower lays the blades over, one lane this way and the next that way */ vec2 ln=normalize(d*aD.y+vec2(0.,(st-.5)*1.5*(1.-ed)*(1.-wi))+uWind.xy*.15);float bend=(.35+.9*aB.w)*(1.+ed*.3);float w=aD.z*(1.+.55*wi)*(1.-t*t*.94)*(.72+.6*t*(1.-t))*keep;
+      const m2 = this.m = mat({ name: "grass", side: three_module_exports.DoubleSide, vh: LANDG + `in vec3 position;in vec4 aB,aD;uniform vec4 uTile,uThin;out vec3 vO,vM;out vec4 vC,vU;out vec2 vW;`, vs: `vec2 q=uTile.xy+aB.xy*uTile.z;float dl=length(q-uCam.xz);/* further off fewer of them stand, and those are wider: the first so many, for they were thrown down in any order */ float F_=mix(1.,uThin.y,smoothstep(uThin.z,uThin.w,dl)),keep=smoothstep(uTile.w,uTile.w*.82,dl+aD.w*uTile.w*.15)*smoothstep(F_*1.18,F_,float(gl_InstanceID)/uThin.x);if(keep>.004)keep*=step(.42+.3*aD.w,coverAt(q).g);float tk=1.;if(keep>.004){tk=mix(1.,smoothstep(9.,27.,abs(q.x-track(q.y))+5.*sin(q.y*.05)),smoothstep(56.,66.,q.y)*step(q.y,1700.));keep*=step(.80*(1.-tk),aB.w);}
+  /* whoever is not there has not looked anything up yet, and is done */ P=vec3(q.x,-90.,q.y);N=vec3(0.,1.,0.);vO=P;vM=N;vC=vec4(0.);vU=vec4(0.);vW=vec2(0.);if(keep>.004){
+  /* the mower does not come close to the bricks: there it is tall and goes to seed */ float ed=smoothstep(26.,0.,q.y-60.)*smoothstep(330.,250.,abs(q.x));float wi=wild(q),hi_=wi*(.35+.65*texture(uDet,q*.0062).g*1.5);/* tussocks: it stands in clumps, with low places between */ float tu=smoothstep(.40,.66,texture(uDet,q*.017+.37).r);hi_*=mix(.38,1.45,tu);ed*=tk;float hgt=mix(.42,1.,tk)*aD.x*(1.+ed*1.7*aD.w*(1.-wi)+hi_*(1.4+3.9*aD.w*aD.w))*keep;float st=smoothstep(.30,.70,sin(q.x*.0476+.8+.25*sin(q.y*.004))*.5+.5);
+  float t=position.y,a=aB.z;vec2 d=vec2(cos(a),sin(a));/* the mower lays the blades over, one lane this way and the next that way */ vec2 ln=normalize(d*aD.y+vec2(0.,(st-.5)*1.5*(1.-ed)*(1.-wi))+uWind.xy*.15);float bend=(.35+.9*aB.w)*(1.+ed*.3);float w=aD.z*(1.+.55*wi)*(1.-t*t*.94)*(.72+.6*t*(1.-t))*keep/F_;
   vec3 base=vec3(q.x,landH(q)-.25,q.y);float th=bend*t;vec3 c=base+vec3(ln.x*hgt*(1.-cos(th))/max(bend,.1),hgt*sin(th)/max(bend,.1),ln.y*hgt*(1.-cos(th))/max(bend,.1));vec3 side=vec3(-d.y,0.,d.x);vec3 up=vec3(ln.x*sin(th),cos(th),ln.y*sin(th));vec3 fn=normalize(cross(side,up));
   P=c+side*position.x*w+fn*abs(position.x)*w*.55;P+=sway(q,t,hgt*.22,aB.w*6.28);P+=aside(P,smoothstep(0.,.3,t));N=normalize(fn-side*position.x*.55);
-  vO=P;vM=N;float hu=aD.w;vec3 lo=vec3(.010,.052,.014),hi=mix(vec3(.052,.215,.020),vec3(.110,.300,.022),hu);hi=mix(hi,vec3(.120,.355,.028),st*.35*(1.-wi));{vec2 dq=q*.0031;/* three kinds of grass in great patches: blue fescue, deep green rye, and what has gone to gold and rose */ vec4 pa=texture(uDet,dq),pb=texture(uDet,q*.0013+.37);float bl=smoothstep(.46,.56,pa.b*.6+pb.b*.4),go=smoothstep(.50,.60,pa.r*.55+pb.r*.45)*(1.-bl*.7);hi=mix(hi,mix(vec3(.022,.135,.075),vec3(.050,.215,.125),hu),wi*bl*.88);hi=mix(hi,mix(vec3(.360,.300,.055),vec3(.420,.235,.110),step(.7,hu)),wi*go*smoothstep(.15,.9,t)*.82);/* the sun from above: the tips shine, the foot is deep */ hi*=.62+.72*smoothstep(.25,1.,t);}hi=mix(hi,vec3(.40,.36,.10),step(.965,fract(hu*7.31))*.85);vC=vec4(mix(lo,hi,smoothstep(0.,.55,t)),.85);vU=vec4(position.x,t,2.,.42);vW=vec2(mix(.35,1.,smoothstep(0.,.5,t)),0.);`, fh: "in vec3 vO,vM;in vec4 vC,vU;in vec2 vW;" + M32, fs: FS + "put(lit(s,vP,n,v,sh),vP);" });
-      this.R = [[72, 18, 330, 6, 1, 1], [230, 46, 900, 4, 1, 1.35], [640, 128, 1500, 2, 1, 3]].map(([r, tile, n, nv, nu, wide], q3) => {
+  vO=P;vM=N;float hu=aD.w;vec3 lo=vec3(.010,.052,.014),hi=mix(vec3(.052,.215,.020),vec3(.110,.300,.022),hu);hi=mix(hi,vec3(.120,.355,.028),st*.35*(1.-wi));{vec2 dq=q*.0031;/* three kinds of grass in great patches: blue fescue, deep green rye, and what has gone to gold and rose */ vec4 pa=texture(uDet,dq),pb=texture(uDet,q*.0013+.37);float bl=smoothstep(.46,.56,pa.b*.6+pb.b*.4),go=smoothstep(.50,.60,pa.r*.55+pb.r*.45)*(1.-bl*.7);hi=mix(hi,mix(vec3(.022,.135,.075),vec3(.050,.215,.125),hu),wi*bl*.88);hi=mix(hi,mix(vec3(.360,.300,.055),vec3(.420,.235,.110),step(.7,hu)),wi*go*smoothstep(.15,.9,t)*.82);/* the sun from above: the tips shine, the foot is deep */ hi*=.62+.72*smoothstep(.25,1.,t);}hi=mix(hi,vec3(.40,.36,.10),step(.965,fract(hu*7.31))*.85);vC=vec4(mix(lo,hi,smoothstep(0.,.55,t)),.85);vU=vec4(position.x,t,2.,.42);vW=vec2(mix(.35,1.,smoothstep(0.,.5,t)),0.);}`, fh: "in vec3 vO,vM;in vec4 vC,vU;in vec2 vW;" + M32, fs: FS + "put(lit(s,vP,n,v,sh),vP);" });
+      this.R = [[72, 18, 330, 6, 1, 1, [0.6, 36, 72]], [230, 46, 900, 4, 1, 1.35, [0.62, 90, 230]], [640, 128, 1500, 2, 1, 3, [0.5, 220, 640]]].map(([r, tile, n, nv, nu, wide, thin], q3) => {
         const [P, I] = blade(nv, nu), g = new three_module_exports.InstancedBufferGeometry(), A = new Float32Array(n * 4), B = new Float32Array(n * 4);
         for (let i = 0; i < n; i++) {
           const x = R(), z = R();
@@ -47270,16 +47437,20 @@ float sh=sunAt(vP,n);`;
         const k = Math.ceil(r / tile) * 2 + 1, T_ = [];
         for (let i = 0; i < k * k; i++) {
           const M5 = m2.clone();
-          M5.uniforms = { ...m2.uniforms, uTile: { value: new three_module_exports.Vector4(0, 0, tile, r) } };
+          M5.uniforms = { ...m2.uniforms, uTile: { value: new three_module_exports.Vector4(0, 0, tile, r) }, uThin: { value: new three_module_exports.Vector4(n, ...thin) } };
+          const own = new three_module_exports.InstancedBufferGeometry();
+          for (const [k_, v] of Object.entries(g.attributes)) own.setAttribute(k_, v);
+          own.setIndex(g.index);
+          own.instanceCount = n;
           const s = m2.shadow.clone();
           s.uniforms = M5.uniforms;
           M5.shadow = s;
-          const e2 = new three_module_exports.Mesh(g, M5);
+          const e2 = new three_module_exports.Mesh(own, M5);
           e2.frustumCulled = false;
           G2.gfx.add(e2, q3 === 0 ? [0, 1] : q3 === 1 ? [1] : []);
-          T_.push({ e: e2, u: M5.uniforms.uTile.value });
+          T_.push({ e: e2, u: M5.uniforms.uTile.value, own });
         }
-        return { r, tile, k, T_, q: q3, in: q3 ? 1 : 0 };
+        return { r, tile, k, T_, q: q3, n, thin, in: q3 ? 1 : 0 };
       });
     }
     see(e2) {
@@ -47295,7 +47466,13 @@ float sh=sunAt(vP,n);`;
           S3.center.set(cx, 4, cz);
           S3.radius = r.tile * 0.72 + 10;
           const d2 = hypot(cx - e2.x, cz - e2.z), far = hypot(max(abs(cx - e2.x) + r.tile / 2, 0), max(abs(cz - e2.z) + r.tile / 2, 0));
+          (t.e.userData.ball ||= new three_module_exports.Vector4()).set(cx, 4, cz, S3.radius);
           t.e.visible = z + r.tile > 20 && z < 1880 && d2 - r.tile * 0.72 < r.r && far > inner && F.intersectsSphere(S3);
+          if (t.e.visible) {
+            t.e.renderOrder = 10 + d2 / 5;
+            const near3 = hypot(max(abs(cx - e2.x) - r.tile / 2, 0), max(abs(cz - e2.z) - r.tile / 2, 0)), k = clamp2((near3 - r.thin[1]) / (r.thin[2] - r.thin[1]));
+            t.own.instanceCount = this.G.gfx.whole ? r.n : Math.min(r.n, Math.ceil(r.n * lerp2(1, r.thin[0], k * k * (3 - 2 * k)) * 1.18));
+          }
         });
       });
     }
@@ -47340,12 +47517,15 @@ float sh=sunAt(vP,n);`;
         M5.compose(q3.p, Q5, S3).toArray(this.M, i * 16);
         this.A.set([q3.hue || 0, q3.red || 0, q3.wet || 0, q3.ph ?? i * 0.618 % 1], i * 4);
       });
+      const one2 = herd(this.M, L.length, geos[0], [["aI", this.A, 4]]);
       this.m = geos.map((g, k) => {
         const m2 = new three_module_exports.InstancedMesh(g, skin({ INST: 1 }), L.length);
         g.setAttribute("aI", new three_module_exports.InstancedBufferAttribute(new Float32Array(L.length * 4), 4));
         m2.frustumCulled = false;
         m2.count = 0;
         m2.userData.low = 1;
+        m2.renderOrder = k ? 10 + far[k - 1] / 5 : 9;
+        m2.userData.all = { ...one2, n: 0, ix: new Uint32Array(L.length) };
         G2.gfx.add(m2, sh[k]);
         return m2;
       });
@@ -47353,21 +47533,26 @@ float sh=sunAt(vP,n);`;
     see(e2) {
       if (this.at.distanceTo(e2) < (this.every || 2)) return;
       this.at.copy(e2);
-      const n = this.m.map(() => 0), L = this.L;
-      for (let i = 0; i < L.length; i++) {
+      const n = this.m.map(() => 0), L = this.L, N4 = L.length, BK = 48, D = this.D ||= new Uint8Array(N4), C2 = this.C ||= new Uint32Array(BK + 1), O = this.O ||= new Uint32Array(N4), top = this.far[this.far.length - 1] || 1;
+      C2.fill(0);
+      for (let i = 0; i < N4; i++) {
         const p = L[i].p, d2 = Math.hypot(p.x - e2.x, p.y - e2.y, p.z - e2.z);
+        D[i] = min(BK - 1, Math.sqrt(d2 / top) * BK * 0.7 | 0);
+        C2[D[i] + 1]++;
+      }
+      for (let b6 = 0; b6 < BK; b6++) C2[b6 + 1] += C2[b6];
+      for (let i = 0; i < N4; i++) O[C2[D[i]]++] = i;
+      for (let q3 = 0; q3 < N4; q3++) {
+        const i = O[q3], p = L[i].p, d2 = Math.hypot(p.x - e2.x, p.y - e2.y, p.z - e2.z);
         let k = 0;
         while (k < this.far.length && d2 > this.far[k]) k++;
         if (k >= this.m.length) continue;
-        const m2 = this.m[k], o = n[k]++;
-        m2.instanceMatrix.array.set(this.M.subarray(i * 16, i * 16 + 16), o * 16);
-        m2.geometry.attributes.aI.array.set(this.A.subarray(i * 4, i * 4 + 4), o * 4);
+        this.m[k].userData.all.ix[n[k]++] = i;
       }
       this.m.forEach((m2, k) => {
-        m2.count = n[k];
-        if (m2.userData.sh) m2.userData.sh.count = n[k];
-        m2.instanceMatrix.needsUpdate = true;
-        m2.geometry.attributes.aI.needsUpdate = true;
+        const a6 = m2.userData.all;
+        a6.n = n[k];
+        a6.v++;
         m2.visible = n[k] > 0;
       });
     }
@@ -47662,6 +47847,32 @@ float sh=sunAt(vP,n);`;
     H2.give = tall * 0.2;
     H2.ph = seed;
     const nb = [7, 10, 18][fine2], ns = [3, 4, 6][fine2], tip = [[0.52, 0.26, 0.22], [0.62, 0.46, 0.14], [0.46, 0.44, 0.16]][sort];
+    if (fine2 < 0) {
+      for (let i = 0; i < 4; i++) {
+        const a6 = R() * TAU, h = tall * (0.36 + 0.38 * R());
+        H2.leaf(V(cos(a6) * 2 * R(), -0.4, sin(a6) * 2 * R()), around(a6, 2.4), around(a6, 0).negate(), { len: h, w: 2.7 + 1.2 * R(), bend: 0.9 + 0.9 * R(), fold: 0.3, nv: 2, nu: 1, kind: KIND.blade, col: (t) => mix3([0.036, 0.125, 0.018], sort === 1 ? [0.27, 0.36, 0.05] : [0.165, 0.355, 0.045], ss(t, 0, 0.8)), thru: 0.85, rough: 0.45, shape: (t) => (1 - t ** 3) * min(1, 0.6 + t * 2) });
+      }
+      for (let i = 0; i < 4; i++) {
+        const a6 = R() * TAU, h = tall * (0.82 + 0.28 * R()), lean = 5 + 8 * R(), C2 = curve([V(cos(a6) * 1.2, -0.4, sin(a6) * 1.2), V(cos(a6) * (1.4 + lean * 0.15), h * 0.4, sin(a6) * (1.4 + lean * 0.15)), V(cos(a6) * (1.4 + lean * 0.5), h * 0.78, sin(a6) * (1.4 + lean * 0.5)), V(cos(a6) * (1.4 + lean * 1.25), h, sin(a6) * (1.4 + lean * 1.25))], 6), n = C2.length - 1, at3 = (t) => {
+          const f = clamp2(t) * n, j = min(n - 1, f | 0);
+          return C2[j].clone().lerp(C2[j + 1], f - j);
+        }, w = R() * TAU, x = V(cos(w), 0, sin(w)), z = V(-sin(w), 0.3, cos(w)).normalize(), s0 = H2.n;
+        for (let j = 0; j < 4; j++) {
+          const t = j / 3, p = at3(t), r = lerp2(0.3, 0.14, t), c3 = mix3([0.09, 0.22, 0.03], [0.34, 0.36, 0.12], t);
+          for (const e2 of [-1, 1]) H2.pt(p.clone().addScaledVector(x, e2 * r), z, c3, 0.3, e2, t, KIND.stem, 0.55);
+        }
+        for (let j = 0; j < 3; j++) {
+          const q3 = s0 + j * 2;
+          H2.I.push(q3, q3 + 1, q3 + 2, q3 + 1, q3 + 3, q3 + 2);
+        }
+        for (let j = 0; j < 6; j++) {
+          const u4 = j / 6, b6 = j * 2.39996 + i, wide = sort === 0 ? 4.6 * (1 - u4) ** 0.8 + 0.5 : sort === 1 ? 0.8 * (1 - (2 * u4 - 0.8) ** 2 * 0.6) : 0.5 * (1 - (2 * u4 - 1) ** 4 * 0.5), d2 = V(cos(b6), sort === 0 ? 0.9 : 1.5, sin(b6)).normalize(), L = sort === 0 ? wide * (0.6 + 0.5 * R()) : wide * 1.5, q3 = at3(0.7 + 0.3 * u4).addScaledVector(d2, sort === 0 ? L : 0.2), len2 = (sort === 0 ? 1 : L) * 2.6, up2 = V(-cos(b6), 0.6, -sin(b6)), nn = up2.addScaledVector(d2, -up2.dot(d2)).normalize(), sd2 = V().crossVectors(d2, nn), k0 = H2.n, W_ = 0.72;
+          for (const [y, e2] of [[0, 0], [0.45, -1], [0.45, 1], [1, 0]]) H2.pt(q3.clone().addScaledVector(d2, y * len2).addScaledVector(sd2, e2 * W_), nn, tip.map((c3) => c3 * (0.8 + 0.5 * y)), 0.8, e2, y, KIND.blade, 0.55);
+          H2.I.push(k0, k0 + 2, k0 + 1, k0 + 1, k0 + 2, k0 + 3);
+        }
+      }
+      return H2;
+    }
     for (let i = 0; i < nb; i++) {
       const a6 = R() * TAU, h = tall * (0.34 + 0.38 * R());
       H2.leaf(V(cos(a6) * 2.4 * R(), -0.4, sin(a6) * 2.4 * R()), around(a6, 2.6), around(a6, 0).negate(), { len: h, w: (0.34 + 0.16 * R()) * [5.2, 1.5, 1][fine2], bend: 0.9 + 1.1 * R(), fold: 0.45, nv: [3, 6, 12][fine2], nu: 1, kind: KIND.blade, col: (t) => mix3([0.036, 0.125, 0.018], sort === 1 ? [0.27, 0.36, 0.05] : [0.165, 0.355, 0.045], ss(t, 0, 0.8)), thru: 0.85, rough: 0.45, shape: (t) => (1 - t ** 3) * min(1, 0.6 + t * 2) });
@@ -47669,12 +47880,12 @@ float sh=sunAt(vP,n);`;
     for (let i = 0; i < ns; i++) {
       const a6 = R() * TAU, h = tall * (0.82 + 0.28 * R()), lean = 5 + 8 * R(), C2 = curve([V(cos(a6) * 1.2, -0.4, sin(a6) * 1.2), V(cos(a6) * (1.4 + lean * 0.15), h * 0.4, sin(a6) * (1.4 + lean * 0.15)), V(cos(a6) * (1.4 + lean * 0.5), h * 0.78, sin(a6) * (1.4 + lean * 0.5)), V(cos(a6) * (1.4 + lean * 1.25), h, sin(a6) * (1.4 + lean * 1.25))], [6, 10, 18][fine2]);
       H2.tube(C2, (t) => lerp2(0.16, 0.06, t) * [2, 1.4, 1][fine2], { sides: [3, 4, 5][fine2], kind: KIND.stem, col: (t) => mix3([0.09, 0.22, 0.03], [0.34, 0.36, 0.12], t), thru: 0.3 });
-      const n = C2.length - 1, at2 = (t) => {
+      const n = C2.length - 1, at3 = (t) => {
         const f = clamp2(t) * n, j = min(n - 1, f | 0);
         return C2[j].clone().lerp(C2[j + 1], f - j);
       }, m2 = [5, 15, 46][fine2];
       for (let j = 0; j < m2; j++) {
-        const u4 = j / m2, b6 = j * 2.39996 + i, p = at2(0.7 + 0.3 * u4), wide = sort === 0 ? 4.6 * (1 - u4) ** 0.8 + 0.5 : sort === 1 ? 0.8 * (1 - (2 * u4 - 0.8) ** 2 * 0.6) : 0.5 * (1 - (2 * u4 - 1) ** 4 * 0.5), d2 = V(cos(b6), sort === 0 ? 0.9 : 1.5, sin(b6)), L = sort === 0 ? wide * (0.6 + 0.5 * R()) : wide * 1.5;
+        const u4 = j / m2, b6 = j * 2.39996 + i, p = at3(0.7 + 0.3 * u4), wide = sort === 0 ? 4.6 * (1 - u4) ** 0.8 + 0.5 : sort === 1 ? 0.8 * (1 - (2 * u4 - 0.8) ** 2 * 0.6) : 0.5 * (1 - (2 * u4 - 1) ** 4 * 0.5), d2 = V(cos(b6), sort === 0 ? 0.9 : 1.5, sin(b6)), L = sort === 0 ? wide * (0.6 + 0.5 * R()) : wide * 1.5;
         const q3 = p.clone().addScaledVector(d2.clone().normalize(), sort === 0 ? L : 0.2);
         if (sort === 0 && fine2) H2.tube([p, p.clone().lerp(q3, 0.5).add(V(0, 0.15, 0)), q3], 0.035 * (fine2 === 2 ? 1 : 1.6), { sides: 3, kind: KIND.stem, col: tip, thru: 0.5 });
         H2.leaf(q3, d2, V(-cos(b6), 0.6, -sin(b6)), { len: (sort === 0 ? 1 : L) * [2.6, 1.6, 1][fine2], w: 0.17 * [3.4, 1.9, 1][fine2], nv: 2, nu: 1, fold: 0.4, bend: 0.2, kind: KIND.blade, col: (t) => tip.map((c3) => c3 * (0.8 + 0.5 * t)), thru: 0.8, rough: 0.55, shape: (t) => sin(PI * clamp2(0.12 + t * 0.88)) ** 0.7 });
@@ -47704,6 +47915,7 @@ float sh=sunAt(vP,n);`;
     g.setAttribute("aS", new three_module_exports.InstancedBufferAttribute(S_, 4));
     g.setAttribute("aF", new three_module_exports.InstancedBufferAttribute(F_2, 4));
     m2.frustumCulled = false;
+    if (!air) m2.userData.all = herd(m2.instanceMatrix.array.slice(), L.length, g, [["aI", A.slice(), 4], ["aS", S_.slice(), 4], ["aF", F_2.slice(), 4]]);
     G2.gfx.glass.add(m2);
     return m2;
   }
@@ -47741,16 +47953,16 @@ float sh=sunAt(vP,n);`;
   // src/bed.js
   var on = (x, z, dy = 0) => V(x, H(x, z) + dy, z);
   function bed(G2, land) {
-    const R = rng(1207), see = [], put = (geo2, L2, o) => many(G2, geo2, L2, o), at2 = (x, z, o = {}) => ({ p: on(x, z, o.dy ?? -0.3), yaw: R() * TAU, s: 1, ...o });
+    const R = rng(1207), see = [], put = (geo2, L2, o) => many(G2, geo2, L2, o), at3 = (x, z, o = {}) => ({ p: on(x, z, o.dy ?? -0.3), yaw: R() * TAU, s: 1, ...o });
     see.push(moss2(G2, land));
     const C2 = (
       /* none between the sun and the nest in the Saucer */
       [[-36, -4], [24, -34], [-44, -62], [58, -28], [8, -58], [-16, -74], [44, -70], [96, -46], [-92, -30], [122, -18], [-70, -84], [78, -92], [-118, -66], [150, -60], [-150, -26], [190, -30], [-190, -58], [22, -100], [-40, -112], [112, -108]]
     );
     const vs = [1, 2, 3, 4].map((i) => cone(i, [52, 62, 46, 70][i - 1]).geo());
-    vs.forEach((g, k) => put(g, C2.filter((_, i) => i % 4 === k).map(([x, z]) => at2(x, z, { s: 0.9 + 0.25 * R(), hue: (R() - 0.5) * 0.16 })), { sh: [0, 1, 2, 3] }));
+    vs.forEach((g, k) => put(g, C2.filter((_, i) => i % 4 === k).map(([x, z]) => at3(x, z, { s: 0.9 + 0.25 * R(), hue: (R() - 0.5) * 0.16 })), { sh: [0, 1, 2, 3] }));
     const S3 = [[70, 16], [-66, 8], [104, 22], [-88, 30], [132, 12], [-128, 20], [168, 24], [-170, 12], [62, -52], [-104, -8], [210, 6], [-214, 24], [276, -30]];
-    [1, 2, 3].map((i) => susan(i, [34, 41, 29][i - 1]).geo()).forEach((g, k) => put(g, S3.filter((_, i) => i % 3 === k).map(([x, z]) => at2(x, z, { s: 0.9 + 0.25 * R(), hue: (R() - 0.5) * 0.12 })), { sh: [0, 1, 2, 3] }));
+    [1, 2, 3].map((i) => susan(i, [34, 41, 29][i - 1]).geo()).forEach((g, k) => put(g, S3.filter((_, i) => i % 3 === k).map(([x, z]) => at3(x, z, { s: 0.9 + 0.25 * R(), hue: (R() - 0.5) * 0.12 })), { sh: [0, 1, 2, 3] }));
     const FE = [
       /* not at -24, -44: from there it takes the sun from the nest */
       [-2, -51, 1],
@@ -47762,19 +47974,19 @@ float sh=sunAt(vP,n);`;
       [140, -96, 1.2],
       [-52, -6, 0.62]
     ];
-    [0, 1].forEach((k) => put(fern(k + 1).geo(), FE.filter((_, i) => i % 2 === k).map(([x, z, s]) => at2(x, z, { s })), { sh: [0, 1, 2, 3] }));
+    [0, 1].forEach((k) => put(fern(k + 1).geo(), FE.filter((_, i) => i % 2 === k).map(([x, z, s]) => at3(x, z, { s })), { sh: [0, 1, 2, 3] }));
     const HO = [[54, -12, 0.95], [-58, -18, 1.05], [16, -48, 0.8], [116, -78, 1.2], [-100, -52, 1.15]];
     const wet = [];
-    wet.push(...dew(put(hosta(1).geo(), HO.map(([x, z, s]) => at2(x, z, { s })), { sh: [0, 1, 2, 3] }), 60, R, 0.08, 0.55));
+    wet.push(...dew(put(hosta(1).geo(), HO.map(([x, z, s]) => at3(x, z, { s })), { sh: [0, 1, 2, 3] }), 60, R, 0.08, 0.55));
     const VI = [[-24, 8, 1], [31, 20, 1], [58, 26, 0.9], [-40, 36, 1.05], [22, -20, 0.9], [-52, 22, 0.85], [66, 40, 1], [-14, 32, 0.8], [92, 34, 1.1], [-84, 44, 1], [47, 1, 0.8]];
-    [1, 2].forEach((k) => wet.push(...dew(put(violet(k, k + 1).geo(), VI.filter((_, i) => i % 2 === k - 1).map(([x, z, s]) => at2(x, z, { s, hue: (R() - 0.5) * 0.2 }))), 26, R, 0.05, 0.3)));
+    [1, 2].forEach((k) => wet.push(...dew(put(violet(k, k + 1).geo(), VI.filter((_, i) => i % 2 === k - 1).map(([x, z, s]) => at3(x, z, { s, hue: (R() - 0.5) * 0.2 }))), 26, R, 0.05, 0.3)));
     {
       const L2 = [];
       for (let i = 0; i < 90; i++) {
         const x = (R() - 0.5) * 420, z = edge(x) + 4 + R() ** 2 * 200;
-        L2.push(at2(x, z, { s: 0.8 + 0.35 * R(), hue: (R() - 0.5) * 0.2 }));
+        L2.push(at3(x, z, { s: 0.8 + 0.35 * R(), hue: (R() - 0.5) * 0.2 }));
       }
-      L2.push(at2(36, 38), at2(-20, 50), at2(12, 44, { s: 0.9 }), at2(-58, 52));
+      L2.push(at3(36, 38), at3(-20, 50), at3(12, 44, { s: 0.9 }), at3(-58, 52));
       [1, 2, 3].forEach((k) => {
         const m2 = put(clover(k, k < 3).geo(), L2.filter((_, i) => i % 3 === k - 1));
         wet.push(...dew(m2, 9, R, 0.04, 0.2));
@@ -47782,23 +47994,23 @@ float sh=sunAt(vP,n);`;
     }
     {
       const L2 = [[84, 78], [-46, 86], [150, 120], [-150, 104], [20, 150], [-80, 190], [230, 160]];
-      put(clock(2).geo(), L2.map(([x, z]) => at2(x, z)), { sh: [0, 1, 2] });
+      put(clock(2).geo(), L2.map(([x, z]) => at3(x, z)), { sh: [0, 1, 2] });
     }
     {
       const L2 = [[33, 6, 1], [36.5, 9, 0.72], [31, 11.5, 0.5], [-33, 21, 0.9], [-36, 24, 0.62], [48, 24, 0.8], [45, 27, 0.5], [51.5, 21, 0.55]];
-      [1, 2, 3].forEach((k) => put(bonnet(k).geo(), L2.filter((_, i) => i % 3 === k - 1).map(([x, z, s]) => at2(x, z, { s })), { sh: [0, 1] }));
+      [1, 2, 3].forEach((k) => put(bonnet(k).geo(), L2.filter((_, i) => i % 3 === k - 1).map(([x, z, s]) => at3(x, z, { s })), { sh: [0, 1] }));
     }
     {
       const L2 = [];
       for (let i = 0; i < 1500 && L2.length < 150; i++) {
         const x = (R() - 0.5) * 150, z = (R() - 0.5) * 110, c3 = cover2(x, z);
-        if (c3.moss > 0.8 && hypot(x, z) > 21) L2.push(at2(x, z, { dy: 0.4, s: 0.8 + 0.5 * R(), red: (R() - 0.5) * 0.3 }));
+        if (c3.moss > 0.8 && hypot(x, z) > 21) L2.push(at3(x, z, { dy: 0.4, s: 0.8 + 0.5 * R(), red: (R() - 0.5) * 0.3 }));
       }
       [1, 2, 3].forEach((k) => put(spore(k).geo(), L2.filter((_, i) => i % 3 === k - 1), { sh: [0, 1] }));
     }
     {
       const L2 = [[-110, 58], [118, 52], [-160, 60], [190, 58], [240, 40], [-220, 62], [-70, 62]];
-      [1, 2].forEach((k) => put(tallgrass(k).geo(), L2.filter((_, i) => i % 2 === k - 1).map(([x, z]) => at2(x, z, { s: 0.8 + 0.3 * R() })), { sh: [0, 1, 2] }));
+      [1, 2].forEach((k) => put(tallgrass(k).geo(), L2.filter((_, i) => i % 2 === k - 1).map(([x, z]) => at3(x, z, { s: 0.8 + 0.3 * R() })), { sh: [0, 1, 2] }));
     }
     const crumb = [1, 2, 3].map((i) => [2, 1, 0].map((fine2) => lump(i, { fine: fine2, rough: 0.24, round: 0.35, col: (v) => {
       const k = 0.7 + 0.5 * R();
@@ -47808,7 +48020,7 @@ float sh=sunAt(vP,n);`;
       const x = (R() - 0.5) * 320, z = (R() - 0.5) * 200 - 18, c3 = cover2(x, z), d2 = hypot(x, z);
       if (d2 < 19.5 || c3.grass > 0.4 || R() < c3.moss * 1.4) continue;
       const s = 0.1 + 0.62 * R() ** 4 + (d2 < 70 ? 0 : 0.12);
-      L[i % 3].push(at2(x, z, { dy: s * 0.35 + 0.1, s, tilt: [R() * 6, R() * 6], hue: (R() - 0.5) * 0.6, wet: c3.wet > 0.5 ? 0.5 * R() : 0 }));
+      L[i % 3].push(at3(x, z, { dy: s * 0.35 + 0.1, s, tilt: [R() * 6, R() * 6], hue: (R() - 0.5) * 0.6, wet: c3.wet > 0.5 ? 0.5 * R() : 0 }));
     }
     L.forEach((l, i) => see.push(new Crowd(G2, crumb[i], l, [13, 42, 150], [[0], [0, 1], []])));
     const PEB = [[0.58, 0.55, 0.5], [0.3, 0.33, 0.38], [0.52, 0.3, 0.2], [0.74, 0.7, 0.62]];
@@ -47818,7 +48030,7 @@ float sh=sunAt(vP,n);`;
         const x = (R() - 0.5) * 260, z = (R() - 0.5) * 170 - 14;
         if (hypot(x, z) < 21 || cover2(x, z).grass > 0.3) continue;
         const s = 0.35 + 1.5 * R() ** 2.5;
-        l.push(at2(x, z, { dy: s * 0.22, s, hue: (R() - 0.5) * 0.3, wet: R() < 0.4 ? 0.4 : 0 }));
+        l.push(at3(x, z, { dy: s * 0.22, s, hue: (R() - 0.5) * 0.3, wet: R() < 0.4 ? 0.4 : 0 }));
       }
       put(lump(k + 11, { fine: 3, rough: 0.03, round: 0.8, x: 1.25, y: 0.72, col: c3, gloss: 0.55 }), l, { sh: [0, 1] });
     });
@@ -47828,12 +48040,12 @@ float sh=sunAt(vP,n);`;
         const x = (R() - 0.5) * 330, z = (R() - 0.5) * 180 - 26, c3 = cover2(x, z);
         if (c3.mulch < 0.4 || hypot(x, z) < 24) continue;
         const s = 0.5 + 0.8 * R();
-        l.push(at2(x, z, { dy: 0.35 * s, s, tilt: [(R() - 0.5) * 0.7, (R() - 0.5) * 0.7], hue: (R() - 0.5) * 0.5 }));
+        l.push(at3(x, z, { dy: 0.35 * s, s, tilt: [(R() - 0.5) * 0.7, (R() - 0.5) * 0.7], hue: (R() - 0.5) * 0.5 }));
       }
       put(lump(k + 31, { fine: 3, rough: 0.1, round: 0.1, x: 3.4, y: 0.42, z: 1.35, kind: 7, col: [0.21, 0.088, 0.036], gloss: 0.8 }), l, { sh: [0, 1, 2] });
     });
-    put(oakleaf(1).geo(), [at2(36, 30, { yaw: 2.4, dy: 0.2 }), at2(-86, 14, { yaw: 0.6 }), at2(104, -8, { yaw: 4 }), at2(-6, -30, { yaw: 1.2, s: 0.8 }), at2(70, 72, { yaw: 5, dy: 3 })], { sh: [0, 1, 2] });
-    put(snail().geo(), [at2(-31, 33, { yaw: 2, dy: 1, s: 1.05, tilt: [0.3, 0.15] }), at2(140, 30, { yaw: 0.4, s: 0.7 })], { sh: [0, 1, 2] });
+    put(oakleaf(1).geo(), [at3(36, 30, { yaw: 2.4, dy: 0.2 }), at3(-86, 14, { yaw: 0.6 }), at3(104, -8, { yaw: 4 }), at3(-6, -30, { yaw: 1.2, s: 0.8 }), at3(70, 72, { yaw: 5, dy: 3 })], { sh: [0, 1, 2] });
+    put(snail().geo(), [at3(-31, 33, { yaw: 2, dy: 1, s: 1.05, tilt: [0.3, 0.15] }), at3(140, 30, { yaw: 0.4, s: 0.7 })], { sh: [0, 1, 2] });
     [0, 1, 2].forEach((k) => {
       const l = [];
       for (let i = 0; i < 40; i++) {
@@ -47878,6 +48090,12 @@ float sh=sunAt(vP,n);`;
     const b6 = ss(6.4 - hypot((x - NEST.x) / 1.25, z - NEST.z - 0.6 * Math.min(0, z - NEST.z)), 0, 5), y = floor_(x, z);
     return lerp2(y, Math.max(y, NEST.top + 0.1 * noise(x * 0.7, z * 0.7) + 0.25 * ss(NEST.z - z, 0, 4)), b6);
   };
+  var RINGS = { value: Array.from({ length: 6 }, () => new three_module_exports.Vector4(0, 0, -99, 0)) };
+  var next = 0;
+  var ring = (x, z, w = 1) => {
+    RINGS.value[next++ % 6].set(x, z, U.uT.value, w);
+  };
+  var RING = "uniform vec4 uRings[6];vec2 rings(vec2 p){vec2 s=vec2(0.);for(int i=0;i<6;i++){vec4 r=uRings[i];float a=uT-r.z;if(a<0.||a>5.||r.w<=0.)continue;vec2 d=p-r.xy;float l=length(d)+1e-3,f=a*2.6,b=.30+.42*a,q=(l-f*.72)/b;s+=d/l*cos((l-f)*(8.5-1.1*a))*exp(-q*q)*exp(-a*.85)*r.w;}return s;}";
   var Saucer = class {
     constructor(G2) {
       this.G = G2;
@@ -47891,10 +48109,13 @@ float sh=sunAt(vP,n);`;
     clay() {
       const G2 = this.G, H2 = new Heap(), S3 = 120, pr = [[11.6, -4.9], [14.6, -3.9], [16.6, -1.6], [17.9, 0.8], [18.5, 2.8], [18.75, 3.35], [18.75, 3.95], [18.5, 4.22], [18, 4.3], [17.55, 4.2], [17.3, 3.9], [17.2, 3.3], [16.9, 1.6], [16.3, 0.3], [15.3, -1.3], [14.1, -2.9], [12.7, -4], [11.4, -4.5]];
       H2.turn(V(), pr, { sides: S3, col: (t, w) => [0.5, 0.165, 0.07], kind: KIND.solid, rough: 0.85, lump: (t, w) => 4e-3 * sin(w * 5) + 3e-3 * sin(w * 13 + t * 9) });
-      const m2 = mat({ name: "clay", side: three_module_exports.DoubleSide, vh: "in vec3 position,normal;out vec3 vO,vM;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normal;vO=position;vM=normal;", fh: "in vec3 vO,vM;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float h;vec3 m=n;n=relief(vO,m,.085,.06,h);float w=scuff(vO,m,.05);float an=atan(vO.z,vO.x);/* under water a soft coat lies over the pores of the clay */ h=mix(h,texture(uDet,vec2(an*2.3,vO.y*.21)).b,.92);
+      const m2 = mat({ name: "clay", side: three_module_exports.DoubleSide, vh: "in vec3 position,normal;out vec3 vO,vM;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normal;vO=position;vM=normal;", fh: "in vec3 vO,vM;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float h;vec3 m=n;n=relief(vO,m,.085,.06,h);float w=scuff(vO,m,.05);float an=atan(vO.z,vO.x);/* under water a soft coat lies over the pores of the clay */ h=mix(h,texture(uDet,vec2(an*2.228169,vO.y*.21)).b,.92);
      /* red clay, thrown on a wheel: fine rings; lime where the water stood year after year, algae below that line, moss on the rim's shady side */ vec3 c=mix(vec3(.36,.105,.045),vec3(.60,.215,.100),h*.8+.25*w);float rg=sin(vO.y*22.+sin(an*3.)*1.2)*.5+.5;c*=.92+.13*rg;float in_=step(length(vO.xz),17.75);
-     float ln=vO.y+.35*(texture(uDet,vec2(an*.8,.3)).a-.5)*2.;float lime=(smoothstep(3.0,3.15,ln)*smoothstep(3.75,3.3,ln)+.6*smoothstep(3.75,3.85,ln)*smoothstep(4.1,3.9,ln))*in_;c=mix(c,vec3(.80,.74,.66),lime*.75*(.5+.7*w));
-     float al=smoothstep(3.05,2.2,ln)*in_;c=mix(c,mix(vec3(.62,.30,.17),vec3(.86,.55,.36),h*.7+.3*w),al*.62);float pt=smoothstep(.455,.535,texture(uDet,vec2(an*1.1,vO.y*.09)).a*.52+.20*h+.28*texture(uDet,vec2(an*6.1,vO.y*.52)).b);c=mix(c,mix(vec3(.10,.36,.07),vec3(.34,.62,.11),h),al*pt*.80);float mo=smoothstep(.52,.66,texture(uDet,vec2(an*.9+.2,vO.y*.05)).a+.12*n.y)*step(3.1,vO.y)*.9;c=mix(c,mix(vec3(.05,.13,.015),vec3(.17,.33,.03),h),mo);
+     float ln=vO.y+.35*(texture(uDet,vec2(an*.795775,.3)).a-.5)*2.;float lime=(smoothstep(3.0,3.15,ln)*smoothstep(3.75,3.3,ln)+.6*smoothstep(3.75,3.85,ln)*smoothstep(4.1,3.9,ln))*in_;c=mix(c,vec3(.80,.74,.66),lime*.75*(.5+.7*w));
+     float al=smoothstep(3.05,2.2,ln)*in_;c=mix(c,mix(vec3(.62,.30,.17),vec3(.86,.55,.36),h*.7+.3*w),al*.62);float pt=smoothstep(.455,.535,texture(uDet,vec2(an*1.114085,vO.y*.09)).a*.52+.20*h+.28*texture(uDet,vec2(an*6.047888,vO.y*.52)).b);c=mix(c,mix(vec3(.10,.36,.07),vec3(.34,.62,.11),h),al*pt*.80);float mo=smoothstep(.52,.66,texture(uDet,vec2(an*.954930+.2,vO.y*.05)).a+.12*n.y)*step(3.1,vO.y)*.9;c=mix(c,mix(vec3(.05,.13,.015),vec3(.17,.33,.03),h),mo);
+     /* from near by: crumbs and pores of the fired clay, a short pelt of algae combed down by the water, and little stars of moss on the rim */ float film=smoothstep(3.4,2.9,vO.y)*in_*step(uWet.w,vP.y);/* water stands in the pores: smooth */ n=normalize(mix(n,m,.6*film));float dn=smoothstep(12.,5.,length(uCam-vP));if(dn>0.){vec2 g0=vec2(an*17.,vO.y>4.05?length(vO.xz)*1.6:vO.y);float gr=al*pt;vec3 tx=normalize(vec3(-vO.z,0.,vO.x));for(int k=0;k<2;k++){float fq=k==0?6.5:15.;vec2 g=g0*fq+float(k)*9.7,i=floor(g),f=fract(g);for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 o=vec2(x,y)-step(f,vec2(.5)),hh=h22(i+o);float w_=h21(i+o+3.1),sz=mix(.10,.36,w_*w_);vec2 dd=f-o-.2-hh*.6;float l=length(dd*vec2(1.,.7+.6*hh.x)),gk=smoothstep(sz,sz*.55,l)*dn*(1.-mo)*(1.-.8*gr);vec3 cc=hh.y>.62?vec3(.82,.56,.40):hh.y>.34?c*.55:c*1.35;c=mix(c,cc,gk*.62);n=normalize(n+(tx*dd.x-vec3(0.,1.,0.)*-dd.y)*gk*(hh.y>.34&&hh.y<=.62?-1.6:1.6)*(1.-.85*film));}}
+      vec4 p1=texture(uDet,vec2(an*57.93240,vO.y*1.15)),p2=texture(uDet,vec2(an*133.0535+.3,vO.y*2.3));float pl=p1.b*.6+p2.r*.4;c*=mix(1.,.42+1.25*pl,gr*dn);n=normalize(n+tx*(p2.g-.5)*.9*gr*dn);
+      vec2 mg=g0*(10.+2.*sin(an*7.))+.35*vec2(sin(g0.y*5.),sin(g0.x*4.3)),mi=floor(mg),mf=fract(mg);float tip=0.;for(int y=0;y<2;y++)for(int x=0;x<2;x++){vec2 o=vec2(x,y)-step(mf,vec2(.5)),hh=h22(mi+o+5.),dd=mf-o-.15-hh*.7;float l=length(dd),st=.80+.20*cos(atan(dd.y,dd.x)*5.+hh.x*6.);tip=max(tip,smoothstep(.75,.0,l)*st*(.45+.75*hh.y));}c*=mix(1.,.46+1.05*tip,mo*dn);}
      Stuff s=stuff(c,.86-.2*al,mix(.6,1.,smoothstep(-1.5,2.5,vO.y)));s.wet=smoothstep(3.4,2.9,vO.y)*in_*step(uWet.w,vP.y)+(1.-in_)*smoothstep(2.6,.6,vO.y)*.7;s.sheen=vec3(.05,.10,.02)*mo;put(lit(s,vP,n,v,sunAt(vP,n)),vP);` });
       this.pot = G2.gfx.add(new three_module_exports.Mesh(H2.geo(), m2), [0, 1, 2]);
       const n = 150, P = [], I = [];
@@ -47983,7 +48204,7 @@ float sh=sunAt(vP,n);`;
         }
         return H2.geo();
       };
-      this.bells = many(G2, bell(1), this.bellAt = [[-3.5, 1.5], [3, -2.5], [6.8, 1.8], [-8, 7], [-7.6, -7], [1.5, 8.5]].map(([x, z]) => on3(x, z, { s: 0.9 + 0.4 * R() })), { sh: [0], cull: false });
+      this.bells = many(G2, bell(1), this.bellAt = [[-3.5, 1.5], [3, -2.5], [6.8, 1.8], [-8, 7], [-7.6, -7], [1.5, 8.5]].map(([x, z]) => on3(x, z, { s: 0.9 + 0.4 * R() })), { sh: [0], cull: false, moves: 1 });
     }
     /** things that fell in: a maple key, a pebble or two, the lace of a leaf, a plant label */
     lost() {
@@ -48006,7 +48227,10 @@ float sh=sunAt(vP,n);`;
         for (let i = 0; i < 34; i++) {
           if (i % 9 === 4) continue;
           const a6 = i / 34 * TAU + 0.09 * sin(i * 7), r = 2.22 + 0.17 * sin(i * 2.7), x = NEST.x + cos(a6) * r, z = NEST.z + sin(a6) * r, s = 0.085 + 0.095 * R() ** 1.6;
-          L[i % 3].push({ p: V(x, deep(x, z) + s * 0.2, z), yaw: R() * TAU, s, hue: (R() - 0.5) * 0.3, red: (R() - 0.5) * 0.3 });
+          {
+            const n = V(deep(x - 0.2, z) - deep(x + 0.2, z), 0.4, deep(x, z - 0.2) - deep(x, z + 0.2)).normalize();
+            L[i % 3].push({ p: V(x, deep(x, z), z).addScaledVector(n, s * 0.2), q: new three_module_exports.Quaternion().setFromUnitVectors(Y2, n).multiply(new three_module_exports.Quaternion().setFromAxisAngle(Y2, R() * TAU)), s, hue: (R() - 0.5) * 0.3, red: (R() - 0.5) * 0.3 });
+          }
         }
         [[0.4, 0.36, 0.3], [0.36, 0.17, 0.1], [0.17, 0.2, 0.23]].forEach((c3, k) => many(G2, lump(k + 51, { fine: 3, rough: 0.09, round: 0.45, x: 1.35, y: 0.58, col: c3, gloss: 0.8, kind: 9 }), L[k], { sh: [0] }));
       }
@@ -48053,15 +48277,25 @@ float sh=sunAt(vP,n);`;
       g.setAttribute("position", new three_module_exports.BufferAttribute(new Float32Array(P), 3));
       g.setIndex(I);
       const vs = "vec2 q=position.xz;vec3 w=waveH(q*.105,uT);float rim=smoothstep(15.6,17.2,length(q));P=vec3(q.x+uWet.x,uWet.w+w.z*1.1*(1.-rim)+.16*rim*rim,q.y+uWet.y);N=vec3(0,1,0);", fh = WAVES;
-      this.under = new three_module_exports.Mesh(g, mat({ name: "water from below", shadow: false, side: three_module_exports.DoubleSide, vh: "in vec3 position;" + WAVES, vs, fh, fs: `vec3 v=normalize(vP-uCam);vec3 w=waveH(vP.xz*.105,uT);vec2 sl=w.xy*.105*1.25+waveH(vP.zx*.29+.37,uT*1.7).yx*.29*.16;vec3 n=normalize(vec3(-sl.x,1.,-sl.y));vec3 r=refract(v,-n,1.333);float c0=dot(v,n);
+      this.under = new three_module_exports.Mesh(g, mat({ name: "water from below", shadow: false, side: three_module_exports.DoubleSide, u: { uRings: RINGS }, vh: "in vec3 position;" + WAVES, vs, fh: fh + RING, fs: `vec3 v=normalize(vP-uCam);vec3 w=waveH(vP.xz*.105,uT);vec2 sl=w.xy*.105*1.25+waveH(vP.zx*.29+.37,uT*1.7).yx*.29*.16+rings(vP.xz)*.30;vec3 n=normalize(vec3(-sl.x,1.,-sl.y));vec3 r=refract(v,-n,1.333);float c0=dot(v,n);
       /* the mirror: where the ray comes down again it finds the floor, green and gold, with the nets of light on it */ vec3 m=reflect(v,-n);m.y=min(m.y,-.03);float d=(vP.y+3.2)/-m.y;vec3 fp=vP+m*d;float f1=texture(uDet,fp.xz*.031+.4).a*.75+.25*texture(uDet,fp.xz*.13).b;vec3 fl=mix(vec3(.42,.27,.12),vec3(.050,.26,.045),smoothstep(.45,.60,f1))*(uSunC*.26*caus(vec3(fp.x,-3.2,fp.z),1.)*step(length(fp.xz),17.)+around(vec3(0,1,0))*.7);vec3 mi=wetTo(fl,min(d,40.),.35)*.85;vec3 o=mi;
       if(dot(r,r)>.01){float f=1.-c0;f=mix(.02+.98*pow(clamp(1.-abs(r.y),0.,1.),5.),0.,0.);vec3 e=textureLod(uEnv,r,.6).rgb;float s=max(dot(r,uSunD),0.);e+=uSunC*(pow(s,900.)*26.+pow(s,60.)*.8);o=mix(e*vec3(.92,1.,.97),mi,clamp(f,0.,1.));}
       put(o,vP);` }));
       this.under.userData.dry = 1;
       this.under.frustumCulled = false;
       G2.gfx.scene.add(this.under);
-      this.over = new three_module_exports.Mesh(g, mat({ name: "water from above", shadow: false, vh: "in vec3 position;" + WAVES, vs, fh: WAVES + "uniform sampler2D uBack,uBackZ;float lin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}", fs: `vec3 v=normalize(uCam-vP);vec3 w=waveH(vP.xz*.105,uT);vec2 sl=w.xy*.105*1.1+waveH(vP.zx*.29+.37,uT*1.7).yx*.29*.12;float rim=smoothstep(16.2,17.2,length(vP.xz-uWet.xy));vec3 n=normalize(vec3(-sl.x-vP.x*.03*rim,1.,-sl.y-vP.z*.03*rim));vec2 u=gl_FragCoord.xy*uRes.zw;float z0=length(uCam-vP);float t=lin(textureLod(uBackZ,u,0.).r)-lin(gl_FragCoord.z);vec2 du=n.xz*clamp(t,0.,6.)/z0*.9;vec2 u2=u+vec2(du.x,-du.y)*vec2(uRes.y/uRes.x,1.);float t2=lin(textureLod(uBackZ,u2,0.).r)-lin(gl_FragCoord.z);if(t2<0.){u2=u;t2=t;}t2=clamp(t2,0.,40.);vec3 c=textureLod(uBack,u2,0.).rgb;c=wetTo(c,t2*2.6,.75);
-      float f=.03+.97*pow(1.-max(dot(n,v),0.),3.6);vec3 r=reflect(-v,n);vec3 e=textureLod(uEnv,r,.4).rgb;float s=max(dot(r,uSunD),0.);e+=uSunC*(pow(s,2600.)*60.)*sunAt(vP,n);put(mix(c,e,f),vP);` }));
+      this.over = new three_module_exports.Mesh(g, mat({
+        name: "water from above",
+        shadow: false,
+        side: three_module_exports.DoubleSide,
+        /* its triangles look down */
+        u: { uRings: RINGS },
+        vh: "in vec3 position;" + WAVES,
+        vs,
+        fh: WAVES + RING + "uniform sampler2D uBack,uBackZ;float lin(float z){return uNF.x*uNF.y/(uNF.y-z*(uNF.y-uNF.x));}",
+        fs: `vec3 v=normalize(uCam-vP);vec3 w=waveH(vP.xz*.105,uT);vec2 sl=w.xy*.105*1.1+waveH(vP.zx*.29+.37,uT*1.7).yx*.29*.12+rings(vP.xz)*.34;float rim=smoothstep(16.2,17.2,length(vP.xz-uWet.xy));vec3 n=normalize(vec3(-sl.x-vP.x*.03*rim,1.,-sl.y-vP.z*.03*rim));vec2 u=gl_FragCoord.xy*uRes.zw;float z0=length(uCam-vP);float t=lin(textureLod(uBackZ,u,0.).r)-lin(gl_FragCoord.z);vec2 du=n.xz*clamp(t,0.,6.)/z0*.9;vec2 u2=u+vec2(du.x,-du.y)*vec2(uRes.y/uRes.x,1.);float t2=lin(textureLod(uBackZ,u2,0.).r)-lin(gl_FragCoord.z);if(t2<0.){u2=u;t2=t;}t2=clamp(t2,0.,40.);vec3 c=textureLod(uBack,u2,0.).rgb;c=wetTo(c,t2*2.6,.75);
+      float f=.03+.97*pow(1.-max(dot(n,v),0.),3.6);vec3 r=reflect(-v,n);vec3 e=textureLod(uEnv,r,.4).rgb;float s=max(dot(r,uSunD),0.);e+=uSunC*(pow(s,2600.)*60.)*sunAt(vP,n);put(mix(c,e,f),vP);`
+      }));
       this.over.userData.dry = 1;
       this.over.frustumCulled = false;
       G2.gfx.glass.add(this.over);
@@ -48077,16 +48311,16 @@ float sh=sunAt(vP,n);`;
   var Y3 = V(0, 1, 0);
   var M4 = (x, y, z, ry = 0, s = 1, rx = 0, rz = 0) => new three_module_exports.Matrix4().compose(V(x, y, z), new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(rx, ry, rz, "YXZ")), V(s, s, s));
   var SK;
-  var made = () => SK ||= mat({ name: "made", side: three_module_exports.DoubleSide, vh: "in vec3 position,normal;in vec4 aC,aM;out vec3 vO,vM;out vec4 vC,vK;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);vO=position;vM=normal;vC=aC;vK=aM;", fh: "in vec3 vO,vM;in vec4 vC,vK;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float k=floor(vK.x+.5),ro=.7,ao=vC.a;vec3 c=vC.rgb;vec2 q=abs(vM.x)>.7?vO.zy:abs(vM.y)>.7?vO.xz:vO.xy;float w=texture(uDet,q*.0061).a,w2=texture(uDet,q*.031).r;
+  var made = () => SK ||= mat({ name: "made", side: three_module_exports.DoubleSide, u: { uEve: U.uEve }, vh: "in vec3 position,normal;in vec4 aC,aM;out vec3 vO,vM;out vec4 vC,vK;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);vO=position;vM=normal;vC=aC;vK=aM;", fh: "in vec3 vO,vM;in vec4 vC,vK;uniform float uEve;", fs: `vec3 em=vec3(0.),v=normalize(uCam-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float k=floor(vK.x+.5),ro=.7,ao=vC.a;vec3 c=vC.rgb;vec2 q=abs(vM.x)>.7?vO.zy:abs(vM.y)>.7?vO.xz:vO.xy;float w=texture(uDet,q*.0061).a,w2=texture(uDet,q*.031).r;
  if(k==0.){/* clapboards: each throws a line of shade on the one below */ float y=vO.y/11.5,f=fract(y);c*=.90+.12*h21(vec2(floor(y),floor((q.x+h21(vec2(floor(y),3.))*200.)/260.)));ao*=mix(.45,1.,smoothstep(0.,.13,f));n=normalize(n+vec3(0,-.10+.55*smoothstep(.93,1.,f),0));c=mix(c,c*.72+vec3(.05,.035,.02),smoothstep(.62,.85,w2+vK.y*.25)*.6);{/* the paint has let go in flakes: grey wood under it, a curled edge with a shade */ float pe=w2*.62+w*.38+.16*h21(vec2(floor(y),floor(q.x/60.)))+.10*(1.-f),e0=.80-.30*vK.y;float pk=smoothstep(e0,e0+.018,pe),rim=smoothstep(e0-.035,e0,pe)*(1.-pk);c=mix(c*(1.+.10*rim),vec3(.36,.31,.26)*(.75+.5*w),pk);ao*=1.-.25*rim;}ro=.6;}
  else if(k==1.){/* planks with grain, gaps between them */ vec2 g=vK.z>.5?q.yx:q;float b=g.x/13.,f=fract(b),i=floor(b);c*=.74+.5*h21(vec2(i,7.));c*=.80+.35*texture(uDet,vec2(g.x*.06,g.y*.0035+i*.37)).g;float gp=smoothstep(.0,.05,f)*smoothstep(1.,.95,f);ao*=mix(.25,1.,gp);c*=mix(.4,1.,gp);ro=.82;}
  else if(k==2.){vec2 g=q/vec2(21.,7.6);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g);float m=smoothstep(0.,.05,f.x)*smoothstep(1.,.95,f.x)*smoothstep(0.,.13,f.y)*smoothstep(1.,.87,f.y);vec3 b=c*(.72+.55*h21(floor(g)));c=mix(vec3(.46,.42,.37),b,m);ao*=mix(.75,1.,m);ro=.88;}
  else if(k==3.){vec2 g=vec2(q.x/18.,vO.y/9.);g.x+=.5*mod(floor(g.y),2.)+.2*h21(vec2(floor(g.y),1.));vec2 f=fract(g);c*=.70+.55*h21(floor(g));ao*=mix(.5,1.,smoothstep(0.,.22,f.y))*mix(.7,1.,smoothstep(0.,.06,f.x));ro=.9;}
- else if(k==5.){ro=.22;c*=.96+.06*w;}
- else if(k==6.){ro=.06;c=vec3(.018,.030,.040);}
+ else if(k==5.){ro=.22;c*=.96+.06*w;if(uEve>.5&&vC.g>.7&&vC.b<.5&&vC.r>.9)em=vec3(5.2,2.9,1.05);/* the lamp at the door */}
+ else if(k==6.){ro=.06;c=vec3(.018,.030,.040);if(uEve>.5){/* somebody is at home: a lamp low in the room, a curtain at each side */ vec2 rm=floor(vec2(vP.x+vP.z,vP.y)/vec2(165.,240.));float on=step(.42,h21(rm+3.)),x=fract((vP.x+vP.z)/165.),y=fract(vP.y/240.);em=on*vec3(1.75,.88,.27)*(.45+.75*smoothstep(1.,.1,y))*(.72+.28*smoothstep(.0,.25,x)*smoothstep(1.,.75,x))*(.85+.3*w);}}
  else if(k==7.){c*=.85+.25*w2;ro=.95;}
  else{c*=.92+.12*w;c=mix(c,vec3(.34,.27,.20),smoothstep(.60,.72,w2*.7+w*.4)*vK.y);ro=.55;}
- Stuff s=stuff(c,ro,ao);if(k==5.){s.coat=.8;s.coatR=.10;}if(k==6.){s.f0=.10;}put(lit(s,vP,n,v,sunAt(vP,n)),vP);` });
+ Stuff s=stuff(c,ro,ao);if(k==5.){s.coat=.8;s.coatR=.10;}if(k==6.){s.f0=.10;}put(lit(s,vP,n,v,sunAt(vP,n))+em,vP);` });
   var Made = class {
     constructor() {
       this.P = [];
@@ -48139,7 +48373,10 @@ float sh=sunAt(vP,n);`;
   var WOOD = hex("#a98a68");
   var GREY = hex("#9c9488");
   function big(G2) {
-    const put = (m2, l = [2, 3]) => G2.gfx.add(m2, l), see = [];
+    const put = (m2, l = [2, 3]) => {
+      m2.renderOrder = 300;
+      return G2.gfx.add(m2, l);
+    }, see = [];
     {
       const m2 = new Made(), z = HOUSE, W3 = 1250, x0 = 120;
       m2.box(x0, 330, z + 420, W3, 560, 700, CREAM, 0, { worn: 0.14 });
@@ -48279,33 +48516,33 @@ float sh=sunAt(vP,n);`;
       }
     }
     {
-      const m2 = new Made(), x = 330, z = 1180, W_ = hex("#c79a62"), r = 0.35, B = V(x, 0, z), at2 = (a6, b6, c3) => V(a6, b6, c3).applyAxisAngle(Y3, r).add(B);
+      const m2 = new Made(), x = 330, z = 1180, W_ = hex("#c79a62"), r = 0.35, B = V(x, 0, z), at3 = (a6, b6, c3) => V(a6, b6, c3).applyAxisAngle(Y3, r).add(B);
       for (const k of [-32, 32]) {
-        m2.rod(at2(k, 0, 46), at2(k, 96, -38), 2.6, W_, 1, 8);
-        m2.rod(at2(k * 0.92, 0, -46), at2(k * 0.92, 58, 34), 2.6, W_, 1, 8);
+        m2.rod(at3(k, 0, 46), at3(k, 96, -38), 2.6, W_, 1, 8);
+        m2.rod(at3(k * 0.92, 0, -46), at3(k * 0.92, 58, 34), 2.6, W_, 1, 8);
       }
-      m2.rod(at2(-32, 96, -38), at2(32, 96, -38), 2.6, W_, 1, 8);
-      m2.rod(at2(-30, 58, 34), at2(30, 58, 34), 2.6, W_, 1, 8);
+      m2.rod(at3(-32, 96, -38), at3(32, 96, -38), 2.6, W_, 1, 8);
+      m2.rod(at3(-30, 58, 34), at3(30, 58, 34), 2.6, W_, 1, 8);
       const N4 = 14;
       for (let i = 0; i < 9; i++) {
         const c3 = i % 2 ? hex("#fff3dc") : RED, x0 = -29 + i * 6.44, g = new three_module_exports.PlaneGeometry(6.5, 1, 1, N4), P = g.attributes.position;
         for (let j = 0; j < P.count; j++) {
           const t = P.getY(j) + 0.5, sg = sin(PI * t) * 17;
-          const p = at2(x0 + P.getX(j), lerp2(58, 96, t) - sg - 6 * sin(PI * t), lerp2(34, -38, t) + 0);
+          const p = at3(x0 + P.getX(j), lerp2(58, 96, t) - sg - 6 * sin(PI * t), lerp2(34, -38, t) + 0);
           P.setXYZ(j, p.x, p.y, p.z);
         }
         g.computeVertexNormals();
         m2.add(g, new three_module_exports.Matrix4(), c3, 7);
       }
       const sl = (a6, b6, ry) => {
-        const q3 = at2(a6, 0, b6);
+        const q3 = at3(a6, 0, b6);
         m2.add(new three_module_exports.SphereGeometry(6.5, 18, 12, 0, TAU, 0, PI / 2), new three_module_exports.Matrix4().compose(q3.clone().setY(1), new three_module_exports.Quaternion().setFromAxisAngle(Y3, r + ry), V(0.85, 0.95, 1.35)), hex("#7a4fc0"), 7);
         m2.add(new three_module_exports.CylinderGeometry(6, 6, 1.6, 20), new three_module_exports.Matrix4().compose(q3.clone().setY(1.2).add(V(0, 0, 8)), new three_module_exports.Quaternion().setFromAxisAngle(Y3, r + ry), V(0.85, 1, 2)), hex("#e8d8c0"), 7);
       };
       sl(-12, -62, 0.1);
       sl(8, -66, -0.25);
       {
-        const q3 = at2(52, 0, -10);
+        const q3 = at3(52, 0, -10);
         m2.lathe([[0, 22], [9, 22], [16, 23.5], [16.5, 25], [0, 25]], M4(q3.x, 0, q3.z), W_, 1);
         m2.rod(q3.clone(), q3.clone().setY(22), 2.2, W_, 1, 8);
         m2.lathe([[0, 25.5], [3.4, 25.5], [5, 28], [5.6, 33.5], [5.2, 33.5], [4.6, 28.4], [0, 27]], M4(q3.x, 0, q3.z), hex("#3f7fd0"), 5, 24);
@@ -48387,7 +48624,7 @@ float sh=sunAt(vP,n);`;
         L[k].push({ p: V(x, H(x, z) - 0.5, z), yaw: R() * TAU, s: (0.62 + 0.55 * R()) * lerp2(0.72, 1.28, cl) * (z < 130 ? 0.8 : z > 700 ? 1.25 : 1), hue: (R() - 0.5) * 0.22, red: (R() - 0.5) * 0.25 });
       }
       L.forEach((l, k) => {
-        const c3 = new Crowd(G2, [2, 1, 0].map((f) => meadow(k * 5 + f, k, f).geo()), l, [115, 430], [[1, 2], [2], []]);
+        const c3 = new Crowd(G2, [2, 1, 0, -1].map((f) => meadow(k * 5 + f, k, f).geo()), l, [115, 430, 650], [[1, 2], [2], [], []]);
         c3.every = 12;
         see.push(c3);
       });
@@ -48404,7 +48641,19 @@ float sh=sunAt(vP,n);`;
       H2.tall = 0;
       for (let i = 0; i < n; i++) {
         const u4 = q3() * 2 - 1, a6 = q3() * TAU, s = sqrt(1 - u4 * u4), d2 = V(s * cos(a6), u4 * 0.85 + 0.1, s * sin(a6)), p = d2.clone().multiplyScalar(r * (0.82 + 0.25 * q3()));
-        H2.leaf(p, V(d2.x + (q3() - 0.5), d2.y * 0.4 - 0.25, d2.z + (q3() - 0.5)), d2.clone().addScaledVector(Y3, 0.7), { len: 0.34, w: 0.13, nv: 2, nu: 1, fold: 0.2, bend: 0.6, col: mix3(col[0], col[1], clamp2(d2.y * 0.5 + 0.5) * (0.6 + 0.5 * q3())), thru: 0.7, rough: 0.5, ao: () => clamp2(0.55 + 0.45 * d2.y + 0.15) });
+        H2.leaf(p, V(d2.x + (q3() - 0.5), d2.y * 0.4 - 0.25, d2.z + (q3() - 0.5)), d2.clone().addScaledVector(Y3, 0.7), {
+          /* never nearer than nine metres: 400 larger leaves cover what 620 did */
+          len: 0.42,
+          w: 0.162,
+          nv: 2,
+          nu: 1,
+          fold: 0.2,
+          bend: 0.6,
+          col: mix3(col[0], col[1], clamp2(d2.y * 0.5 + 0.5) * (0.6 + 0.5 * q3())),
+          thru: 0.7,
+          rough: 0.5,
+          ao: () => clamp2(0.55 + 0.45 * d2.y + 0.15)
+        });
       }
       return H2.geo();
     };
@@ -48423,9 +48672,9 @@ float sh=sunAt(vP,n);`;
         by[k].push({ p, yaw: R() * TAU, s: (92 + 34 * R()) * s, sy: 0.82, hue: (R() - 0.5) * 0.22 });
       }
     });
-    many(G2, wood.geo(), [{ p: V(), s: 1 }], { sh: [3], cull: false });
+    many(G2, wood.geo(), [{ p: V(), s: 1 }], { sh: [3], cull: false, order: 310 });
     by.forEach((l, k) => {
-      if (l.length) many(G2, clump(k + 3, 620, C4[k]), l, { sh: [3], cull: false });
+      if (l.length) many(G2, clump(k + 3, 400, C4[k]), l, { sh: [3], cull: false, order: 310 });
     });
     const B = [[], []];
     for (let i = 0; i < 46; i++) {
@@ -48440,13 +48689,13 @@ float sh=sunAt(vP,n);`;
       if (abs(x - 120) < 340) continue;
       B[i % 2].push({ p: V(x, 40, HOUSE + 20), yaw: i, s: 58 + 18 * R() });
     }
-    many(G2, clump(21, 520, [hex("#1f6a2e"), hex("#6fc040")]), B[0], { sh: [3], cull: false });
-    many(G2, clump(22, 520, [hex("#2f7a4a"), hex("#c878d8")]), B[1], { sh: [3], cull: false });
+    many(G2, clump(21, 340, [hex("#1f6a2e"), hex("#6fc040")]), B[0], { sh: [3], cull: false, order: 310 });
+    many(G2, clump(22, 340, [hex("#2f7a4a"), hex("#c878d8")]), B[1], { sh: [3], cull: false, order: 310 });
   }
   function lost(G2) {
-    const m2 = new Made(), at2 = (x, z, y = 0) => V(x, H(x, z) + y, z), W_ = hex("#d9b27a"), BR = hex("#c9983c");
+    const m2 = new Made(), at3 = (x, z, y = 0) => V(x, H(x, z) + y, z), W_ = hex("#d9b27a"), BR = hex("#c9983c");
     {
-      const p = at2(25, 59, 1.1), Q5 = (a6, b6, c3) => V(a6, b6, c3).applyAxisAngle(Y3, 0.7).add(p);
+      const p = at3(25, 59, 1.1), Q5 = (a6, b6, c3) => V(a6, b6, c3).applyAxisAngle(Y3, 0.7).add(p);
       for (const k of [-1, 1]) {
         const g = new three_module_exports.BoxGeometry(7.4, 0.85, 1, 6, 1, 1), P = g.attributes.position;
         for (let i = 0; i < P.count; i++) {
@@ -48461,14 +48710,14 @@ float sh=sunAt(vP,n);`;
       }
     }
     {
-      const p = at2(99, 1, 0.55), q3 = new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(1.35, 2.1, 0.12, "YXZ")), add3 = (g, x, y, z, e2 = new three_module_exports.Euler()) => m2.add(g, new three_module_exports.Matrix4().compose(p, q3, V(1, 1, 1)).multiply(new three_module_exports.Matrix4().compose(V(x, y, z), new three_module_exports.Quaternion().setFromEuler(e2), V(1, 1, 1))), BR, 5);
+      const p = at3(99, 1, 0.55), q3 = new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(1.35, 2.1, 0.12, "YXZ")), add3 = (g, x, y, z, e2 = new three_module_exports.Euler()) => m2.add(g, new three_module_exports.Matrix4().compose(p, q3, V(1, 1, 1)).multiply(new three_module_exports.Matrix4().compose(V(x, y, z), new three_module_exports.Quaternion().setFromEuler(e2), V(1, 1, 1))), BR, 5);
       add3(new three_module_exports.TorusGeometry(1.15, 0.26, 12, 30), -2.9, 0, 0);
       add3(new three_module_exports.CylinderGeometry(0.27, 0.27, 4.6, 14), 0.55, 0, 0, new three_module_exports.Euler(0, 0, PI / 2));
       for (const [x, h] of [[2.55, 1], [1.85, 0.75]]) add3(new three_module_exports.BoxGeometry(0.42, h, 0.24), x, -h / 2 - 0.1, 0);
       add3(new three_module_exports.TorusGeometry(0.36, 0.1, 8, 18), -1.45, 0, 0, new three_module_exports.Euler(0, PI / 2, 0));
     }
     {
-      const Z = hex("#8fa9a6"), RU = hex("#a4572e"), c3 = at2(283, 152, 11), M5 = new three_module_exports.Matrix4().compose(c3, new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(1.28, 0.9, 0.25, "YXZ")), V(1, 1, 1)), on3 = (g, x, y, z, e2 = new three_module_exports.Euler(), col = Z, k = 5) => m2.add(g, M5.clone().multiply(new three_module_exports.Matrix4().compose(V(x, y, z), new three_module_exports.Quaternion().setFromEuler(e2), V(1, 1, 1))), col, k, 0.5);
+      const Z = hex("#8fa9a6"), RU = hex("#a4572e"), c3 = at3(283, 152, 11), M5 = new three_module_exports.Matrix4().compose(c3, new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(1.28, 0.9, 0.25, "YXZ")), V(1, 1, 1)), on3 = (g, x, y, z, e2 = new three_module_exports.Euler(), col = Z, k = 5) => m2.add(g, M5.clone().multiply(new three_module_exports.Matrix4().compose(V(x, y, z), new three_module_exports.Quaternion().setFromEuler(e2), V(1, 1, 1))), col, k, 0.5);
       m2.lathe([[0, -11], [8.6, -11], [9, -10.4], [9, -9.6], [8.6, -9.2], [8.4, 9.2], [8.8, 9.6], [8.8, 10.4], [8.3, 10.6], [7.9, 10.2], [7.9, -9.8], [0, -10]], M5, Z, 5, 44, { worn: 0.5 });
       {
         const g = new three_module_exports.CylinderGeometry(1.1, 2, 24, 18, 1), e2 = new three_module_exports.Euler(0, 0, -0.86);
@@ -48478,16 +48727,16 @@ float sh=sunAt(vP,n);`;
       on3(new three_module_exports.TorusGeometry(7.2, 0.65, 10, 30, PI * 1.05), -8.2, 1, 0, new three_module_exports.Euler(0, 0, PI / 2));
       on3(new three_module_exports.TorusGeometry(7.6, 0.6, 10, 30, PI), 0, 10, 0, new three_module_exports.Euler(0, PI / 2, 0));
       {
-        const b6 = at2(240, 138, 10.2), q3 = new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(0.5, 0.3, 0.7)), B = new three_module_exports.Matrix4().compose(b6, q3, V(1, 1, 1));
+        const b6 = at3(240, 138, 10.2), q3 = new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(0.5, 0.3, 0.7)), B = new three_module_exports.Matrix4().compose(b6, q3, V(1, 1, 1));
         m2.add(new three_module_exports.SphereGeometry(11, 44, 30), B, hex("#d8412f"), 4, 0.22);
         m2.add(new three_module_exports.CylinderGeometry(11.08, 11.08, 3.2, 48, 1, true), B, hex("#f3e6c4"), 4, 0.3);
         for (const y of [-2.6, 2.6]) m2.add(new three_module_exports.CylinderGeometry(10.8, 10.8, 1, 48, 1, true), new three_module_exports.Matrix4().compose(V(0, y, 0).applyQuaternion(q3).add(b6), q3, V(1, 1, 1)), hex("#2f6fae"), 4, 0.3);
       }
-      m2.lathe([[0, -9], [6.6, -9], [7, -8.6], [9.3, 5.2], [10.7, 5.4], [11, 6], [11.2, 9.2], [10.8, 9.8], [10, 9.8], [9.6, 9.2], [8.6, 5], [6.4, -7.6], [0, -7.8]], new three_module_exports.Matrix4().compose(at2(229, 208, 10), new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(-1.42, 0.35, 0, "YXZ")), V(1, 1, 1)), hex("#c9683c"), 4, 48, { worn: 0.12 });
+      m2.lathe([[0, -9], [6.6, -9], [7, -8.6], [9.3, 5.2], [10.7, 5.4], [11, 6], [11.2, 9.2], [10.8, 9.8], [10, 9.8], [9.6, 9.2], [8.6, 5], [6.4, -7.6], [0, -7.8]], new three_module_exports.Matrix4().compose(at3(229, 208, 10), new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(-1.42, 0.35, 0, "YXZ")), V(1, 1, 1)), hex("#c9683c"), 4, 48, { worn: 0.12 });
     }
     G2.gfx.add(m2.mesh(), [0, 1, 2]);
     {
-      const r = 0.85, p = at2(63, 33, r * 0.85), g = new three_module_exports.SphereGeometry(r, 40, 28);
+      const r = 0.85, p = at3(63, 33, r * 0.85), g = new three_module_exports.SphereGeometry(r, 40, 28);
       const k = new three_module_exports.Mesh(g, mat({ name: "marble", vh: "in vec3 position;out vec3 vO,vL;", vs: "vO=position;P=(modelMatrix*vec4(position,1.)).xyz;vL=transpose(mat3(modelMatrix))*(uCam-P);N=normalize(mat3(modelMatrix)*position);", fh: "in vec3 vO,vL;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN),r=refract(-normalize(vL),normalize(vO),.66);float c=0.,b=0.;vec3 q=vO;vec3 hue=vec3(0.);/* walk through the glass, collect the three ribbons */ for(int i=0;i<14;i++){q+=r*.11;if(dot(q,q)>.74)break;float a=atan(q.z,q.x)+q.y*2.6,l=length(q.xz);float w=smoothstep(.16,.05,abs(sin(a*1.5))*l)*smoothstep(.62,.45,l);hue+=(1.-b)*w*.4*mix(mix(vec3(.95,.12,.05),vec3(1.,.62,.04),step(.33,fract(a*.159+.5))),vec3(.03,.22,.85),step(.66,fract(a*.159+.5)));b=min(1.,b+w*.4);}vec3 al=mix(vec3(.12,.30,.27),hue,b);Stuff s=stuff(al,.12,1.);s.coat=1.;s.coatR=.04;s.thru=vec3(.25,.5,.45);s.bleed=vec3(.3);put(lit(s,vP,n,v,sunAt(vP,n)),vP);` }));
       k.position.copy(p);
       G2.gfx.add(k, [0, 1]);
@@ -48905,20 +49154,20 @@ float sh=sunAt(vP,n);`;
       z.push(z[i - 1] + cos2(th) * B[i][0]);
       th += B[i][1];
     }
-    const w = B.map((b6) => b6[2]), h = B.map((b6) => b6[3]), K2 = 400, fy = [], fz = [], at2 = [0];
+    const w = B.map((b6) => b6[2]), h = B.map((b6) => b6[3]), K2 = 400, fy = [], fz = [], at3 = [0];
     for (let i = 0; i <= K2; i++) {
       const t = i / K2 * (n - 1);
       fy.push(cat(y, t));
       fz.push(cat(z, t));
-      if (i) at2.push(at2[i - 1] + hypot3(fy[i] - fy[i - 1], fz[i] - fz[i - 1]));
+      if (i) at3.push(at3[i - 1] + hypot3(fy[i] - fy[i - 1], fz[i] - fz[i - 1]));
     }
-    const l = at2[K2], c0 = min3(w[0], h[0]) * (g.tip?.[0] ?? 0.9), c1 = min3(w[n - 1], h[n - 1]) * (g.tip?.[1] ?? 0.9), S3 = { N: N2, y: new Float64Array(N2), z: new Float64Array(N2), ty: new Float64Array(N2), tz: new Float64Array(N2), w: new Float64Array(N2), t: new Float64Array(N2), b: new Float64Array(N2), u: new Float64Array(N2), c0, c1, l, L: c0 + l + c1, du: l / (N2 - 1) };
+    const l = at3[K2], c0 = min3(w[0], h[0]) * (g.tip?.[0] ?? 0.9), c1 = min3(w[n - 1], h[n - 1]) * (g.tip?.[1] ?? 0.9), S3 = { N: N2, y: new Float64Array(N2), z: new Float64Array(N2), ty: new Float64Array(N2), tz: new Float64Array(N2), w: new Float64Array(N2), t: new Float64Array(N2), b: new Float64Array(N2), u: new Float64Array(N2), c0, c1, l, L: c0 + l + c1, du: l / (N2 - 1) };
     let j = 0;
     const sag = g.sag ?? 0.12;
     for (let i = 0; i < N2; i++) {
       const d2 = i / (N2 - 1) * l;
-      while (j < K2 - 1 && at2[j + 1] < d2) j++;
-      const f = clamp4((d2 - at2[j]) / (at2[j + 1] - at2[j] || 1)), t = (j + f) / K2 * (n - 1);
+      while (j < K2 - 1 && at3[j + 1] < d2) j++;
+      const f = clamp4((d2 - at3[j]) / (at3[j + 1] - at3[j] || 1)), t = (j + f) / K2 * (n - 1);
       S3.y[i] = lerp3(fy[j], fy[j + 1], f);
       S3.z[i] = lerp3(fz[j], fz[j + 1], f);
       S3.w[i] = max3(0.03, cat(w, t));
@@ -49034,20 +49283,20 @@ float sh=sunAt(vP,n);`;
     }, M5 = (p, sd2) => sd2 < 0 ? flip(p) : p;
     P.M = M5;
     const line = (pts2, rs, n) => {
-      const X = pts2.map((p) => p[0]), Y6 = pts2.map((p) => p[1]), Z = pts2.map((p) => p[2]), at2 = [0];
-      for (let i = 1; i < pts2.length; i++) at2.push(at2[i - 1] + dist(pts2[i], pts2[i - 1]));
-      const L = at2.at(-1), o = [];
+      const X = pts2.map((p) => p[0]), Y6 = pts2.map((p) => p[1]), Z = pts2.map((p) => p[2]), at3 = [0];
+      for (let i = 1; i < pts2.length; i++) at3.push(at3[i - 1] + dist(pts2[i], pts2[i - 1]));
+      const L = at3.at(-1), o = [];
       for (let i = 0; i <= n; i++) {
         const t = i / n;
         let j = 0;
-        while (j < at2.length - 2 && at2[j + 1] < t * L) j++;
-        const u4 = j + (t * L - at2[j]) / (at2[j + 1] - at2[j] || 1);
+        while (j < at3.length - 2 && at3[j + 1] < t * L) j++;
+        const u4 = j + (t * L - at3[j]) / (at3[j + 1] - at3[j] || 1);
         let k = 0;
         while (k < rs.length - 2 && rs[k + 1][0] < t) k++;
         const f = ss2(t, rs[k][0], rs[k + 1][0]);
         o.push([[cat(X, u4), cat(Y6, u4), cat(Z, u4)], lerp3(rs[k][1], rs[k + 1][1], f)]);
       }
-      o.at = at2.map((a6) => a6 / L);
+      o.at = at3.map((a6) => a6 / L);
       o.L = L;
       return o;
     };
@@ -49256,3426 +49505,6 @@ float sh=sunAt(vP,n);`;
     }
   }
 
-  // src/glider.js
-  var leg = (s, len2, fat, o) => ({ k: "leg", s, a: 0.22, two: 1, len: len2, fat, out: 0.58, toes: 2, foot: 0.6, claw: 0.12, ...o });
-  var GLIDER = { v: 1, name: "glider", seed: 81, lid: 0.62, back: [[0, 0.05, 0.1, 0.1], [0.4, 0.03, 0.165, 0.165], [0.44, 0.02, 0.185, 0.185], [0.46, 0, 0.18, 0.19], [0.46, -0.02, 0.175, 0.2], [0.42, -0.04, 0.22, 0.25], [0.36, 0.1, 0.42, 0.52], [0.42, 0.04, 0.5, 0.62], [0.34, -0.12, 0.4, 0.48], [0.24, -0.1, 0.22, 0.22], [0.24, -0.02, 0.5, 0.46], [0.22, -0.05, 0.4, 0.36]], sag: 0.02, cheek: 0.25, parts: [leg(0.8, 1.15, 0.072, { rake: 1.15 }), leg(0.74, 1.25, 0.075, { rake: 0.8 }), leg(0.68, 1.45, 0.078, { rake: 0.35 }), { k: "horn", s: 4e-3, a: 0.6, two: 1, len: 0.36, fat: 0.05, lean: -2.6, bend: 0.35 }, { k: "eye", s: 0.93, a: 0.62, two: 1, r: 0.3, ahead: 0.72, out: 0.05, lean: 0.12 }, { k: "mouth", kind: "scraper", size: 0.26, grin: 0.34, low: 0.4, wide: 0.7 }], skin: { base: "#e2a21f", belly: "#ffe7a0", mark: "#7a2410", glow: "#ffd23f", eye: "#e08a1a", horn: "#4a2010", pat: "plain", rings: [10, 0.6], scale: 1, amount: 0.34, wet: 0.35, fuzz: 0 }, soul: { bold: 0.8, busy: 0.4, warm: 0.5, vain: 0.2, nerve: 0.1 } };
-  var leaf = (hind2) => {
-    const nu = 30, nv = 12, P = [], A = [], I = [];
-    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
-      const u4 = i / nu, v = j / nv, tip = Math.sqrt(max(0, 1 - max(0, (u4 - 0.7) / 0.3) ** 2.4)), c3 = hind2 ? 0.34 * (0.5 + 0.5 * ss(u4, 0, 0.13)) * (1 - 0.36 * ss(u4, 0.25, 1)) * tip : 0.225 * (0.28 + 0.72 * ss(u4, 0, 0.45)) * tip, f = 0.02 + 0.035 * sin(PI * u4) - 0.05 * (1 - tip);
-      P.push(u4, 0, f - c3 * v);
-      A.push(u4, v, hind2, c3);
-    }
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-      const a6 = i * (nv + 1) + j, b6 = a6 + nv + 1;
-      I.push(a6, b6, a6 + 1, a6 + 1, b6, b6 + 1);
-    }
-    const g = new three_module_exports.BufferGeometry();
-    g.setAttribute("position", new three_module_exports.Float32BufferAttribute(P, 3));
-    g.setAttribute("aV", new three_module_exports.Float32BufferAttribute(A, 4));
-    g.setIndex(I);
-    return g;
-  };
-  var film = (u4) => mat({ name: "wing", shadow: false, blend: true, side: three_module_exports.DoubleSide, u: u4, vh: "in vec3 position;in vec4 aV;out vec4 vQ;uniform float uOpen,uBend;", vs: "float o=uOpen,cr=1.-o;vec3 q=position;q.x*=mix(.26,1.,o);q.z*=mix(.42,1.,o);float w1=sin(aV.x*21.+aV.y*9.),w2=sin(aV.y*27.-aV.x*13.);q.y+=cr*(.050*w1+.034*w2)*smoothstep(0.,.15,aV.x)+uBend*aV.x*aV.x;P=(modelMatrix*vec4(q,1.)).xyz;vec3 nn=vec3(-uBend*2.*aV.x+cr*w2*.8,1.,.30*sin(aV.y*38.)+cr*w1*.9);N=normalize(mat3(modelMatrix)*nn);vQ=aV;", fh: `in vec4 vQ;
-vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
-vec2 net(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;vec2 A=vec2(9.),B=vec2(8.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),r=g+h2(i+g)*.72+.14-f;float d=dot(r,r);if(d<a){b=a;B=A;a=d;A=r;}else if(d<b){b=d;B=r;}}return vec2(sqrt(a),dot(.5*(A+B),normalize(B-A)));}/* .y: how far to the border of the cell */
-float ln(float d,float w,float aa){return smoothstep(w+aa,max(0.,w-aa*.6),abs(d))*min(1.,w/max(aa*.6,1e-4));}`, fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);if(dot(n,v)<0.)n=-n;float nv_=max(dot(n,v),0.),u=vQ.x,w=vQ.y,hd=vQ.z,c_=vQ.w;float z=w*c_;/* z: how far behind the front edge, in lengths of a wing */
-float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max(ve,ln(z-mix(.020,.012,u),.0017,az)*step(u,.52));ve=max(ve,ln(z-mix(.040,.030,u),.0030,az));ve=max(ve,ln(w-(.36+.10*u),.0022/max(c_,.03),az/max(c_,.03))*step(.04,u));ve=max(ve,ln(w-(.56-.05*sin(u*5.)),.0019/max(c_,.03),az/max(c_,.03))*step(.10,u));ve=max(ve,ln(w-(.78+.05*sin(u*4.+1.)),.0016/max(c_,.03),az/max(c_,.03))*step(.16,u));
- float front=step(z,mix(.040,.030,u));float ru=u*mix(27.,30.,hd);ve=max(ve,ln(fract(ru)-.5,.034,ax*28.)*front);ve=max(ve,ln(u-.52,.0030,ax)*step(z,mix(.040,.030,u)));/* the notch in the middle */
- vec2 q=vec2(u*mix(24.,22.,hd)*(1.+.35*w),w*mix(6.5,10.,hd)*(.75+.5*w));vec2 k=net(q);float aq=length(fwidth(q))*.8,ed=ln(k.y,.026,aq);ve=max(ve,mix(ed*.86,.16,smoothstep(.35,1.1,aq))*(1.-front));ve=max(ve,smoothstep(.975,.99,w)*.8);
- /* the window near the tip, and honey at the root */float st=step(.80,u)*step(u,.885)*step(z,.030)*step(.004,z);float ho=exp(-u*mix(16.,7.,hd))*mix(.5,1.,hd);
- vec3 rf=reflect(-v,n),sk=envAt(normalize(rf+vec3(0.,.05,0.)),.10);float fr=.045+.955*pow(1.-nv_,5.);float sh=sunQuick(vP);vec3 thin=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+nv_*1.7+u*.9+w*.6+k.x*.25));
- vec3 c=sk*(.55+.9*thin);float a=clamp(fr*.85+.055,0.,.75);float s=max(dot(rf,uSunD),0.);vec3 sp=uSunC*sh*(pow(s,90.)*.75+pow(s,900.)*5.);c=(c*a+sp)/max(a,.02);a=clamp(a+dot(sp,vec3(.25)),0.,.95);c=mix(c,(uSkyC*.35+uSunC*sh*.30)*vec3(1.,.66,.16),ho*.8);a=max(a,ho*.55);
- vec3 vc=(uSkyC*.30+uSunC*sh*(.18+.5*max(dot(n,uSunD),0.)))*vec3(.085,.040,.022)+sk*fr*.15;c=mix(c,vc,ve);a=mix(a,.94,ve);vec3 sc_=(uSkyC*.3+uSunC*sh*.42)*vec3(.80,.20,.035);c=mix(c,sc_,st);a=mix(a,.96,st);put(c,vP);oC.a=a;` });
-  var F_;
-  var H_;
-  var Glider = class {
-    constructor(G2, k) {
-      this.G = G2;
-      this.k = k;
-      this.open = 0;
-      this.up = 1;
-      this.beat = 0;
-      this.t = 0;
-      k.len = 4.3;
-      k.near = true;
-      k.breed.want(k.b.P, 0);
-      this.u = { uOpen: { value: 0 }, uBend: { value: 0 } };
-      const m2 = film(this.u), P = k.b.P, near3 = (p) => {
-        let b6 = 0, d2 = 1e9;
-        for (const q3 of P.back) {
-          const l = len(sub(k.b.rig.b0[q3.i], p));
-          if (l < d2) {
-            d2 = l;
-            b6 = q3.i;
-          }
-        }
-        return b6;
-      };
-      this.root = new three_module_exports.Group();
-      this.W = [[0, 1], [0, -1], [1, 1], [1, -1]].map(([hind2, sd2]) => {
-        const at2 = place(P.S, hind2 ? 0.665 : 0.735, 0.8, 0.12).p, p = [Math.abs(at2[0]) * sd2, at2[1] - P.ground, at2[2]], b6 = near3(p), o = new three_module_exports.Object3D(), w = new three_module_exports.Mesh(hind2 ? H_ ||= leaf(1) : F_ ||= leaf(0), m2);
-        w.scale.set(sd2, 1, 1).multiplyScalar(P.long * (hind2 ? 0.8 : 0.84));
-        w.frustumCulled = false;
-        o.add(w);
-        this.root.add(o);
-        return { hind: hind2, sd: sd2, b: b6, d: sub(p, k.b.rig.b0[b6]), o };
-      });
-      this.root.visible = false;
-      G2.gfx.glass.add(this.root);
-    }
-    /** after its body has taken its step */
-    step(dt) {
-      const { k, root } = this, r = k.b.rig, t = this.t += dt, o = this.open;
-      root.visible = k.g.visible && !!k.g.parent;
-      root.position.copy(k.p);
-      root.quaternion.set(...k.b.q);
-      root.scale.setScalar(k.scale);
-      this.u.uOpen.value = ss(o, 0, 1);
-      const f = t * 2 * PI * lerp2(9.5, 12, this.beat), hum = 0.012 * sin(t * 61) * (o > 0.95 ? 1 : 0);
-      this.u.uBend.value = 0.05 * (1 - this.up) + this.beat * 0.1 * cos(f);
-      for (const w of this.W) {
-        const ph = f + (w.hind ? 1.5 : 0), b6 = this.beat * 0.78 * sin(ph), lift = lerp2(w.hind ? 0.1 : 0.17, 1.38 - 0.1 * w.hind, this.up) + b6 + hum, sweep = lerp2(w.hind ? 0.16 : -0.1, 1.02, max(this.up * 0.9, 1 - o)), pitch = -0.3 * this.beat * cos(ph) - 0.05, q3 = add(r.X[w.b], qv(r.Q[w.b], w.d));
-        w.o.position.set(q3[0], q3[1], q3[2]);
-        w.o.quaternion.set(...r.Q[w.b]);
-        w.o.rotateY(w.sd * sweep);
-        w.o.rotateZ(w.sd * lift);
-        w.o.rotateX(pitch);
-      }
-    }
-  };
-
-  // src/shore.js
-  var hind = { k: "leg", s: 0.16, a: 0.34, two: 1, len: 1, fat: 0.115, out: 1, rake: -0.3, thigh: 0.5, toes: 4, pads: 1, foot: 1.7, spread: 1.15, muscle: 1.15, shape: [1.12, 0.66, 0.6, 0.56, 0.36] };
-  var arm = { k: "leg", s: 0.6, a: 0.3, two: 1, len: 0.62, fat: 0.085, out: 0.74, rake: 0.5, toes: 4, pads: 1, foot: 1.35, spread: 1.1, shape: [1, 0.74, 0.66, 0.66, 0.46] };
-  var froglet = (g) => ({ ...g, parts: [...g.parts, hind, arm] });
-  var X0 = 0.9;
-  var W2 = () => U.uWet.value.w;
-  var ROAD = (() => {
-    const P = [];
-    for (let z = -5.6; z > -16.25; z -= 0.25) P.push([z, deep(X0, z)]);
-    P.push([-16.72, 1.95], [-16.92, 2.35], [-17.06, 2.8], [-17.18, 3.3], [-17.28, 3.75], [-17.46, 4.08], [-17.72, 4.25], [-18, 4.31], [-18.12, 4.31]);
-    const L = [0];
-    for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-    return { P, L, len: L.at(-1) };
-  })();
-  var on2 = (s) => {
-    const { P, L } = ROAD;
-    s = clamp2(s, 0, ROAD.len - 1e-4);
-    let i = 1;
-    while (L[i] < s) i++;
-    const u4 = (s - L[i - 1]) / (L[i] - L[i - 1]);
-    return [lerp2(P[i - 1][0], P[i][0], u4), lerp2(P[i - 1][1], P[i][1], u4)];
-  };
-  var at = (z) => {
-    let s = 0;
-    while (s < ROAD.len && on2(s)[0] > z) s += 0.05;
-    return s;
-  };
-  var GROWS = [["leg1L", -6.35, 1, -1], ["leg1R", -7.15, -1, -1], ["leg0R", -8.35, -1, 0.5], ["leg0L", -8.95, 1, 0.5]].map(([p, z, sd2, bk]) => ({ p, s: at(z), sd: sd2, bk }));
-  var TAIL = [at(-9.7), at(-12.2)];
-  var NAP = at(-12.7);
-  var CLAY = at(-16.3);
-  var TOP = ROAD.len - 0.05;
-  var lin = (h) => {
-    const n = parseInt(h.slice(1), 16);
-    return [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => (v / 255) ** 2.2);
-  };
-  var Shore = class {
-    constructor(P) {
-      this.P = P;
-      const G2 = this.G = P.G, k = G2.hero.k, F = this.F = G2.frog(k.genome);
-      F.near = true;
-      F.breed.want(F.b.P, 0);
-      this.g = { leg1L: 0, leg1R: 0, leg0R: 0, leg0L: 0, tail: 1 };
-      this.v = {};
-      for (const p in this.g) F.grow(p === "tail" ? "tail" : p, max(1e-3, this.g[p]));
-      this.t = this.s = this.speed = this.wait = this.idle = 0;
-      this.calls = 0;
-      this.c = null;
-      this.ph = "crawl";
-    }
-    /** nobody sees the change: the one with the legs in it takes the place of the one without */
-    begin() {
-      const { G: G2, F } = this, h = G2.hero, k = h.k;
-      this.old = k;
-      F.len = k.len;
-      F.p.copy(h.p);
-      F.v.copy(h.v);
-      F.yaw = h.yaw;
-      F.red = k.red || 0;
-      for (const n of ["one", "skew", "late", "rest"]) F.b.soul[n] = k.b.soul[n];
-      this.one = k.b.soul.one;
-      F.on = "water";
-      G2.gfx.scene.add(F.g);
-      k.g.removeFromParent();
-      h.on = "land";
-      h.v.set(0, 0, 0);
-      G2.guide.to(null);
-      G2.words.clear(true);
-      G2.input.any = false;
-      this.from = F.p.clone();
-      this.low = (F.b.P.low - F.b.P.ground) * F.scale;
-      for (let i = 0; i < 2; i++) F.step(1 / 60, { go: 0, h: deep, water: W2() });
-    }
-    /** the picture: it follows by itself, and never jumps but in the dark */
-    look(at2, to, dt, k = 1.7, now2 = 0) {
-      const c3 = this.c ||= (now2 = 1, { at: V(), to: V() });
-      if (now2) {
-        c3.at.copy(at2);
-        c3.to.copy(to);
-      } else {
-        const f = 1 - Math.exp(-dt * k);
-        c3.at.lerp(at2, f);
-        c3.to.lerp(to, f);
-      }
-      const y = (G2) => max(c3.at.y, deep(c3.at.x, c3.at.z) + 0.5);
-      return { at: [c3.at.x, y(), c3.at.z], to: [c3.to.x, c3.to.y, c3.to.z], fov: this.fov || 46, foc: c3.at.distanceTo(this.F.p), ap: this.ap ?? 0.07, clear: 2 };
-    }
-    step(dt) {
-      const { G: G2, P, F, g } = this, I = G2.input, o = G2.gfx.o, soul = F.b.soul, tall = G2.gfx.cam.aspect < 1, D = tall ? 1.4 : 1, len2 = F.len;
-      this.t += dt;
-      if (!this.old) this.begin();
-      P.scene = 1;
-      const cam = G2.gfx.cam.position, push = I.mag > 0.15 || I.hit.act || I.act ? 1 : 0;
-      this.idle = push ? 0 : this.idle + dt;
-      if (this.wait > 0) this.wait -= dt;
-      for (const q3 of GROWS) {
-        if (this.s > q3.s && !q3[this.id ||= /* @__PURE__ */ Symbol()]) {
-          q3[this.id] = 1;
-          this.v[q3.p] = 3.4;
-          this.wait = q3 === GROWS[0] ? 2.3 : 1.25;
-          this.see_ = { q: q3, t: 0, long: this.wait };
-          G2.say?.(this.s < at(-7.4) ? "bubble" : "drop", F.p, 0.7);
-          F.act("startle", 0.35);
-        }
-        if (q3[this.id]) {
-          const n = this.v[q3.p] += ((1 - g[q3.p]) * 90 - this.v[q3.p] * 9.5) * dt;
-          g[q3.p] = clamp2(g[q3.p] + n * dt, 1e-3, 1.25);
-          F.grow(q3.p, g[q3.p]);
-        }
-      }
-      {
-        const w2 = 1 - ss(this.s, TAIL[0], TAIL[1]), arms = max(g.leg0L, g.leg0R);
-        if (Math.abs(w2 - g.tail) > 4e-3) {
-          g.tail = max(1e-3, w2);
-          F.grow("tail", g.tail);
-        }
-        if (arms > 0.01 && arms !== this.fins) {
-          this.fins = arms;
-          F.grow("paddles", max(1e-3, 1 - 1.4 * arms));
-        }
-      }
-      const legs = (g.leg1L + g.leg1R) / 2 * 0.55 + (g.leg0L + g.leg0R) / 2 * 0.45;
-      if (this.ph === "nap") return this.nap(dt);
-      if (this.ph === "rim") return this.rim(dt);
-      const clay = this.s > CLAY, top = clay ? 1.25 : lerp2(0.95, 2.3, ss(legs, 0.2, 0.95)), step2 = this.idle > 3.2 && this.idle % 3.2 < 0.5 ? 0.5 : 0;
-      this.speed = damp2(this.speed, this.wait > 0.15 ? 0 : (push || step2) * top * (clay ? 0.75 + 0.45 * sin(this.t * 7) : 1), 5, dt);
-      this.s = min(TOP, this.s + this.speed * dt);
-      this.place(dt);
-      if (this.s >= NAP && !this.slept) {
-        this.ph = "nap";
-        this.nt = 0;
-        this.speed = 0;
-      }
-      if (this.s >= TOP - 0.02) {
-        this.ph = "rim";
-        this.rt = 0;
-      }
-      if (this.see_) {
-        const q3 = this.see_, e2 = q3.t += dt, y = F.yaw, S3 = q3.q.sd, B = q3.q.bk;
-        F.look(e2 < q3.long * 0.62 ? V(F.p.x + (cos(y) * S3 * 1 + sin(y) * B * 0.9) * len2, F.p.y - 0.25 * len2, F.p.z + (-sin(y) * S3 * 1 + cos(y) * B * 0.9) * len2) : cam);
-        F.mood({ wonder: 0.8 * (1 - ss(e2, q3.long * 0.6, q3.long)), joy: 0.7 * ss(e2, q3.long * 0.55, q3.long * 0.8) });
-        if (e2 > q3.long + 0.5) {
-          this.see_ = null;
-          F.look(null);
-          F.mood({ joy: 0.3, wonder: 0 });
-        }
-      }
-      const p = F.p, u4 = ss(this.s, at(-7), at(-9)), w = ss(this.s, CLAY - 1.2, CLAY + 0.4);
-      G2.eye.cut(() => this.look(V(p.x + lerp2(3.1, 3.3, w) * D, lerp2(max(p.y + 0.75, W2() + 0.28), p.y + 0.9, w), lerp2(p.z - lerp2(4, 3.5, u4) * D, p.z + 4.4 * D, w)), V(p.x, p.y + lerp2(0.45, 0.75, w), p.z + lerp2(-0.2, -0.5, w)), dt, 1.6), this.cut_ ? 0 : 1.4);
-      this.cut_ = 1;
-      if (this.idle > 4.5 && this.wait <= 0) P.how("crawl", -1, { y: 0.82 });
-      else if (push) G2.words.clear();
-    }
-    /** where the body is on the way, and which way is up for it */
-    place(dt) {
-      const { F, g } = this, s = this.s, a6 = on2(s - 0.45), b6 = on2(s + 0.45), p = on2(s), L = hypot(b6[0] - a6[0], b6[1] - a6[1]) || 1, n = V(0, -(b6[0] - a6[0]) / L, (b6[1] - a6[1]) / L), legs = clamp2(max(g.leg1L, g.leg1R) * 0.6 + max(g.leg0L, g.leg0R) * 0.4), wet = p[1] + 0.2 < W2() && legs < 0.5, k = 1 - Math.exp(-dt * 7);
-      F.on = wet ? "water" : s > CLAY - 0.3 && s < TOP - 0.4 ? "wall" : "ground";
-      F.up.lerp(wet ? V(0, 1, 0) : n, k).normalize();
-      const y = PI + (1 - legs) * 0.16 * sin(this.t * 9) * min(1, this.speed) + (F.on === "wall" ? 0.1 * sin(this.t * 3.4) * min(1, this.speed) : 0);
-      F.yaw += Math.atan2(sin(y - F.yaw), cos(y - F.yaw)) * (1 - Math.exp(-dt * 5));
-      const q3 = V(X0, p[1], p[0]).addScaledVector(n, wet ? 0.35 * F.len : -this.low * (1 - legs) * 0.92), m2 = ss(this.t, 0, 1.3);
-      if (m2 < 1) q3.lerpVectors(this.from, q3, m2);
-      F.p.copy(q3);
-      F.v.set(0, (b6[1] - a6[1]) / L * this.speed, (b6[0] - a6[0]) / L * this.speed);
-      F.b.grip = null;
-      F.step(dt, { go: this.speed > 0.15 ? this.speed : 0, h: F.on === "wall" ? () => -99 : deep, water: wet ? W2() : null });
-    }
-    /** it looks for its tail, does not find it, and sleeps on it. When it opens its eyes it is evening */
-    nap(dt) {
-      const { G: G2, F, P } = this, o = G2.gfx.o, soul = F.b.soul, t = this.nt += dt, p = F.p, cam = G2.gfx.cam.position;
-      if (t < 2) {
-        const b6 = V(p.x + 0.9 * F.len * sin(t * 2.2), p.y, p.z + 1.6 * F.len);
-        F.look(t < 1.35 ? b6 : cam);
-        F.mood({ wonder: t < 1.35 ? 0.8 : 0, shy: t > 1.35 ? 0.5 : 0, joy: 0 });
-      } else F.mood({ wonder: 0, shy: 0, sleepy: t < 4.6 ? 0.9 : 0, joy: t > 6 ? 0.4 : 0 });
-      {
-        const c3 = ss(t, 2.4, 3.5) * (1 - ss(t, 5.6, 6.6));
-        soul.one = c3 > 0.01 ? [-1.25 * c3, -1.25 * c3] : this.one;
-      }
-      o.fade = ss(t, 3.3, 4.1) * (1 - ss(t, 5, 6.2));
-      if (t > 4.3 && !this.eve) {
-        this.eve = 1;
-        G2.gfx.hour(HOURS.dusk);
-        if (G2.sound) G2.sound.night = 1;
-        F.look(null);
-      }
-      this.speed = 0;
-      this.place(dt);
-      const D = G2.gfx.cam.aspect < 1 ? 1.4 : 1;
-      if (t > 4.3) F.look(t < 7.2 ? V(p.x - 1, p.y + 3, p.z - 6) : null);
-      G2.eye.cut(() => this.look(V(p.x + 2.7 * D, p.y + 0.75, p.z - 3 * D), V(p.x, p.y + 0.42, p.z), dt, 1.6), 0);
-      if (t > 7.3) {
-        this.slept = 1;
-        this.ph = "crawl";
-        this.idle = 0;
-        F.act("greet");
-      }
-    }
-    /** the throat: a skin bubble as big as the head */
-    sac(k) {
-      const { G: G2, F } = this, m2 = this.sac_ ||= (() => {
-        const c3 = lin(F.genome.skin.belly), g = lump(9, { fine: 10, rough: 0, round: 1, kind: 3, gloss: 0.7, col: () => c3 }), q3 = new three_module_exports.Mesh(g, skin());
-        q3.visible = false;
-        G2.gfx.add(q3, [0]);
-        return q3;
-      })();
-      m2.visible = k > 0.03;
-      if (!m2.visible) return;
-      const y = F.yaw, r = 0.3 * F.len * k;
-      m2.position.set(F.mouth.x - sin(y) * 0.1 * F.len + sin(y) * r * 0.35, F.mouth.y - 0.05 * F.len - r * 0.72, F.mouth.z - cos(y) * 0.1 * F.len + cos(y) * r * 0.35);
-      m2.scale.set(r * 1.12, r * 0.94, r);
-      m2.updateMatrixWorld();
-    }
-    /** it calls. Nothing. And then, from somewhere in the yard, somebody */
-    rim(dt) {
-      const { G: G2, F, P } = this, I = G2.input, soul = F.b.soul, t = this.rt += dt, tall = G2.gfx.cam.aspect < 1, D = tall ? 1.4 : 1, p = F.p;
-      F.on = "ground";
-      F.up.lerp(V(0, 1, 0), 1 - Math.exp(-dt * 6)).normalize();
-      F.p.lerp(V(X0, 4.31, -18.02), 1 - Math.exp(-dt * 5));
-      F.v.set(0, 0, 0);
-      {
-        const w = 0.28, e3 = Math.atan2(sin(w - F.yaw), cos(w - F.yaw));
-        F.yaw += clamp2(e3, -1, 1) * min(1, dt * 2.6);
-      }
-      F.step(dt, { go: 0, turn: 0, h: () => 4.31, water: null });
-      this.ct = (this.ct ?? -1) - dt;
-      const can = t > 1.8 && this.ct < 0 && !(this.hear > 0);
-      if (can && I.hit.act && this.calls < 3) {
-        this.calls++;
-        this.ct = 1.6;
-        this.puff = 1;
-        G2.say?.("call", F.mouth);
-        F.act("trill");
-        this.hear = this.calls === 1 ? 3.4 : 1.9;
-        this.last = t;
-        G2.words.clear();
-        F.look(null);
-      }
-      {
-        const c3 = this.puff > 0 ? (this.puff -= dt / 1.05, ss(this.puff, 0, 0.25) * ss(1 - this.puff, 0, 0.12)) : 0;
-        this.pf = damp2(this.pf || 0, c3, 16, dt);
-        this.sac(this.pf * (1 + 0.05 * sin(t * 125)));
-      }
-      if (this.hear > 0 && (this.hear -= dt) <= 0) {
-        const n = this.calls, S3 = [[-9, 1, 7], [10, 0, 5], [2, 2, 12]];
-        for (let i = 0; i < n; i++) (this.q ||= []).push({ t: i * 1.05, at: V(p.x + S3[i][0], p.y + S3[i][1], p.z + S3[i][2]) });
-        this.heard = 0;
-      }
-      for (const q3 of this.q || []) if ((q3.t -= dt) <= 0 && !q3.done) {
-        q3.done = 1;
-        this.heard = t;
-        this.answers = (this.answers || 0) + 1;
-        G2.say?.("answer", q3.at, this.calls === 1 ? 0.75 : 1.1);
-        F.look(q3.at);
-        F.mood({ wonder: 1, joy: 0.2 });
-        if (this.calls === 1) F.act("startle", 0.5);
-      }
-      if (this.heard && t - this.heard > 1.1) F.mood({ wonder: 0.1, joy: 0.9 });
-      if (this.heard && t - this.heard > 2.2 && this.calls < 3) {
-        F.look(G2.gfx.cam.position);
-        this.heard = 0;
-      }
-      if (can && t - (this.last || 0) > 3.2 && this.calls < 3) P.how("call", -1, { y: 0.82 });
-      const done = this.calls >= 3 && this.q?.every((q3) => q3.done) || t > 60;
-      if (done) this.et = (this.et || 0) + dt;
-      const e2 = ss(this.et || 0, 0.6, 7), a6 = V(p.x + 2.9 * D, p.y + 0.95, p.z + 3.4 * D), b6 = V(p.x + 2.6, p.y + 2.2, p.z - 5.4 * D), s_ = this.answers ? 1 : 0;
-      this.sw = damp2(this.sw || 0, s_, 0.8, dt);
-      const A = a6.clone().lerp(b6, this.sw), mid = Math.sin(this.sw * PI);
-      A.x += 2.6 * mid;
-      A.y += 0.8 * mid;
-      A.lerp(V(p.x + 3, p.y + 17, p.z - 17), e2);
-      const To = V(p.x, p.y + 0.55, p.z).lerp(V(p.x - 0.6, p.y + 1.2, p.z + 9), this.sw).lerp(V(8, 8, 60), e2);
-      this.fov = lerp2(46, 54, e2);
-      this.ap = lerp2(0.07, 0.03, e2);
-      G2.eye.cut(() => this.look(A, To, dt, 2.2), 0);
-      if (this.et > 8.5) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
-      if (this.et < 9.5) {
-        if (this.et > 0) I.any = false;
-      } else if (I.any) this.leave();
-    }
-    leave() {
-      const { G: G2, F, P } = this;
-      F.g.removeFromParent();
-      if (this.sac_) this.sac_.visible = false;
-      if (this.eve) {
-        G2.gfx.hour(G2.hour);
-        if (G2.sound) G2.sound.night = 0;
-      }
-      this.over = 1;
-      P.free();
-    }
-    see(e2) {
-      this.F.see(e2);
-    }
-  };
-
-  // src/eye.js
-  var q = V();
-  var up = V(0, 1, 0);
-  var m = new three_module_exports.Matrix4();
-  var qa2 = new three_module_exports.Quaternion();
-  var Eye = class {
-    constructor(G2) {
-      this.G = G2;
-      this.c = G2.gfx.cam;
-      this.yaw = 0;
-      this.pitch = 0.18;
-      this.t = V();
-      this.free = 0;
-      this.shake = 0;
-      this.fov = 58;
-      this.shot = null;
-      this.mix = 0;
-      this.ease = 1;
-      this.st = 0;
-      this.fp = V();
-      this.fq = new three_module_exports.Quaternion();
-      this.d = 3;
-      this.P = V();
-      this.foc = 4;
-      this.how = { far: 2.9, plus: 0.7, pitch: 0.13, fov: 58, ap: 0.2 };
-    }
-    /** a picture of its own: { at, to, fov, foc, ap } or a function (seconds) that gives one; null lets go. ease: seconds to get there */
-    cut(s, ease = 0) {
-      this.fp.copy(this.c.position);
-      this.fq.copy(this.c.quaternion);
-      (this.fl ||= V()).set(0, 0, -max(1, this.foc || 3)).applyQuaternion(this.fq).add(this.fp);
-      if (this.G.hero) (this.hp ||= V()).copy(this.G.hero.p);
-      this.ff = this.fov;
-      this.fo = this.foc;
-      this.fa = this.G.gfx.o.ap;
-      this.mix = ease ? 1 : 0;
-      this.ease = ease || 1;
-      this.shot = s;
-      this.st = 0;
-      this.now = !ease;
-    }
-    snap(yaw) {
-      const h = this.G.hero;
-      if (yaw !== void 0) this.yaw = yaw;
-      this.t.copy(h.p);
-      this.now = 1;
-    }
-    bump(a6) {
-      this.shake = min(1.5, max(this.shake, a6));
-    }
-    /** which way 'forward' is for the stick */
-    get fwd() {
-      return V(sin(this.yaw) * cos(this.pitch), -sin(this.pitch), cos(this.yaw) * cos(this.pitch));
-    }
-    step(dt) {
-      const G2 = this.G, I = G2.input, h = G2.hero, c3 = this.c, H2 = this.how;
-      this.st += dt;
-      let P = this.P, L = q, fov2, foc, ap;
-      const s = typeof this.shot === "function" ? this.shot(this.st, dt) : this.shot;
-      if (s) {
-        P.set(...s.at.isVector3 ? s.at.toArray() : s.at);
-        L.set(...s.to.isVector3 ? s.to.toArray() : s.to);
-        fov2 = s.fov || 50;
-        foc = s.foc || P.distanceTo(L);
-        ap = s.ap ?? 0.4;
-        {
-          const u4 = U.uClear.value, k = this.now ? 1 : 1 - exp(-dt * 3.2), z = s.clear || 0;
-          u4.set(lerp2(u4.x, z, k), lerp2(u4.y, z, k), 0, 0);
-          if (s.mid) {
-            const e2 = this.mid_ ||= U.uHero.value.clone();
-            e2.set(lerp2(e2.x, s.mid.x, k), lerp2(e2.y, s.mid.y, k), lerp2(e2.z, s.mid.z, k), 1);
-            U.uHero.value.copy(e2);
-          } else this.mid_ = null;
-        }
-        if (h) this.t.copy(h.p);
-      } else {
-        const wet = h.on === "water" || h.on === "floor", len2 = h.len;
-        this.yaw -= I.lx;
-        this.pitch = clamp2(this.pitch + I.ly, -1, 1.15);
-        if (abs(I.lx) + abs(I.ly) > 5e-4) this.free = 1.6;
-        else this.free -= dt;
-        const sp = hypot(h.v.x, h.v.z), B = wet ? this.goal : null;
-        let to = 0, l = 0, dx = 0, dy = 0, dz = 0;
-        if (B) {
-          dx = B.p.x - h.p.x;
-          dy = B.p.y - h.p.y;
-          dz = B.p.z - h.p.z;
-          l = hypot(dx, dz) || 0.01;
-          to = sp > 0.3 ? (h.v.x * dx + h.v.z * dz) / (sp * l) : 0;
-        }
-        const still = I.mag < 0.1;
-        this.stray = still || to > 0.2 ? 0 : (this.stray || 0) + dt;
-        this.rests = still ? (this.rests || 0) + dt : 0;
-        if (this.free < 0 && sp > 0.8 * len2 && !(B && (still || to > 0.2 || this.stray > 3.5))) {
-          const a6 = atan2(h.v.x, h.v.z), e2 = wrap(a6 - this.yaw);
-          this.yaw += e2 * (1 - exp(-dt * (abs(e2) > 2.3 ? 0.25 : 1.5) * min(1, sp / (5 * len2))));
-        }
-        if (this.free < 0) this.pitch = damp2(this.pitch, B ? 0.07 - 0.42 * atan2(dy, max(l, 1.2)) : H2.pitch - (wet ? clamp2(h.v.y / 14, -0.3, 0.3) : 0), 0.9, dt);
-        const o_ = this.o_ ||= V();
-        if (B) {
-          const a6 = atan2(dx, dz);
-          if (this.B0 !== B || (this.sw -= dt) < 0) {
-            const fresh = this.B0 !== B;
-            this.B0 = B;
-            this.sw = 0.6;
-            const mid = atan2(-h.p.x, -h.p.z), open2 = min(1, hypot(h.p.x, h.p.z) / 6), good = (s2) => {
-              const y = a6 + s2 * 0.6, x = h.p.x - sin(y) * 2.2, z = h.p.z - cos(y) * 2.2, Y6 = h.p.y + 0.35;
-              let g2 = 0.55 * open2 * cos(y - mid) - 1.6 * max(0, G2.floor(x, z) + 0.9 - Y6) - max(0, hypot(x, z) - 14.8) - 0.22 * (abs(s2) - 1) + (s2 === this.sd && !fresh ? 0.35 : 0) + 0.12 * cos(y - this.yaw);
-              for (const q3 of G2.pool?.solid || []) g2 -= 1.5 * max(0, q3.r * 1.3 + 0.8 - hypot(x - q3.p.x, Y6 - q3.p.y, z - q3.p.z));
-              return g2;
-            };
-            let m3 = -99, sd2 = 1;
-            for (const s2 of [1, -1, 2.2, -2.2, 3.6, -3.6]) {
-              const g2 = good(s2);
-              if (g2 > m3) {
-                m3 = g2;
-                sd2 = s2;
-              }
-            }
-            this.sd = sd2;
-          }
-          const near3 = 1 - ss(l, 1.6, 4.4), e2 = clamp2(wrap((B.yaw !== void 0 && l < 3.4 ? B.yaw : a6 + this.sd * lerp2(abs(this.sd) > 1 ? 0.5 : 0.24, still ? 0.7 : 0.42, near3)) - this.yaw), -1.3, 1.3), hold = abs(e2) > 0.8 ? 1 : ss(l, 0.8, 1.5), k2 = hold * (still ? 1.6 * ss(this.rests, 0.15, 0.9) : to > 0.2 ? 0.9 : this.stray > 3.5 ? 0.6 : 0), q_ = to > 0.2 || still ? 1.5 * ss(abs(e2), 0.55, 1.1) : 0;
-          this.yv = damp2(this.yv || 0, this.free < 0 ? e2 * (k2 + q_) : 0, 7, dt);
-          this.yaw += this.yv * dt;
-          const m2 = min(h.on === "floor" ? 0.16 : 0.4, 1.15 / l), g = 1 - exp(-dt * 2.6);
-          o_.x += (dx * m2 - o_.x) * g;
-          o_.y += (clamp2(dy, -1.6, 1.6) * m2 + 0.12 - o_.y) * g;
-          o_.z += (dz * m2 - o_.z) * g;
-        } else {
-          o_.multiplyScalar(exp(-dt * 2.5));
-          this.yv = 0;
-        }
-        const lead = 0.1;
-        this.t.x = damp2(this.t.x, h.p.x + h.v.x * lead, 13, dt);
-        this.t.y = damp2(this.t.y, h.p.y + (h.on === "water" ? 0.12 * len2 : h.size.h * 0.75), 8, dt);
-        this.t.z = damp2(this.t.z, h.p.z + h.v.z * lead, 13, dt);
-        if (this.now) this.t.copy(h.p);
-        let want = (H2.plus + H2.far * len2 + (B ? 0.35 * ss(l, 2, 5) + (B.yaw !== void 0 ? 0.9 : 0) : 0)) * (1 + I.wheel * 0.4) * (1 + 0.12 * ss(sp, 4 * len2, 14 * len2));
-        if (c3.aspect < 1) want *= 1.25;
-        this.d = this.now ? want : damp2(this.d, want, 2.6, dt);
-        const f = this.fwd;
-        L.copy(this.t).add(o_);
-        L.y += this.up_ = this.now ? H2.up || 0 : damp2(this.up_ || 0, H2.up || 0, 2, dt);
-        P.copy(L).addScaledVector(f, -this.d);
-        const W3 = U.uWet.value;
-        if (wet) {
-          const rx = P.x - this.t.x, ry = P.y - this.t.y, rz = P.z - this.t.z, l2 = hypot(rx, ry, rz) || 1;
-          let near3 = l2;
-          for (const s2 of G2.pool?.solid || []) {
-            const cx = s2.p.x - this.t.x, cy = s2.p.y - this.t.y, cz = s2.p.z - this.t.z, b6 = (cx * rx + cy * ry + cz * rz) / l2, r2 = (s2.r + 0.55) ** 2, m2 = cx * cx + cy * cy + cz * cz - b6 * b6;
-            if (b6 > 0 && m2 < r2) near3 = min(near3, max(0.9 * len2 + 0.5, b6 - Math.sqrt(r2 - m2)));
-          }
-          this.nk = this.now ? near3 / l2 : min(near3 / l2, damp2(this.nk ?? 1, near3 / l2, 3, dt));
-          P.set(this.t.x + rx * this.nk, this.t.y + ry * this.nk, this.t.z + rz * this.nk);
-          {
-            let k2 = 1;
-            for (; k2 > 0.3; k2 -= 0.1) {
-              const x = lerp2(this.t.x, P.x, k2), z = lerp2(this.t.z, P.z, k2), f2 = G2.floor(x, z) + 0.32;
-              if (f2 < W3.w - 1 && f2 < max(this.t.y, G2.floor(this.t.x, this.t.z) + 0.5) + 0.25 + 0.42 * this.d * k2) break;
-            }
-            this.bk = this.now ? k2 : k2 < (this.bk ?? 1) ? damp2(this.bk ?? 1, k2, 9, dt) : damp2(this.bk, k2, 1.6, dt);
-            P.x = lerp2(this.t.x, P.x, this.bk);
-            P.z = lerp2(this.t.z, P.z, this.bk);
-          }
-          for (const s2 of G2.pool?.solid || []) {
-            const ex = P.x - s2.p.x, ey = P.y - s2.p.y, ez = P.z - s2.p.z, m2 = hypot(ex, ey, ez) || 1, n = s2.r * 1.3 + 0.45;
-            if (m2 < n) {
-              P.x += ex / m2 * (n - m2);
-              P.y += abs(ey) / m2 * (n - m2);
-              P.z += ez / m2 * (n - m2);
-            }
-          }
-          const r = hypot(P.x, P.z), R = 16 - 0.75 * max(0, 0.8 - P.y);
-          if (r > R) {
-            P.x *= R / r;
-            P.z *= R / r;
-          }
-          const fl = G2.floor(P.x, P.z) + 0.32, top = W3.w - min(2.1, (W3.w - fl) * 0.42);
-          P.y = clamp2(P.y, fl, max(fl, top));
-        } else {
-          const fl = G2.ground(P.x, P.z) + 0.5;
-          if (P.y < fl) P.y = fl;
-        }
-        if (this.y0 !== void 0 && !this.now) P.y = lerp2(this.y0, P.y, 1 - exp(-dt * 10));
-        this.y0 = P.y;
-        fov2 = H2.fov + 7 * ss(sp, 6 * len2, 18 * len2);
-        foc = P.distanceTo(h.p);
-        ap = H2.ap;
-        const k = wet ? 1.25 : 2.2;
-        U.uClear.value.set(k + 0.5 * len2, 0.3 + 0.55 * len2, 0, 0);
-      }
-      if (c3.aspect < 1) fov2 *= lerp2(1.12, 1.34, clamp2((1 - c3.aspect) / 0.54));
-      if (!s) this.fov = this.now ? fov2 : damp2(this.fov, fov2, 5, dt);
-      else this.fov = fov2;
-      m.lookAt(P, L, up);
-      qa2.setFromRotationMatrix(m);
-      this.foc = foc;
-      let A = ap;
-      if (this.mix > 0) {
-        if (h?.on === "floor" && !s) {
-          const e2 = V().copy(h.p).sub(this.hp);
-          this.fp.add(e2);
-          this.fl.add(e2);
-          this.hp.copy(h.p);
-        }
-        this.mix = max(0, this.mix - dt / this.ease);
-        const k = ss(1 - this.mix, 0, 1);
-        c3.position.lerpVectors(this.fp, P, k);
-        if (h?.on === "floor") {
-          const O = h.p, Y6 = O.y + 0.8, L2 = V().lerpVectors(this.fl, L, k), ax = this.fp.x - O.x, az = this.fp.z - O.z, bx = P.x - O.x, bz = P.z - O.z, ra = hypot(ax, az), rb = hypot(bx, bz);
-          if (ra < 6 && rb < 6 && ra > 0.4 && rb > 0.4) {
-            const t0 = atan2(ax, az), d2 = wrap(atan2(bx, bz) - t0), t = t0 + d2 * k, r = lerp2(ra, rb, k);
-            if (abs(d2) > 0.6) {
-              c3.position.x = O.x + r * sin(t);
-              c3.position.z = O.z + r * cos(t);
-              c3.position.y = max(c3.position.y, G2.floor(c3.position.x, c3.position.z) + 0.4, Y6 - 0.4) + 1.1 * sin(Math.PI * k) * ss(abs(d2), 1.4, 2.6);
-            }
-          }
-          m.lookAt(c3.position, L2, up);
-          c3.quaternion.setFromRotationMatrix(m);
-        } else c3.quaternion.slerpQuaternions(this.fq, qa2, k);
-        this.fov = lerp2(this.ff, this.fov, k);
-        this.foc = lerp2(this.fo, foc, k);
-        A = lerp2(this.fa, ap, k);
-      } else {
-        c3.position.copy(P);
-        c3.quaternion.copy(qa2);
-      }
-      if (this.shake > 1e-3) {
-        const t = G2.t * 31, a6 = this.shake * 0.03 * (G2.set.shake ?? 1);
-        c3.rotateX(a6 * (sin(t * 1.3) + 0.6 * sin(t * 2.7 + 1)));
-        c3.rotateY(a6 * (sin(t * 1.1 + 2) + 0.6 * sin(t * 2.3)));
-        this.shake *= exp(-4.5 * dt);
-      }
-      c3.fov = this.fov;
-      c3.near = clamp2(this.foc * 0.03, 0.03, 1.2);
-      c3.updateProjectionMatrix();
-      G2.gfx.o.foc = this.foc;
-      G2.gfx.o.ap = A;
-      this.now = 0;
-    }
-  };
-
-  // src/pool.js
-  var M = new three_module_exports.Matrix4();
-  var Q = new three_module_exports.Quaternion();
-  var S = V();
-  var q2 = V();
-  var Y4 = V(0, 1, 0);
-  var GLASS = [V(0.04, 8e-3, 85e-4), V(5e-3, 0.15, 0.245)];
-  var CLEAR2 = [V(0.085, 0.015, 0.018), V(8e-3, 0.19, 0.215)];
-  var SOUP = [V(0.15, 0.04, 0.105), V(0.06, 0.225, 0.075)];
-  var globe = () => mat({ name: "globe", vh: "in vec3 position;in mat4 instanceMatrix;in vec4 aI;out vec3 vO,vL;out vec2 vK;", vs: "mat4 M=modelMatrix*instanceMatrix;vO=position;P=(M*vec4(position,1.)).xyz;vL=transpose(mat3(M))*(uCam-P);N=normalize(mat3(M)*position);vK=aI.xy;", fh: "in vec3 vO,vL;in vec2 vK;", fs: `float kI=vK.x,lI=vK.y;vec3 v=normalize(uCam-vP),n=normalize(vN),o=normalize(vO);float nv=max(dot(n,v),0.);
-  /* the points sit in a net on the ball */ vec3 a=abs(o);vec2 u=a.x>a.y&&a.x>a.z?o.yz/a.x:a.y>a.z?o.xz/a.y:o.xy/a.z;u*=5.;vec2 i=floor(u),f=fract(u);float d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),c=g+h22(i+g+kI*7.)*.6+.2-f;d=min(d,dot(c,c));}float pt=smoothstep(.060,.022,d);
-  /* daughters: darker balls one sees through the skin */ float in_=0.;vec3 w=normalize(vL);for(int k=0;k<5;k++){float t=float(k)*2.4+kI*6.;vec3 c=vec3(cos(t)*.42,sin(t*1.7)*.36,sin(t)*.42);vec3 x=o-c;float b=dot(x,w),D=dot(x,x)-b*b;in_=max(in_,smoothstep(.085,.045,D));}
-  float ke;{float b=dot(o,w),D=dot(o,o)-b*b;ke=smoothstep(.30,.05,D);}vec3 al=mix(vec3(.98,.60,.09),vec3(.62,.23,.02),max(pt*.8,in_*.45*nv));al=mix(al,vec3(1.,.34,.04),ke*.75);al*=mix(vec3(.20,.34,.17),vec3(1.),lI);Stuff s=stuff(al,.25,1.);s.thru=mix(vec3(.10,.26,.08),vec3(1.,.62,.12),lI)*(1.-.5*in_);s.bleed=vec3(.55,.35,.10)*lI;s.coat=.7;s.coatR=.10;float sh=sunAt(vP,n);vec3 c=lit(s,vP,n,v,sh);c+=vec3(.95,.52,.08)*(pow(1.-nv,2.2)*(.35+sh)+ke*.30)*mix(.10,1.,lI);put(c,vP);` });
-  var Pool = class {
-    constructor(G2, sau) {
-      this.G = G2;
-      this.sau = sau;
-      const R = this.R = rng(71);
-      this.soup = 0.12;
-      this.want = 0.12;
-      this.level = this.lv = POT.water;
-      this.food = [];
-      const N4 = this.N = 54, g = new three_module_exports.SphereGeometry(1, 26, 18), A = new Float32Array(N4 * 4);
-      for (let i = 0; i < N4; i++) {
-        A[i * 4] = i * 0.618 % 1;
-        this.food.push(this.fresh({ i, kind: "food", good: 1.2, p: V(), v: V(), r: 0.2, k: 0 }, 1));
-      }
-      this.gm = new three_module_exports.InstancedMesh(g, globe(), N4);
-      this.fA = A;
-      g.setAttribute("aI", new three_module_exports.InstancedBufferAttribute(A, 4));
-      this.gm.frustumCulled = false;
-      G2.gfx.add(this.gm, [0]);
-      this.solid = [{ p: V(8.5, deep(8.5, -7) + 0.4, -7), r: 1.75 }, { p: V(-3.5, deep(-3.5, -3.5), -3.5), r: 0.6 }, { p: V(12, deep(12, 6) + 0.2, 6), r: 1.1 }];
-      this.bells = sau.bellAt.map((q3, i) => ({ i, p: q3.p.clone(), s: 1, v: 0, to: 1, rest: 0, M: null, h: 1.75 }));
-      for (const b6 of this.bells) {
-        b6.M = new three_module_exports.Matrix4();
-        sau.bells.getMatrixAt(b6.i, b6.M);
-        b6.h = 1.7 * hypot(b6.M.elements[4], b6.M.elements[5], b6.M.elements[6]);
-      }
-      this.bub = [];
-      const L = [];
-      for (let i = 0; i < 150; i++) {
-        const x = rnd(-12, 12), z = rnd(-12, 12), b6 = { p: V(x, -99, z), v: V(), r: 0.05, on: 0, t: 0 };
-        if (i < 70 && hypot(x, z) < 15) this.sit(b6);
-        this.bub.push(b6);
-        L.push({ p: b6.p, r: b6.r });
-      }
-      this.bm = drops(G2, L, 1);
-      this.nest(G2);
-    }
-    sit(b6) {
-      let x, z, n = 0;
-      do {
-        const a6 = this.R() * TAU, r = 14.5 * Math.sqrt(this.R());
-        x = cos(a6) * r;
-        z = sin(a6) * r;
-      } while (deep(x, z) > -0.4 && ++n < 30);
-      b6.p.set(x, deep(x, z) + 0.45 + 0.8 * this.R(), z);
-      b6.r = 0.035 + 0.11 * this.R() ** 2.5;
-      b6.on = 1;
-      b6.g = 0;
-    }
-    fresh(f, first2) {
-      const R = this.R;
-      let x, z, n = 0;
-      do {
-        const a6 = R() * TAU, r = first2 ? 2.5 + 12.5 * Math.sqrt(R()) : 6 + 9 * R();
-        x = cos(a6) * r;
-        z = sin(a6) * r;
-      } while (deep(x, z) > -0.4 && ++n < 30);
-      f.p.set(x, lerp2(deep(x, z) + 0.5, this.level - 0.45, R() ** 0.8), z);
-      f.v.set(0, 0, 0);
-      f.R = 0.13 + 0.15 * R() ** 1.6;
-      f.k = first2 ? 1 : 0;
-      f.gone = 0;
-      f.way = void 0;
-      f.w = 0;
-      f.a = R() * TAU;
-      f.q = new three_module_exports.Quaternion();
-      return f;
-    }
-    /** globes hung along a way, to be found one after the other */
-    lay(L) {
-      this.done = 0;
-      this.dim = 0;
-      for (const f of this.food) if (f.way !== void 0) f.way = void 0;
-      L.forEach((c3, i) => {
-        const f = this.food[this.N - 1 - i];
-        Object.assign(f, { way: i, home: V(c3[0], max(c3[1], deep(c3[0], c3[2]) + 0.8), c3[2]), R: 0.29, k: this.G.play ? 0 : 1, gone: 0, wait: 0, eaten: null, c: 1 });
-        f.p.copy(f.home);
-        f.v.set(0, 0, 0);
-      });
-    }
-    /** the first of them that is still there */
-    next(after = -1) {
-      let m2 = null;
-      for (const f of this.food) if (f.way !== void 0 && f.way > after && !f.gone && (!m2 || f.way < m2.way)) m2 = f;
-      return m2;
-    }
-    /** a bubble that finds its way: from here to there, in a slow bow */
-    drift(p, to, l) {
-      const b6 = this.bub.find((b7, i) => i >= 70 && !b7.on && b7.p.y < -50);
-      if (!b6) return;
-      b6.on = 3;
-      b6.t = 0;
-      b6.r = rnd(0.022, 0.046);
-      b6.p.copy(p);
-      b6.a = p.clone();
-      b6.to = to;
-      b6.s = 1.5 / max(1, l);
-      b6.w = rnd(TAU);
-    }
-    /** breath and foam */
-    puff(p, d2, L, n = 7) {
-      for (let i = 0; i < n; i++) {
-        const b6 = this.bub.find((b7) => !b7.on && b7.p.y < -50) || this.bub[70 + (Math.random() * 80 | 0)];
-        b6.on = 2;
-        b6.t = 0;
-        b6.r = rnd(0.018, 0.055) * (0.6 + L * 0.6);
-        b6.p.copy(p).addScaledVector(d2, -0.35 * L).add(q2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(0.12 * L));
-        b6.v.copy(d2).multiplyScalar(-rnd(0.5, 3)).add(q2.set(rnd(-1, 1), rnd(-0.5, 1), rnd(-1, 1)).multiplyScalar(0.8));
-      }
-    }
-    dust() {
-    }
-    ate(t, at2) {
-      this.puff(t.p, q2.set(0, 1, 0), 1, 5);
-      if (t.way !== void 0) {
-        this.done++;
-      }
-      t.eaten = { at: at2, s: 0 };
-    }
-    /** the great mushroom feels for you: a golden thread grows out of the sand where an egg may lie, comes over the weed and stops before your nose. Wherever one is, it is in the picture, and it lights the way back to where it came from */
-    nest(G2) {
-      const N4 = this.at = V(NEST.x, 0, NEST.z), K2 = this.K = 120, S3 = 7;
-      N4.y = deep(N4.x, N4.z);
-      this.way = Array.from({ length: K2 }, () => N4.clone());
-      this.tip = N4.clone();
-      this.side = 1;
-      const g = this.tg = new three_module_exports.BufferGeometry(), I = [], A = new Float32Array(K2 * S3 * 4);
-      for (let k = 0; k < K2; k++) for (let i = 0; i < S3; i++) {
-        A[(k * S3 + i) * 4 + 1] = k / (K2 - 1);
-        if (k < K2 - 1 && i < S3 - 1) {
-          const a6 = k * S3 + i;
-          I.push(a6, a6 + 1, a6 + S3, a6 + 1, a6 + S3 + 1, a6 + S3);
-        }
-      }
-      g.setAttribute("position", new three_module_exports.BufferAttribute(new Float32Array(K2 * S3 * 3), 3));
-      g.setAttribute("normal", new three_module_exports.BufferAttribute(new Float32Array(K2 * S3 * 3), 3));
-      g.setAttribute("aU", new three_module_exports.BufferAttribute(A, 4));
-      g.setIndex(I);
-      this.glow = (u4) => {
-        this.nm.visible = u4 > 0.01;
-        this.nu.value = u4;
-      };
-      const nu = this.nu = { value: 0 }, k_ = "out float vT;uniform float uK;";
-      this.nm = new three_module_exports.Mesh(g, mat({ name: "thread", side: three_module_exports.DoubleSide, u: { uK: nu }, vh: "in vec3 position,normal;in vec4 aU;" + k_, vs: "/* as wide as a straw in the picture, however far off; at its end a bud that feels about */ float e_=1.-aU.y,w_=clamp(length(uCam-position)*.0042,.014,.085)*(1.+1.9*smoothstep(.030,.012,e_))*smoothstep(0.,.010,e_);P=position+normal*w_*min(1.,uK*3.);N=normal;vT=aU.y;", fh: "in float vT;uniform float uK;", fs: "vec3 v=normalize(uCam-vP),n=normalize(vN);if(length(uCam-vP)<.9)discard;if(dot(n,v)<0.)n=-n;Stuff s=stuff(vec3(1.,.60,.12),.35,1.);s.bleed=vec3(.5,.3,.1);vec3 c=lit(s,vP,n,v,sunAt(vP,n));/* light runs along it to where it came from */ float r=pow(max(sin((vT*7.+uT*.75)*6.2832),0.),6.),b=smoothstep(.030,.010,1.-vT);c+=vec3(1.9,1.0,.16)*(.55+r*2.6+b*1.6)*min(1.,uK*2.);put(c,vP);" }));
-      this.nm.visible = false;
-      this.nm.frustumCulled = false;
-      G2.gfx.add(this.nm, []);
-    }
-    /** where it runs: from the ring down the sand, over the weed, and round to the front of whoever is looked for */
-    feel(dt) {
-      const G2 = this.G, h = G2.hero, N4 = this.at, K2 = this.K, S3 = 7, W3 = this.way, y = G2.eye.yaw, fx = sin(y), fz = cos(y), L = hypot(N4.x - h.p.x, N4.z + 3.6 - h.p.z) || 1, tx = (N4.x - h.p.x) / L, tz = (N4.z + 3.6 - h.p.z) / L, ahead = tx * fx + tz * fz, rx = -fz, rz = fx, s = tx * rx + tz * rz;
-      if (abs(s) > 0.25) this.side = Math.sign(s);
-      const back = clamp2((0.75 - ahead) / 1.5), n = 0.62 + 0.72 * h.len, t = G2.t, Z = this.Z ||= Array.from({ length: K2 }, () => V());
-      q2.set(h.p.x + fx * 0.3 + rx * this.side * n, h.p.y + 0.1 + 0.16 * h.len + 0.07 * sin(t * 2.1), h.p.z + fz * 0.3 + rz * this.side * n);
-      this.tip.lerp(q2, 1 - exp(-dt * 3.4));
-      const T_ = this.tip, g = ss(this.nu.value, 0, 1), far = min(L * 0.4, 5), ax = N4.x + 0.4, az = N4.z + 3.3, bx = ax - tx * far, bz = az - tz * far, cx = T_.x + fx * lerp2(far, 2.3, back) + rx * this.side * 2.3 * back, cz = T_.z + fz * lerp2(far, 2.3, back) + rz * this.side * 2.3 * back;
-      for (let k = 0; k < K2; k++) {
-        const u4 = k / (K2 - 1) * g;
-        let x, z, yy;
-        if (u4 < 0.16) {
-          const v = u4 / 0.16;
-          x = lerp2(N4.x + 1.1, ax, v) + 0.5 * sin(v * 5);
-          z = lerp2(N4.z + 0.9, az, v);
-          yy = deep(x, z) + 0.07;
-        } else {
-          const v = (u4 - 0.16) / 0.84, w = 1 - v, a7 = w * w * w, b7 = 3 * w * w * v, c4 = 3 * w * v * v, d2 = v * v * v;
-          x = a7 * ax + b7 * bx + c4 * cx + d2 * T_.x;
-          z = a7 * az + b7 * bz + c4 * cz + d2 * T_.z;
-          const e2 = ss(v, 0.55, 1), wr = 0.16 * sin(v * 17 - t * 1.6) * sin(v * PI);
-          x += wr;
-          z -= wr * 0.7;
-          const r = hypot(x, z);
-          if (r > 15.2) {
-            x *= 15.2 / r;
-            z *= 15.2 / r;
-          }
-          const fl = deep(x, z);
-          yy = lerp2(fl + lerp2(0.07, 1.45, ss(v, 0, 0.3)) + 0.12 * sin(v * 13 + t), T_.y, e2);
-          if (v > 0.1) yy = min(yy, max(this.level - 0.35, fl + 0.07));
-          yy = max(yy, fl + 0.07);
-        }
-        Z[k].set(x, yy, z);
-      }
-      for (let j = 0; j < 14; j++) for (let k = 1; k < K2 - 1; k++) {
-        const a7 = Z[k - 1], b7 = Z[k + 1], c4 = Z[k];
-        c4.x += ((a7.x + b7.x) / 2 - c4.x) * 0.6;
-        c4.y += ((a7.y + b7.y) / 2 - c4.y) * 0.6;
-        c4.z += ((a7.z + b7.z) / 2 - c4.z) * 0.6;
-      }
-      for (let k = 0; k < K2; k++) {
-        const c4 = Z[k];
-        c4.y = max(c4.y, deep(c4.x, c4.z) + 0.05);
-        W3[k].lerp(c4, 1 - exp(-dt * 7));
-      }
-      const P = this.tg.attributes.position, M_2 = this.tg.attributes.normal, a6 = V(), b6 = V(), c3 = V();
-      for (let k = 0; k < K2; k++) {
-        a6.copy(W3[min(K2 - 1, k + 1)]).sub(W3[max(0, k - 1)]);
-        if (a6.lengthSq() < 1e-9) a6.set(0, 0, 1);
-        a6.normalize();
-        b6.crossVectors(a6, Y4).normalize();
-        c3.crossVectors(b6, a6);
-        for (let i = 0; i < S3; i++) {
-          const w = i / (S3 - 1) * TAU, o = k * S3 + i, cx_ = cos(w), sx = sin(w);
-          M_2.setXYZ(o, b6.x * cx_ + c3.x * sx, b6.y * cx_ + c3.y * sx, b6.z * cx_ + c3.z * sx);
-          P.setXYZ(o, W3[k].x, W3[k].y, W3[k].z);
-        }
-      }
-      P.needsUpdate = M_2.needsUpdate = true;
-    }
-    /** what hangs between the eye and the one it follows makes itself small: nothing may sit on the lens */
-    clear(p, r) {
-      const G2 = this.G;
-      if (G2.eye?.shot) return 1;
-      const c3 = G2.gfx.cam.position, h = G2.hero.p, dx = h.x - c3.x, dy = h.y - c3.y, dz = h.z - c3.z, l2 = dx * dx + dy * dy + dz * dz || 1, x = p.x - c3.x, y = p.y - c3.y, z = p.z - c3.z, t = clamp2((x * dx + y * dy + z * dz) / l2, 0, 1);
-      if (t > 0.86) return 1;
-      const m2 = r + 0.34 * (1 - t) + 0.3 * G2.hero.len * t + 0.1;
-      return ss(hypot(x - dx * t, y - dy * t, z - dz * t), m2 * 0.75, m2 * 1.35);
-    }
-    /** things worth looking at */
-    list() {
-      return this.L_ ||= [...this.food, ...this.bells.map((b6) => b6.see = { p: b6.p.clone().setY(b6.p.y + b6.h * 0.8), r: 0.35, kind: "bell", good: 0.35, does: () => this.snap(b6) })];
-    }
-    snap(b6, by) {
-      if (b6.rest > 0) return;
-      b6.rest = 1.5;
-      b6.to = 0.22;
-      b6.v = -9;
-      b6.t = 0;
-      this.G.say?.("snap", b6.p);
-    }
-    step(dt) {
-      const G2 = this.G, h = G2.hero, t = G2.t;
-      this.soup = damp2(this.soup, this.want, 0.5, dt);
-      this.level += clamp2(this.lv - this.level, -0.045 * dt, 0.3 * dt);
-      const W3 = U.uWet.value;
-      W3.w = this.level;
-      const s = ss(this.soup, 0.1, 1), gl = 1 - ss(this.soup, 5e-3, 0.1);
-      if (this.nm.visible) this.feel(dt);
-      U.uWatA.value.lerpVectors(CLEAR2[0], GLASS[0], gl).lerp(SOUP[0], s);
-      {
-        const a6 = q2.lerpVectors(CLEAR2[1], GLASS[1], gl), b6 = SOUP[1];
-        Object.assign(U.uWatC.value, { r: lerp2(a6.x, b6.x, s), g: lerp2(a6.y, b6.y, s), b: lerp2(a6.z, b6.z, s) });
-      }
-      for (const m2 of this.sau.weed) m2.position.y = this.level - POT.water;
-      for (const f of this.food) {
-        if (f.eaten) {
-          const e2 = f.eaten;
-          e2.s += dt * 7;
-          f.p.lerp(h.k.mouth.lengthSq() ? h.k.mouth : h.p, min(1, e2.s));
-          if (e2.s >= 1) {
-            f.eaten = null;
-            f.wait = 5 + 8 * this.R() * (1.3 - this.soup);
-            f.k = 0;
-            f.p.y = -99;
-          }
-        } else if (f.wait > 0) {
-          f.wait -= dt;
-          if (f.wait <= 0) this.fresh(f);
-        } else {
-          f.k = min(1, f.k + dt * 0.5);
-          f.a += dt * 0.13;
-          const d2 = q2.copy(f.p).sub(h.p), l = d2.length();
-          f.v.multiplyScalar(exp(-dt * 1.3));
-          f.v.x += (cos(f.a) * 0.35 + sin(t * 0.5 + f.i) * 0.2) * dt;
-          f.v.z += (sin(f.a) * 0.35 + cos(t * 0.43 + f.i) * 0.2) * dt;
-          f.v.y += (0.16 * sin(t * 0.37 + f.i * 1.7) - 0.3 * max(0, f.p.y - this.level + 0.5 + f.R)) * dt;
-          if (f.way !== void 0) {
-            f.v.multiplyScalar(exp(-dt * 2.4));
-            f.v.x += (f.home.x - f.p.x) * 8 * dt;
-            f.v.y += (min(f.home.y, max(this.level - 2.1, -2)) - f.p.y) * 8 * dt;
-            f.v.z += (f.home.z - f.p.z) * 8 * dt;
-            if (l < f.R + 0.34 * h.len) f.v.addScaledVector(d2, dt * 18 / (l || 1));
-          } else if (this.dim && f !== G2.guide?.goal?.f && l < 2.4) f.v.addScaledVector(d2, dt * 1.5 / l);
-          else if (l < 1.5 && h.v.lengthSq() > 9) f.v.addScaledVector(d2, dt * 1.6 / l);
-          if (this.free_) {
-            if (!G2.eye.shot) this.free_ = null;
-            else for (const s2 of this.free_) {
-              const A = s2.at, B = s2.mid, m2 = s2.m, e2 = (ax, ay, az, bx, by, bz, r2) => {
-                const X = bx - ax, Y6 = by - ay, Z = bz - az, u4 = clamp2(((f.p.x - ax) * X + (f.p.y - ay) * Y6 + (f.p.z - az) * Z) / (X * X + Y6 * Y6 + Z * Z || 1), 0, 1), dx = f.p.x - ax - X * u4, dy = f.p.y - ay - Y6 * u4, dz = f.p.z - az - Z * u4, n = hypot(dx, dy, dz) || 0.01;
-                if (n < r2) {
-                  const w = dt * 34 * (r2 - n) / n;
-                  f.v.x += dx * w;
-                  f.v.y += dy * w;
-                  f.v.z += dz * w;
-                }
-              };
-              e2(A[0], A[1], A[2], B.x, B.y, B.z, 0.5 + f.R);
-              e2(m2.x - s2.F.x * 1.6, m2.y + 0.2, m2.z - s2.F.z * 1.6, m2.x + s2.F.x * 2.6, m2.y + 0.2, m2.z + s2.F.z * 2.6, 0.95 + f.R);
-            }
-          }
-          f.p.addScaledVector(f.v, dt);
-          const fl = deep(f.p.x, f.p.z) + f.R + 0.12;
-          if (f.p.y < fl) {
-            f.p.y = fl;
-            f.v.y = abs(f.v.y) * 0.4;
-          }
-          if (f.p.y > this.level - f.R * 0.8) f.p.y = this.level - f.R * 0.8;
-          const r = hypot(f.p.x, f.p.z);
-          if (r > 15.4) {
-            f.p.x *= 15.4 / r;
-            f.p.z *= 15.4 / r;
-            f.a += PI;
-          }
-          Q.setFromAxisAngle(q2.set(f.v.z, 0.3, -f.v.x).normalize(), dt * (0.5 + f.v.length() * 3));
-          f.q.premultiply(Q);
-          if (h.on === "water" && l < f.R + 0.3 * h.len && !h.lunge && f.k > 0.6 && (h.snaps || f.way !== 0)) {
-            h.k.act("gulp", 1, f.p);
-            h.eat(f);
-          }
-        }
-        f.r = f.R * f.k;
-        const z = f.eaten ? 1 - f.eaten.s * 0.6 : 1;
-        f.c = f.eaten ? f.c ?? 1 : damp2(f.c ?? 1, G2.play?.clutch && f.p.distanceTo(G2.play.clutch.S) < 4.6 ? 0 : f === h.gaze || f === G2.guide?.goal?.f || f === h.lunge?.t ? 1 : this.clear(f.p, f.r), 9, dt);
-        {
-          const o = G2.guide?.goal?.f, n = f.way !== void 0 && o?.way !== void 0 ? f.way - o.way : 9, on3 = f === o;
-          f.lit = damp2(f.lit ?? 1, on3 ? 1.25 : !this.dim ? 1 : n === 1 ? 0.42 : n === 2 ? 0.2 : 0, 3.5, dt);
-          f.good = on3 ? 3 : f.lit < 0.15 ? 0.7 : 1.2;
-          const w = on3 && !f.eaten ? 1 - ss(f.p.distanceTo(h.p), 0.9, 2.1) : 0, j = w * 0.075 * sin(t * 41), e2 = max(f.r * z * f.c * (0.88 + 0.12 * f.lit), 1e-4);
-          S.set(e2 * (1 + j), e2 * (1 - j), e2 * (1 + j));
-          this.fA[f.i * 4 + 1] = f.lit;
-          this.gm.setMatrixAt(f.i, M.compose(q2.set(f.p.x + w * 0.012 * sin(t * 53), f.p.y + w * 0.014 * sin(t * 47 + 1), f.p.z), f.q, S));
-        }
-      }
-      this.gm.geometry.attributes.aI.needsUpdate = true;
-      this.gm.instanceMatrix.needsUpdate = true;
-      for (const b6 of this.bells) {
-        b6.rest -= dt;
-        if (b6.to < 1 && b6.rest < 0.75) b6.to = 1;
-        const k = b6.to < 1 ? 420 : 95, D = b6.to < 1 ? 30 : 6.5;
-        for (let i = 0; i < 2; i++) {
-          b6.v += ((b6.to - b6.s) * k - b6.v * D) * dt / 2;
-          b6.s += b6.v * dt / 2;
-        }
-        b6.s = clamp2(b6.s, 0.12, 1.5);
-        M.copy(b6.M).scale(S.set(1 + (1 - b6.s) * 0.35, b6.s, 1 + (1 - b6.s) * 0.35));
-        this.sau.bells.setMatrixAt(b6.i, M);
-        this.sau.bells.instanceMatrix.needsUpdate = true;
-        const top = b6.p.y + b6.h * b6.s;
-        if (b6.see) b6.see.p.y = top - 0.2;
-        if (h.on !== "water") continue;
-        const dx = h.p.x - b6.p.x, dz = h.p.z - b6.p.z, l = hypot(dx, dz);
-        if (l < 1 + 0.3 * h.len && h.p.y < top + 0.35 && h.p.y > b6.p.y) {
-          if (b6.rest <= 0) this.snap(b6);
-          if (b6.to === 1 && b6.v > 1.2 && !b6.sent) {
-            b6.sent = 1;
-            h.v.set(dx / (l + 0.1) * 5, 7 + 3 * b6.v, dz / (l + 0.1) * 5);
-            h.k.act("laugh");
-            G2.say?.("boing", h.p);
-            G2.input.rumble(0.5, 110);
-            this.puff(h.p, Y4, h.len, 9);
-            G2.eye.bump(0.25);
-          }
-        }
-        if (b6.rest <= 0) b6.sent = 0;
-      }
-      this.bub.forEach((b6, i) => {
-        if (b6.on === 1 && b6.p.y > this.level - b6.r) {
-          b6.on = 0;
-          b6.t = 3;
-          b6.p.y = -99;
-        }
-        if (b6.on === 1) {
-          const l = b6.p.distanceTo(h.p);
-          if (l < 0.28 * h.len + b6.r + 0.05) {
-            b6.on = 2;
-            b6.t = 0;
-            b6.v.set(rnd(-0.4, 0.4), 1, rnd(-0.4, 0.4));
-            G2.say?.("pop", b6.p, 0.4);
-          }
-          b6.g = min(1, (b6.g || 0) + dt);
-        } else if (b6.on === 2) {
-          b6.t += dt;
-          b6.v.multiplyScalar(exp(-dt * 2.4));
-          b6.v.y += (5 + 22 * b6.r) * dt;
-          b6.v.x += sin(b6.t * 9 + i) * 2.4 * dt;
-          b6.v.z += cos(b6.t * 8 + i) * 2.4 * dt;
-          b6.p.addScaledVector(b6.v, dt);
-          if (b6.p.y > this.level - b6.r) {
-            if (i < 70) {
-              b6.on = 0;
-              b6.t = 4 + 9 * this.R();
-            } else b6.on = 0;
-            b6.p.y = -99;
-          }
-        } else if (b6.on === 3) {
-          b6.t += dt * b6.s;
-          const u4 = min(1, b6.t);
-          b6.p.lerpVectors(b6.a, b6.to, u4);
-          b6.p.y += 0.28 * sin(u4 * PI) + 0.03 * sin(b6.t * 9 + b6.w);
-          b6.p.x += 0.1 * sin(b6.t * 5 + b6.w) * (1 - u4);
-          b6.p.z += 0.1 * cos(b6.t * 6 + b6.w) * (1 - u4);
-          if (u4 >= 0.94) {
-            b6.on = 0;
-            b6.p.y = -99;
-          }
-        } else if (i < 70) {
-          b6.t -= dt;
-          if (b6.t <= 0) this.sit(b6);
-        }
-        const r = b6.on ? b6.r * (b6.on === 1 ? 0.2 + 0.8 * (b6.g || 0) : 1) * (b6.c = damp2(b6.c ?? 1, this.clear(b6.p, b6.r), 12, dt)) + 1e-4 : 1e-4;
-        S.setScalar(r);
-        this.bm.setMatrixAt(i, M.compose(b6.p, Q.identity(), S));
-      });
-      this.bm.instanceMatrix.needsUpdate = true;
-    }
-  };
-
-  // src/standin.js
-  var StandIn = class {
-    constructor(G2) {
-      this.G = G2;
-      this.p = V();
-      this.v = V();
-      this.yaw = 0;
-      this.up = V(0, 1, 0);
-      this.on = "water";
-      this.g = new three_module_exports.Group();
-      this.mouth = V();
-      this.nose = V();
-      this.back = V();
-      this.eye = V();
-      this.feet = [];
-      this.size = { h: 0.5, l: 1, r: 0.25 };
-      this.thin = this.wet = this.dirt = this.glow = 0;
-      this.t = 0;
-      this.busy = null;
-      this.hit = false;
-      this.len = 0.55;
-      this.tail = 0;
-      const add3 = (H2, m2 = skin({ ONE: 1 })) => {
-        const k = new three_module_exports.Mesh(H2.geo(), m2);
-        this.g.add(k);
-        return k;
-      };
-      const B = new Heap();
-      B.ball(V(0, 0, 0.12), 0.27, { wx: 1, wy: 0.92, sides: 20, rings: 14, col: (t) => t < 0.4 ? [1, 0.66, 0.36] : [1, 0.26, 0.035], kind: KIND.stem, rough: 0.3 });
-      this.body = add3(B);
-      const E = new Heap();
-      for (const s of [-1, 1]) {
-        E.ball(V(s * 0.16, 0.12, 0.28), 0.105, { sides: 14, rings: 10, col: [0.95, 0.95, 0.92], kind: KIND.cone, rough: 0.15 });
-        E.ball(V(s * 0.185, 0.125, 0.345), 0.055, { sides: 12, rings: 8, col: [0.01, 0.02, 0.05], kind: KIND.cone, rough: 0.1 });
-      }
-      this.eyes = add3(E);
-      this.T = [];
-      for (let i = 0; i < 6; i++) {
-        const H2 = new Heap();
-        H2.ball(V(), lerp2(0.15, 0.06, i / 5), { wx: 0.7, col: [1, 0.3, 0.05], kind: KIND.stem, rough: 0.3 });
-        this.T.push(add3(H2));
-      }
-    }
-    act(n, s = 1, at2) {
-      this.busy = n;
-      this.bt = { gulp: 0.42, startle: 0.4, laugh: 0.9, land: 0.2 }[n] || 0.4;
-      this.b0 = this.bt;
-      return this.bt;
-    }
-    look(at2) {
-      this.at = at2;
-    }
-    mood() {
-    }
-    carry() {
-    }
-    grow(p, k) {
-      if (p === "tail") this.tail = k;
-    }
-    see() {
-    }
-    free() {
-      this.g.removeFromParent();
-    }
-    step(dt, w = {}) {
-      this.t += dt;
-      const sp = this.v.length(), beat = this.t * (5 + sp * 1.6), pitch = Math.asin(clamp2(this.v.y / (sp + 2), -0.8, 0.8));
-      if (this.bt > 0) {
-        this.bt -= dt;
-        this.hit = this.bt <= this.b0 * 0.5 && this.bt + dt > this.b0 * 0.5;
-        if (this.bt <= 0) this.busy = null;
-      } else this.hit = false;
-      const g = this.g, L = this.len, k = this.busy === "gulp" ? 1 + 0.25 * sin(this.bt / this.b0 * 3.14) : 1;
-      g.position.copy(this.p);
-      g.rotation.set(-pitch, this.yaw, clamp2((w.turn || 0) * -0.5, -0.6, 0.6), "YXZ");
-      g.scale.set(L * k, L * k, L * (2 - k));
-      this.T.forEach((m2, i) => {
-        const a6 = (i + 1) / 6;
-        m2.position.set(sin(beat - i * 0.7) * a6 * 0.16 * clamp2(0.4 + sp * 0.15, 0, 1.4), 0, -0.12 - i * 0.1 * (1 + this.tail));
-      });
-      g.updateMatrixWorld();
-      this.mouth.set(0, -0.04, 0.42).applyMatrix4(g.matrixWorld);
-      this.nose.copy(this.mouth);
-      this.eye.set(0, 0.12, 0.3).applyMatrix4(g.matrixWorld);
-      this.back.set(0, 0.3, 0).applyMatrix4(g.matrixWorld);
-      this.size.r = 0.27 * L;
-      this.size.l = L;
-    }
-  };
-
-  // src/web.js
-  var place2 = (o = {}) => ({ day: 0, loose: 0.12, humus: 0.35, litter: 0.1, water: { level: 1, algae: 0.55, clear: 0.4 }, plants: { moss: 0.3, clover: 0.02, violet: 0.02, columbine: 0.01 }, seeds: { moss: 0, clover: 0.05, violet: 0.06, columbine: 0.03 }, kinds: [], pol: {}, news: [], ...o });
-  var T = (o) => ({ size: 0.3, speed: 0.4, swim: 0, jump: 0.3, climb: 0.2, dig: 0, crack: 0, reach: 0.2, carry: 0.1, armour: 0.1, hunt: 0, glide: 0, ...o, eats: { algae: 0, grass: 0, seed: 0, nectar: 0, rot: 0, meat: 0, ...o.eats } });
-  var BODIES = {
-    speck: T({ size: 0.1, swim: 0.8, eats: { algae: 1 } }),
-    // the tail: grazes the water clear, as water fleas and tadpoles do
-    digger: T({ size: 0.3, dig: 0.9, armour: 0.2, eats: { rot: 0.8, seed: 0.15 } }),
-    // claws: loosens and mixes, as earthworms and ants do
-    sipper: T({ size: 0.2, reach: 2.4, carry: 0.9, speed: 0.6, eats: { nectar: 1 } }),
-    // long tongue and bristles: what bumblebees do for clover and violet, and hummingbirds for columbine
-    carrier: T({ size: 0.28, crack: 0.8, carry: 0.6, eats: { seed: 0.9, rot: 0.1 } }),
-    // cheeks and seed jaw: eats some, forgets some
-    grazer: T({ size: 0.4, armour: 0.45, speed: 0.25, eats: { grass: 1 } }),
-    // shears: mows, and what falls out behind feeds the ground
-    hunter: T({ size: 0.45, speed: 0.85, hunt: 0.9, eats: { meat: 1 } })
-    // springs in the legs, teeth that apologise
-  };
-
-  // src/words.js
-  var N3 = 3800;
-  var M2 = new three_module_exports.Matrix4();
-  var Q2 = new three_module_exports.Quaternion();
-  var S2 = V();
-  var a3 = V();
-  var b3 = V();
-  var dots = (text, step2 = 0.05) => {
-    try {
-      const c3 = document.createElement("canvas"), g = c3.getContext("2d"), h = 96, F = `900 ${h}px Beads, ui-rounded, "Arial Rounded MT Bold", sans-serif`;
-      g.font = F;
-      const w = Math.ceil(g.measureText(text).width) + 40;
-      if (!(w > 40)) return null;
-      c3.width = w;
-      c3.height = h * 1.5;
-      g.font = F;
-      g.textBaseline = "middle";
-      g.fillStyle = "#fff";
-      g.fillText(text, 20, h * 0.75);
-      const D = g.getImageData(0, 0, w, c3.height).data, L = [], s = step2 * h;
-      for (let j = 0, y = s / 2; y < c3.height; y += s * 0.87, j++) for (let x = s / 2 + (j & 1) * s / 2; x < w; x += s) if (D[((y | 0) * w + (x | 0)) * 4 + 3] > 120) L.push([(x - w / 2) / h, -(y - h * 0.75) / h]);
-      return { L, w: w / h };
-    } catch {
-      return null;
-    }
-  };
-  var READY = typeof document === "undefined" || !document.fonts?.load;
-  if (!READY) Promise.race([document.fonts.load("900 96px Beads"), new Promise((r) => setTimeout(r, 2e3))]).catch(() => 0).then(() => READY = true);
-  var Words = class {
-    constructor(G2) {
-      this.G = G2;
-      this.R = rng(9);
-      this.B = Array.from({ length: N3 }, () => ({ p: V(), v: V(), k: 0, to: 0, x: 0, y: 0, r: 1, pop: 0, w: 0 }));
-      const m2 = mat({ name: "beads of air", shadow: false, vh: "in vec3 position;in mat4 instanceMatrix;", vs: "mat4 M=modelMatrix*instanceMatrix;P=(M*vec4(position,1.)).xyz;N=normalize(mat3(M)*position);", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);float nv=max(dot(n,v),0.);/* silver, as air is under water: bright above, the green of the water below, a point of sun */ vec3 c=mix(vec3(.42,.66,.64),vec3(1.45,1.52,1.42),smoothstep(-.75,.25,n.y));c=mix(c,vec3(1.5,1.6,1.5),pow(1.-nv,3.)*.6);c+=vec3(3.)*smoothstep(.93,.97,dot(reflect(-v,n),normalize(vec3(-.4,.8,.45))));put(c,vP);` });
-      m2.depthFunc = three_module_exports.AlwaysDepth;
-      m2.transparent = true;
-      const d2 = mat({ name: "shade of the beads", shadow: false, blend: 1, vh: "in vec3 position;in mat4 instanceMatrix;out vec2 vQ;", vs: "vec3 c=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float r=length(instanceMatrix[0].xyz);vec3 f=normalize(uCam-c),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x);vQ=position.xy;P=c+(x*position.x+y*position.y)*r*6.2;N=f;", fh: "in vec2 vQ;", fs: "float a=max(0.,1.-dot(vQ,vQ));put(vec3(.002,.030,.036),vP);oC.a=a*a*.20;" });
-      d2.depthFunc = three_module_exports.AlwaysDepth;
-      d2.depthWrite = false;
-      this.d = new three_module_exports.InstancedMesh(new three_module_exports.PlaneGeometry(2, 2), d2, N3);
-      this.m = new three_module_exports.InstancedMesh(new three_module_exports.IcosahedronGeometry(1, 1), m2, N3);
-      this.d.instanceMatrix = this.m.instanceMatrix;
-      this.d.frustumCulled = false;
-      this.d.renderOrder = 79;
-      this.d.visible = false;
-      this.d.userData.dry = 1;
-      G2.gfx.glass.add(this.d);
-      this.m.frustumCulled = false;
-      this.m.renderOrder = 80;
-      this.m.visible = false;
-      this.m.userData.dry = 1;
-      G2.gfx.glass.add(this.m);
-      this.text = "";
-      this.live = 0;
-    }
-    /** lines: one to three; size: how much of the picture's width the longest may take; y: -1 bottom .. 1 top */
-    say(lines, o = {}) {
-      lines = [].concat(lines);
-      const key = lines.join("|");
-      if (key === this.text) {
-        this.leave = 0;
-        this.next = null;
-        return;
-      }
-      if (!READY) return;
-      if (this.text && this.young() && !o.whole) {
-        this.leave = 1;
-        this.next = [lines, o];
-        return;
-      }
-      this.clear(true);
-      this.text = key;
-      this.age = 0;
-      this.next = null;
-      if (!o.whole && this.G.gfx.cam.aspect < 1) lines = lines.flatMap((l) => {
-        if (l.length < 19) return [l];
-        const m2 = l.length / 2, i2 = [...l.matchAll(/ +/g)].map((x) => x.index).sort((a6, b6) => Math.abs(a6 - m2) - Math.abs(b6 - m2))[0];
-        return i2 ? [l.slice(0, i2).trim(), l.slice(i2).trim()] : [l];
-      });
-      this.o = { size: 0.66, y: 0.56, most: 0.07, ...o };
-      this.hold = 0;
-      const D = lines.map((l) => dots(l, o.step)).filter(Boolean);
-      this.W = Math.max(...D.map((d2) => d2.w), 1);
-      let i = 0;
-      D.forEach((d2, j) => {
-        const dy = ((D.length - 1) / 2 - j) * 1.25;
-        for (const [x, y] of d2.L) {
-          while (i < N3 && this.B[i].to) i++;
-          if (i >= N3) return;
-          const q3 = this.B[i++];
-          q3.x = x;
-          q3.y = y + dy;
-          q3.to = 1;
-          q3.k = 0;
-          q3.pop = 0;
-          q3.w = -(0.1 + 0.34 * (x / d2.w + 0.5) + 0.2 * this.R());
-          q3.r = 0.8 + 0.35 * this.R();
-          q3.sx = (this.R() - 0.5) * 1.6;
-          q3.fresh = 1;
-        }
-      });
-      this.live = 1;
-      if (o.y === void 0 && !o.whole && this.G.gfx.pCalm) {
-        const mine = this.o;
-        this.hold = 0.4;
-        this.G.gfx.ask = (b6) => {
-          if (this.o !== mine || !this.hold) return;
-          this.hold = 0;
-          if (b6) this.calm(b6, D.length);
-        };
-      }
-    }
-    /** the sentence looks for calm water: where little goes on behind it, and nobody's face is */
-    calm(b6, n) {
-      const G2 = this.G, c3 = G2.gfx.cam, o = this.o, tall = c3.aspect < 1, th = Math.tan(c3.fov * Math.PI / 360), w = min(min(0.92, o.size * (tall ? 1.7 : 1)), o.most * this.W / c3.aspect) + 0.02, h = o.most * (1.25 * n + 0.1), F = [G2.hero?.k?.eye, G2.hero?.p, G2.guide?.goal?.p, G2.hunter?.here && G2.hunter.k.eye].filter((q3) => q3?.isVector3).map((q3) => q3.clone().project(c3)).filter((q3) => q3.z < 1);
-      let best = 1e9;
-      const X = max(0, 0.95 - w);
-      for (let y = 0.72; y > 0.05; y -= 0.06) for (let i = -4; i <= 4; i++) {
-        const x = tall && X < 0.05 ? 0 : i / 4 * min(X, 0.5);
-        if (tall && X < 0.05 && i) continue;
-        const x0 = clamp2(Math.floor((x - w + 1) * 24), 0, 47), x1 = clamp2(Math.ceil((x + w + 1) * 24), 1, 48), y0 = clamp2(Math.floor((y - h + 1) * 13.5), 0, 26), y1 = clamp2(Math.ceil((y + h + 1) * 13.5), 1, 27);
-        let m2 = 0, s = 0, t = 0, k = 0;
-        for (let v = y0; v < y1; v++) for (let u4 = x0; u4 < x1; u4++) {
-          const q3 = (v * 48 + u4) * 4, e2 = b6[q3 + 1] / 255;
-          m2 += b6[q3] / 255;
-          s += e2;
-          t = max(t, e2);
-          k++;
-        }
-        let z = s / k + 0.25 * t + 0.35 * m2 / k + 0.1 * abs(x) + 0.16 * abs(y - 0.56);
-        for (const f of F) if (abs(f.x - x) < w + 0.06 && abs(f.y - y) < h + 0.1) z += 1;
-        if (z < best) {
-          best = z;
-          o.x = x;
-          o.y = y;
-        }
-      }
-    }
-    /** a sentence stands whole and still for two seconds before it may go. The title and the lines of the pause go at once */
-    young() {
-      return !this.o?.whole && !this.o?.quick && this.age < 3.2;
-    }
-    clear(now2) {
-      if (!this.text) {
-        this.next = null;
-        return;
-      }
-      if (!now2 && this.young()) {
-        this.leave = 1;
-        this.next = null;
-        return;
-      }
-      this.leave = 0;
-      this.text = "";
-      for (const q3 of this.B) if (q3.to) {
-        q3.to = 0;
-        q3.pop = 0.15 + 0.55 * this.R();
-        q3.v.set((this.R() - 0.5) * 0.8, 1 + this.R(), (this.R() - 0.5) * 0.8);
-      }
-    }
-    step(dt) {
-      this.age = (this.age || 0) + dt;
-      if (this.hold > 0) {
-        this.hold -= dt;
-        this.age = 0;
-        dt = 0;
-      }
-      if (!this.live && !this.leave) return;
-      if (this.leave && !this.young()) {
-        const n2 = this.next;
-        this.next = null;
-        this.clear(true);
-        if (n2) this.say(...n2);
-      }
-      const c3 = this.G.gfx.cam, d2 = this.G.eye?.foc || 3, th = Math.tan(c3.fov * Math.PI / 360) * d2, o = this.o, narrow = c3.aspect < 1 ? 1.7 : 1, h = min(2 * th * c3.aspect * min(0.92, o.size * narrow) / this.W, 2 * th * o.most * (narrow > 1 ? 1 : 1)), t = this.G.t;
-      let n = 0;
-      const R = a3.set(1, 0, 0).applyQuaternion(c3.quaternion).clone(), U2 = b3.set(0, 1, 0).applyQuaternion(c3.quaternion).clone(), F = V(0, 0, -1).applyQuaternion(c3.quaternion), O = c3.position.clone().addScaledVector(F, d2).addScaledVector(U2, o.y * th).addScaledVector(R, c3.aspect < 1 ? 0 : (o.x || 0) * th * c3.aspect);
-      this.B.forEach((q3, i) => {
-        let r = 0;
-        if (q3.to) {
-          q3.w += dt;
-          const k = q3.k = ss(q3.w, 0, 0.55), z = 1 - k, x = (q3.x + q3.sx * z + 0.012 * sin(t * 2 + q3.x * 3)) * h, y = (q3.y - 3.2 * z * z + 0.035 * sin(t * 1.6 + q3.x * 1.9)) * h;
-          q3.p.copy(O).addScaledVector(R, x).addScaledVector(U2, y);
-          r = q3.w > 0 ? 0.034 * h * q3.r * (0.4 + 0.6 * k) : 0;
-          n++;
-        } else if (q3.pop > 0) {
-          q3.pop -= dt;
-          q3.p.addScaledVector(q3.v, dt * h * 2.2);
-          r = 0.034 * h * q3.r * clamp2(q3.pop * 5);
-          n++;
-        }
-        S2.setScalar(max(r, 1e-5));
-        this.m.setMatrixAt(i, M2.compose(q3.p, Q2, S2));
-      });
-      this.m.instanceMatrix.needsUpdate = true;
-      this.m.visible = this.d.visible = n > 0 && !this.G.nowords;
-      if (!n) this.live = 0;
-    }
-  };
-
-  // src/faces.js
-  var ss3 = (x, a6, b6) => {
-    const t = Math.max(0, Math.min(1, (x - a6) / (b6 - a6)));
-    return t * t * (3 - 2 * t);
-  };
-  var bump = (t, a6, b6, c3, d2) => ss3(t, a6, b6) * (1 - ss3(t, c3, d2));
-  var BORN = [22, 45, 54, 14, 36, 56, 13];
-  var kid = (i, drift2, g0) => {
-    const g = drift2(g0, BORN[i], 0.13);
-    Object.assign(g.skin, FACES[i].skin);
-    return g;
-  };
-  var FACES = [
-    /* one lid sticks. It looks at you with the other as if nothing were the matter, and works at it */
-    { skin: { base: "#ffc31c", belly: "#fff3c8", mark: "#e8741a", glow: "#ffe07a" }, yaw: 0.55, trait: { late: 0 }, wake(t, s, k, at2) {
-      const f = ss3(t, 2.15, 2.22), tug = bump(t, 0.95, 1.05, 1.15, 1.3) + bump(t, 1.45, 1.55, 1.7, 1.85);
-      s.late = 0;
-      s.one = [-1.1 * (1 - f) + 0.16 * tug + 0.24 * bump(t, 2.2, 2.26, 2.6, 3.1), -0.16 * tug];
-      s.skew = -0.9 * tug;
-      k.mood({ sleepy: 0, wonder: 0.7 * bump(t, 0.6, 0.9, 2.4, 2.9), joy: 0.55 * ss3(t, 2.5, 3) });
-      if (at2(0)) k.act("wake");
-      if (at2(3.1)) k.act("grin");
-    } },
-    /* has been awake for a long time. It watches through its lashes, and shuts them tight when one comes */
-    { skin: { base: "#ff5a9e", belly: "#ffe3d8", mark: "#b0185e", glow: "#ffb0d0" }, yaw: -0.3, awake: 1, trait: { one: [0, -0.1] }, sleep(t, s, k, cam) {
-      const w = bump(t % 7, 1.2, 1.6, 3.9, 4);
-      s.one = [-1.2, -1.2 + 0.62 * w];
-      s.skew = 0.4 * w;
-      k.look(cam);
-    }, wake(t, s, k, at2) {
-      const peep = ss3(t, 1.35, 1.6), out = ss3(t, 2.35, 2.45);
-      s.one = [-1.2 * (1 - out), -1.2 + 0.66 * peep + 0.54 * out];
-      s.skew = 1.5 * ss3(t, 0.5, 1.3) * (1 - 0.8 * out);
-      k.mood({ sleepy: 0, joy: 0.8 * out });
-      if (at2(2.5)) k.act("laugh", 0.6);
-    } },
-    /* wakes as if it had all day. Then it smiles, a hair higher on one side */
-    { skin: { base: "#93cc34", belly: "#fbf3c4", mark: "#2f7d2a", glow: "#d8f07a" }, yaw: -0.75, trait: { skew: 1.7 }, wake(t, s, k, at2) {
-      const o = 0.55 * ss3(t, 0.2, 1.6) + 0.45 * ss3(t, 1.9, 2.5);
-      s.one = [-0.55 * (1 - o), -0.55 * (1 - o)];
-      s.skew = 2 * ss3(t, 2, 2.7);
-      k.mood({ sleepy: 0, joy: 0.3 * ss3(t, 1.9, 2.6) });
-      if (at2(0)) k.act("wake");
-    } },
-    /* wide awake at one blow. Where is it? Left, right. Oh. You */
-    { skin: { base: "#fbecd0", belly: "#fffaf0", mark: "#d9482e", glow: "#ffe6b0", amount: 0.62 }, yaw: 0.95, trait: { rest: 0.88 }, wake(t, s, k, at2, cam, c3) {
-      const f = bump(t, 0, 0.08, 1.7, 2.3);
-      s.one = [0.3 * f, 0.3 * f];
-      k.mood({ sleepy: 0, wonder: f, joy: 0.5 * ss3(t, 2, 2.5) });
-      if (at2(0)) {
-        s.kept = null;
-        k.act("startle");
-      }
-      if (at2(2.4)) k.act("nod");
-      const y = t < 0.7 ? -1 : t < 1.35 ? 1 : 0;
-      k.look(y ? { x: k.p.x + c3.x - c3.z * 2 * y, y: k.p.y + 0.1, z: k.p.z + c3.z + c3.x * 2 * y } : cam);
-    } },
-    /* lies with its back to everybody. First only the eyes come round, then the rest of it */
-    { skin: { base: "#8d3fa6", belly: "#f6d9e6", mark: "#4a1670", glow: "#d79af0" }, yaw: 2.35, turn: 1.7, trait: { late: 1 }, wake(t, s, k, at2) {
-      s.one = [-0.22 * (1 - ss3(t, 2, 2.6)), -0.22 * (1 - ss3(t, 2, 2.6))];
-      k.mood({ sleepy: 0, joy: 0.35 * ss3(t, 2.4, 3) });
-      if (at2(0)) k.act("wake");
-      if (at2(3)) k.act("greet");
-    } },
-    /* wakes, looks at you, is glad, and goes to sleep in the middle of it. It was not asleep */
-    { skin: { base: "#4f8fe8", belly: "#fff1cc", mark: "#1f3fa8", glow: "#9fd4ff", eye: "#b5541c" }, yaw: -1.05, trait: { rest: 0.68 }, wake(t, s, k, at2) {
-      const u4 = t < 5.5 ? t : 2.4 + (t - 5.5) % 6.5, n = ss3(u4, 1.5, 2.9) * (1 - ss3(u4, 3, 3.06)), j = bump(u4, 3, 3.06, 3.4, 3.9);
-      s.one = [-0.95 * n + 0.28 * j, -0.88 * n + 0.28 * j];
-      k.mood({ sleepy: 0.9 * n, wonder: 0.7 * j, joy: 0.45 * (1 - n) });
-      if (at2(0)) k.act("wake");
-      if (at2(4.1)) k.act("nod");
-    } },
-    /* does nothing at all. Opens its eyes and looks, and lays its head a little to one side */
-    { skin: { base: "#ff7337", belly: "#ffe2b4", mark: "#c81e3a", glow: "#ffb03a" }, yaw: 0.22, trait: {}, wake(t, s, k, at2) {
-      s.ti = t > 1.5 ? 0.42 : 0;
-      s.ot = Math.max(s.ot, 0.2);
-      k.mood({ sleepy: 0, wonder: 0.3 * ss3(t, 1.4, 2.2), joy: 0.22 * ss3(t, 1.8, 2.6) });
-      if (at2(0)) k.act("wake");
-    } }
-  ];
-
-  // src/clutch.js
-  var ARC = [4, 0, 2, 6, 1, 3, 5];
-  var SEAT = ARC.reduce((L, i, n) => {
-    const a6 = (n - 3) * 0.43 + 0.035 * sin(n * 5), r = 2.15 + 0.07 * sin(n * 9);
-    L[i] = [r * sin(a6), r * cos(a6) - 1.35];
-    return L;
-  }, []);
-  var jelly = () => mat({ name: "jelly", shadow: false, vh: "in vec3 position,normal;in mat4 instanceMatrix;in vec4 aI;out vec4 vQ;out vec4 vI;", vs: "mat4 M=modelMatrix*instanceMatrix;vec3 q=position*(1.+.025*sin(uT*2.1+aI.y*9.+position.y*3.));P=(M*vec4(q,1.)).xyz;N=normalize(transpose(inverse(mat3(M)))*normal);vec3 c=(M*vec4(0,0,0,1)).xyz;vec4 k=projectionMatrix*(viewMatrix*vec4(c,1.));vQ=vec4(k.xy/k.w*.5+.5,length(M[0].xyz)*projectionMatrix[1][1]/k.w*.5,0.);vI=aI;", fh: "in vec4 vQ,vI;uniform sampler2D uBack;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);vec2 u=gl_FragCoord.xy*uRes.zw,as=vec2(uRes.y/uRes.x,1.),d=(u-vQ.xy)/as/max(vQ.z,1e-4);float r2=dot(d,d);
- /* it holds what is in it a little larger, as a round jar does */ vec2 w=vQ.xy+d*vQ.z*as*mix(.80,1.06,smoothstep(.35,1.,r2));vec3 back=textureLod(uBack,u,0.).rgb,c=textureLod(uBack,clamp(w,.003,.997),1.0*(1.-vI.x)).rgb;/* what lies beyond the edge of the picture nobody has seen: there one looks straight through */ vec2 ew=min(min(w,1.-w),min(u,1.-u)*1.6);c=mix(back,c,smoothstep(.004,.075,min(ew.x,ew.y)));float sh=sunAt(vP,n);
- /* two skins of jelly, one inside the other, lit through from the sun */ float rim=smoothstep(.50,1.,r2),in_=smoothstep(.60,.68,r2)*smoothstep(.80,.72,r2);vec3 lit_=mix(vec3(.30,.62,.52),vec3(.95,1.05,.78),smoothstep(-.6,.7,dot(-n,uSunD)*.6+n.y*.5))*(.35+.65*sh);/* who wakes is seen clearly, the others through sleep */ float so=1.-vI.x*.72;c=c*mix(1.04,1.,vI.x)+lit_*(rim*.42+in_*.18*so+.03*so)*mix(.55,1.,so);vec3 rf=reflect(-v,n);float s=max(dot(rf,uSunD),0.);c+=uSunC*pow(s,1400.)*1.6*sh+vec3(.7,.85,.78)*smoothstep(.085,.035,length((d-vec2(-.50,.56))*vec2(1.,1.5)))*.55;
- /* awake: warm from inside */ c+=vec3(1.,.66,.20)*vI.x*.30*rim;put(c,vP);if(vI.z>0.)oC.rgb=mix(oC.rgb,back,vI.z);` });
-  var Clutch = class {
-    /** S: where on the sand { x, y, z, yaw: which way one looks at it }, kids: seven sleepers, len: how long each is */
-    constructor(G2, S3, kids) {
-      this.G = G2;
-      this.S = S3;
-      this.t = 0;
-      const from = S3.yaw + Math.PI;
-      this.sel = -1;
-      this.eggs = kids.map((k, i) => {
-        const q3 = this.at(SEAT[i][0], 0, SEAT[i][1]), x = q3.x, z = q3.z, R = 0.43 + 0.03 * sin(i * 3.7), p = V(x, deep(x, z) + R * 0.86, z);
-        k.on = "water";
-        const F = FACES[i];
-        k.yaw = from + F.yaw;
-        k.p.copy(p);
-        k.v.set(0, 0, 0);
-        k.mood(F.awake ? {} : { sleepy: 1 });
-        k.len = 0.5;
-        if (F.awake) F.sleep(0, k.b.soul, k, G2.gfx.cam.position);
-        else {
-          k.act("sleep");
-          for (let n = 0; n < 60; n++) k.step(0.05, { h: () => -99, water: 9 });
-        }
-        return { i, k, p, R, len: 0.6 + 0.03 * sin(i * 2.3 + 1), s: 0, sv: 0, up: 0, warm: 0, out: 0, gone: false, laid: false, F, aw: 0, sl: i * 0.9, yaw: k.yaw };
-      });
-      const g = new three_module_exports.SphereGeometry(1, 40, 28);
-      this.A = new Float32Array(kids.length * 4);
-      g.setAttribute("aI", this.aI = new three_module_exports.InstancedBufferAttribute(this.A, 4));
-      this.m = new three_module_exports.InstancedMesh(g, jelly(), kids.length);
-      this.m.frustumCulled = false;
-      G2.gfx.glass.add(this.m);
-      this.M = new three_module_exports.Matrix4();
-      this.Q = new three_module_exports.Quaternion();
-      this.C = V();
-      this.see();
-    }
-    /** a place by the eggs: so far to the right, so high, so far behind them */
-    at(x, y, z) {
-      const S3 = this.S, s = sin(S3.yaw), c3 = cos(S3.yaw);
-      return V(S3.x - c3 * x + s * z, S3.y + y, S3.z + s * x + c3 * z);
-    }
-    /** one more lies there */
-    lay(i) {
-      const e2 = this.eggs[i];
-      if (!e2 || e2.laid) return;
-      e2.laid = true;
-      e2.sv = 9;
-      this.G.gfx.scene.add(e2.k.g);
-      this.G.say?.("egg", e2.p);
-      this.G.input.rumble(0.18, 50);
-    }
-    /** the next one that way along the half circle: -1 left, 1 right; the first time from the middle */
-    lean(d2) {
-      const n = (this.sel < 0 ? 3 : ARC.indexOf(this.sel)) + d2;
-      if (n < 0 || n > 6) return -1;
-      this.wake(ARC[n]);
-      return ARC[n];
-    }
-    /** the one under a finger or the mouse */
-    under(x, y) {
-      let b6 = -1, m2 = 0.26;
-      const a6 = this.G.gfx.cam.aspect;
-      for (const e2 of this.eggs) {
-        const v = e2.p.clone().project(this.G.gfx.cam), d2 = hypot((v.x - x) * a6, v.y - y);
-        if (d2 < m2) {
-          m2 = d2;
-          b6 = e2.i;
-        }
-      }
-      return b6;
-    }
-    wake(i) {
-      if (i === this.sel) return;
-      const o = this.eggs[this.sel];
-      if (o) {
-        o.k.look(null);
-        o.k.mood({ wonder: 0, joy: 0, sleepy: o.F.awake ? 0 : 0.8 });
-        o.k.b.soul.one = null;
-        o.k.b.soul.skew = 0;
-        if (!o.F.awake) o.k.act("sleep");
-        o.sl = 0;
-      }
-      this.sel = i;
-      const e2 = this.eggs[i];
-      e2.k.near = true;
-      e2.k.look(this.G.gfx.cam.position);
-      e2.aw = 0;
-      e2.new = 1;
-      e2.sv += 2.4;
-      this.G.say?.("bubble", e2.p);
-      this.G.input.rumble(0.12, 40);
-    }
-    /** out of it goes the body, the jelly opens and drifts off */
-    open(i) {
-      const e2 = this.eggs[i];
-      if (e2.gone) return null;
-      e2.gone = true;
-      e2.k.look(null);
-      e2.k.mood({ sleepy: 0, wonder: 0, joy: 0.5 });
-      e2.k.b.soul.kept = null;
-      Object.assign(e2.k.b.soul, { one: null, skew: 0, late: -1 }, e2.F.trait);
-      this.G.say?.("hatch", e2.p);
-      this.G.pool.puff(e2.p, V(0, 1, 0), 0.8, 12);
-      return e2.k;
-    }
-    step(dt) {
-      const G2 = this.G, cam = G2.gfx.cam.position;
-      this.t += dt;
-      for (const e2 of this.eggs) {
-        const on3 = e2.i === this.sel;
-        if (e2.laid) {
-          e2.sv += ((1 - e2.s) * 120 - e2.sv * 9) * dt;
-          e2.s += e2.sv * dt;
-        }
-        e2.warm = damp2(e2.warm, on3 ? 1 : 0, 6, dt);
-        if (e2.gone) {
-          e2.out = min(1, e2.out + dt * 1.5);
-          continue;
-        }
-        e2.up = damp2(e2.up, e2.laid ? 1 : 0, 0.95, dt);
-        const k = e2.k;
-        k.len = e2.len * lerp2(0.16, 1, e2.up) * (on3 ? 1.08 : 1);
-        const so = k.b.soul;
-        let want = e2.yaw + 0.14 * sin(this.t * 0.22 + e2.i);
-        if (on3) {
-          const t0 = e2.aw, first2 = e2.new;
-          if (!first2) e2.aw += dt;
-          e2.new = 0;
-          const t = e2.aw, cx = cam.x - e2.p.x, cz = cam.z - e2.p.z, l = hypot(cx, cz) || 1;
-          if (t > (e2.F.turn || 0.1)) want = atan2(cx, cz) + 0.1 * sin(this.t * 0.9) + 0.12 * sin(e2.i * 5);
-          e2.F.wake(t, so, k, (x) => x === 0 ? first2 : t0 < x && t >= x, cam, { x: cx / l, z: cz / l });
-        } else {
-          e2.sl += dt;
-          if (e2.watch) {
-            const w = G2.hero.p, a6 = atan2(w.x - e2.p.x, w.z - e2.p.z) - e2.yaw;
-            so.kept = null;
-            want = e2.yaw + clamp2(atan2(sin(a6), cos(a6)), -1.1, 1.1);
-          } else if (e2.sl > 0.6) e2.F.sleep?.(e2.sl, so, k, cam);
-        }
-        let d2 = want - k.yaw;
-        d2 = atan2(sin(d2), cos(d2));
-        k.yaw += d2 * (1 - exp(-dt * (on3 ? 3.2 : 0.6)));
-        k.p.set(e2.p.x, e2.p.y + 0.03 * sin(this.t * 1.6 + e2.i * 2), e2.p.z);
-        k.step(dt, { go: 0, turn: on3 ? 0.1 * sin(this.t * 5) : 0, jump: 0, h: () => -99, water: U.uWet.value.w });
-      }
-    }
-    see(cam) {
-      for (const e2 of this.eggs) {
-        const r = max(1e-4, e2.R * e2.s * (1 + 0.55 * e2.out));
-        this.C.set(r, r, r);
-        this.m.setMatrixAt(e2.i, this.M.compose(e2.p, this.Q, this.C));
-        this.A.set([e2.warm * (1 - e2.out), e2.i, ss(e2.out, 0, 1), 0], e2.i * 4);
-        if (cam && !e2.gone && e2.laid) e2.k.see(cam);
-      }
-      this.m.instanceMatrix.needsUpdate = true;
-      this.aI.needsUpdate = true;
-      if (this.eggs.every((e2) => e2.out >= 1)) this.m.visible = false;
-    }
-    free() {
-      this.m.removeFromParent();
-      this.m.geometry.dispose();
-    }
-  };
-
-  // src/hunter.js
-  var leg2 = (s, len2, fat, o) => ({ k: "leg", s, a: 0.3, two: 1, len: len2, fat, out: 0.92, toes: 2, foot: 0.7, claw: 0.12, ...o });
-  var NYM = { v: 1, name: "nym", seed: 71, lid: 0.7, back: [[0, 0.04, 0.22, 0.18], [0.42, 0, 0.46, 0.32], [0.48, 0.01, 0.66, 0.42], [0.5, 0, 0.72, 0.46], [0.46, 0.02, 0.62, 0.42], [0.36, 0.05, 0.48, 0.4], [0.32, 0, 0.5, 0.46], [0.28, -0.08, 0.54, 0.5], [0.16, -0.05, 0.46, 0.42]], sag: 0.04, cheek: 0.35, parts: [leg2(0.76, 1.4, 0.09), leg2(0.64, 1.6, 0.095), leg2(0.52, 1.85, 0.1, { rake: -0.3 }), { k: "eye", s: 0.9, a: 0.6, two: 1, r: 0.265, ahead: 0.8, out: 0.03, lean: 0.1 }, { k: "mouth", kind: "scraper", size: 0.3, grin: 0.24, low: 0.44, wide: 0.84, mask: 1.25 }, { k: "shell", kind: "case", from: 0.42, to: 0.7, cover: 0.34, up: 0.1, s: 0.3 }], skin: { base: "#8f7a2e", belly: "#efdca0", mark: "#39401c", glow: "#e0b04a", eye: "#e08a1a", shell: "#56602a", pat: "bands", scale: 1.2, amount: 0.55, wet: 0.6, fuzz: 0 }, soul: { bold: 0.8, busy: 0.1, warm: 0.35, vain: 0.2, nerve: 0.1 } };
-  var LAIR = { x: -0.4, z: -3.8, yaw: 0.04 };
-  var a4 = V();
-  var b4 = V();
-  var lane = (p) => Math.abs(p.x) < 1.9 && p.z > -0.8 && p.z < 3.2;
-  var Hunter = class {
-    constructor(G2, k) {
-      this.G = G2;
-      this.k = k;
-      this.st = "away";
-      this.t = 0;
-      this.alert = 0;
-      this.hush = 0;
-      this.meals = 0;
-      k.len = 3;
-      k.near = true;
-      k.breed.want(k.b.P, 0);
-      this.sight = { p: V(), r: 1.1, dark: 1 };
-      this.home = V(LAIR.x, deep(LAIR.x, LAIR.z), LAIR.z);
-      this.yaw = LAIR.yaw;
-    }
-    get here() {
-      return this.st !== "away" && this.st !== "you";
-    }
-    /** the front of its head, where things end */
-    get mouth() {
-      return this.k.mouth.lengthSq() ? this.k.mouth : this.k.p;
-    }
-    /** it comes over everybody's heads, between them and the sun */
-    come() {
-      if (this.st !== "away") return;
-      const k = this.k;
-      this.st = "come";
-      this.t = 0;
-      k.on = "water";
-      {
-        const e2 = 3.2, x = 1.05, z = 1, S3 = this.S = V(x - 1.27 * e2, min(deep(x, z) + e2, U.uWet.value.w - 0.55), z - 0.73 * e2), A = this.A = V(S3.x + 0.1, S3.y, S3.z + 5.6);
-        k.p.copy(A);
-        k.yaw = atan2(S3.x - A.x, S3.z - A.z);
-        this.yaw = LAIR.yaw;
-        const E = this.G.eye, q3 = V(), w = V(), g = V();
-        E.cut((s) => {
-          const hp = this.G.hero.p, u4 = ss(s, 2.3, 4.1), W3 = U.uWet.value.w;
-          q3.set(lerp2(1.5, 0.5, u4), lerp2(W3 - 1, -1.15, u4), (this.far = max(this.far || 0, clamp2(hp.z + 3.5, 5.9, 7.4))) - 0.5 * u4);
-          w.set(1, deep(1, 1.5) + 0.1, 1.5);
-          g.copy(this.mouth);
-          g.y = max(g.y, -2.6) + 0.3;
-          w.lerp(g, u4 * 0.82);
-          w.x += clamp2(hp.x - w.x, -2.4, 2.4) * lerp2(0.12, 0.22, u4);
-          E.yaw = Math.PI;
-          E.pitch = 0.14;
-          return { at: q3, to: w, fov: lerp2(45, 50, u4), foc: q3.distanceTo(hp), ap: 0.06, clear: 1.2 };
-        }, 1);
-      }
-      k.mood({ hunger: 0.5 });
-      this.G.gfx.scene.add(k.g);
-      this.hush = 5.6;
-      this.G.say?.("dart", k.p);
-    }
-    /** only the tail. It sticks out of the corner of the mouth for a while, and then it does not */
-    fin(s) {
-      const f = this.fin_ ||= (() => {
-        const w = (z) => (0.12 + 0.44 * ss(z, -0.5, 0.25)) * Math.sqrt(max(0, 1 - max(0, (z - 0.25) / 0.75) ** 2)), g = lump(5, { fine: 11, rough: 0, round: 1, kind: 5, gloss: 0.4, col: (v) => {
-          const o = hypot(v.x, v.y) || 1e-3, e2 = max(Math.abs(v.y) / o * ss(v.z, -0.5, 0.1), ss(v.z, 0.8, 0.97)), rim = ss(e2, 0.9, 0.985), vein = 0.5 + 0.5 * sin(Math.atan2(v.y / o * w(v.z), v.z + 1.3) * 46), fl = sin(v.y * 17 + v.z * 9) * sin(v.z * 19 - v.y * 11) > 0.78 ? 0.65 : 0, q3 = max(rim, fl * ss(v.z, -0.3, 0.1));
-          return [lerp2(0.95 - 0.12 * vein, 0.1, q3), lerp2(0.13 - 0.05 * vein, 0.012, q3), lerp2(0.03, 0.02, q3)];
-        } }), P = g.attributes.position;
-        for (let i = 0; i < P.count; i++) {
-          const x = P.getX(i), y = P.getY(i), z = P.getZ(i), o = hypot(x, y) || 1e-3;
-          P.setXYZ(i, x / o * lerp2(0.1, 0.035, ss(z, -0.7, 0.2)) * (1 - ss(z, 0.9, 1) * 0.6) + 0.05 * sin(z * 2.4), y / o * w(z), z);
-        }
-        g.computeVertexNormals();
-        const m2 = new three_module_exports.Mesh(g, skin());
-        m2.visible = false;
-        this.G.gfx.add(m2, [0]);
-        return m2;
-      })();
-      this.finT = s;
-      f.visible = true;
-    }
-    tail(dt) {
-      const f = this.fin_;
-      if (!f || !f.visible) return;
-      this.finT -= dt;
-      const k = this.k, F = this.F, y = k.yaw, sd2 = this.sd || 1, t = this.finT, left = ss(t, 0.1, 0.75), s = 0.27;
-      if (F?.v) f.position.copy(F.v.p);
-      else {
-        const m2 = this.mouth;
-        const q3 = y - sd2 * 0.75, o = -0.06 + 0.26 * left;
-        f.position.set(m2.x - 0.1 * sd2 * cos(y) + o * sin(q3), m2.y - 5e-3 - 0.05 * left, m2.z + 0.1 * sd2 * sin(y) + o * cos(q3));
-      }
-      f.rotation.set(0.22 + 0.09 * sin(t * 6) * left, y - sd2 * (0.75 + 0.1 * sin(t * 4.3)), 0.12 * sin(t * 5), "YXZ");
-      f.scale.setScalar(s * (0.25 + 0.75 * left));
-      if (t < 0.1) f.visible = false;
-    }
-    /** how far its lip reaches, from the mouth */
-    get reach() {
-      const l = this.k.b.P.lip;
-      return ((l.far || 3.2) - 0.75) * this.k.scale;
-    }
-    /** v: who (or null: into the water), eat(): what becomes of it. Nothing moves, then one flick, and it looks exactly as before */
-    strike(v, eat) {
-      if (this.st === "strike") return;
-      this.st = "strike";
-      this.t = 0;
-      this.hush = 4;
-      this.flick(v, eat);
-    }
-    flick(v, eat) {
-      if (this.F) return;
-      const k = this.k, s = k.scale, m2 = this.mouth, p = v ? v.p.clone() : m2.clone().add(V(sin(k.yaw) * this.reach * 0.9, 0.05, cos(k.yaw) * this.reach * 0.9));
-      this.F = { t: 0, v, eat, at: [p.x / s, p.y / s, p.z / s] };
-      k.b.soul.kept = null;
-      this.G.say?.("snap", m2);
-    }
-    /** the lip that is an arm: out in three hundredths of a second, back in fifteen, and folded before the mouth like a hand */
-    lip(dt) {
-      const F = this.F, k = this.k, so = k.b.soul, G2 = this.G;
-      if (!F) return;
-      F.t += dt;
-      const t = F.t, out = ss(t, 0, 0.045), back = ss(t, 0.085, 0.24), q3 = out * (1 - back);
-      so.lip = { at: F.at, k: q3, open: t < 0.055 ? 1.15 * ss(t, 0, 0.03) : F.v ? 0.34 * (1 - ss(t, 0.22, 0.34)) : 0.1 * (1 - back) };
-      if (t > 0.05 && !F.hit) {
-        F.hit = 1;
-        F.v?.cut?.();
-        if (F.v?.cut) this.fin(2.6);
-        if (F.v) {
-          G2.input.rumble(0.7, 120);
-          G2.pool.puff(F.v.p, V(0, 1, 0), 0.4, 5);
-        }
-      }
-      if (F.v && F.hit) {
-        const l = k.b.places.lip, s = k.scale;
-        if (l) F.v.p.set(l[0] * s, l[1] * s, l[2] * s);
-        if (t > 0.16 && !F.g) {
-          F.g = 1;
-          k.act("gulp", 0.8);
-        }
-        F.v.small?.(1 - 0.65 * ss(t, 0.2, 0.36));
-      }
-      if (t > 0.36 && F.eat) {
-        const e2 = F.eat;
-        F.eat = null;
-        F.v = null;
-        this.meals++;
-        e2();
-        this.shame = 2.6;
-      }
-      if (t > 0.5) {
-        so.lip = null;
-        this.F = null;
-      }
-    }
-    step(dt) {
-      const G2 = this.G, k = this.k, h = G2.hero, p = k.p, v = k.v;
-      {
-        const s = this.body ||= ((q3) => (G2.pool.solid.push(q3), q3))({ p: V(0, -99, 0), r: 0.62 });
-        if (this.st === "sit" || this.st === "strike") s.p.set(p.x - 0.25 * sin(k.yaw), p.y + 0.85, p.z - 0.25 * cos(k.yaw));
-        else s.p.set(0, -99, 0);
-      }
-      this.lip(dt);
-      this.tail(dt);
-      if ((this.shame = max(0, (this.shame || 0) - dt)) > 0) {
-        const q3 = this.shame < 1.7 && this.shame > 0.2;
-        k.mood({ shy: q3 ? 0.5 : 0 });
-        if (q3) {
-          const y = k.yaw - (this.sd || 1) * 0.62;
-          k.look({ x: k.p.x + 5 * sin(y), y: k.p.y + 2.3, z: k.p.z + 5 * cos(y) });
-        }
-      }
-      if (this.st === "away" || this.st === "you") return;
-      this.t += dt;
-      this.hush = max(0, this.hush - dt);
-      const t = this.t;
-      let go = 0, jump = 0;
-      const y0 = k.yaw;
-      if (this.st === "come") {
-        const T2 = 5.2, T1 = 2.15, tt = min(T2, t + 0.15 * sin(t * 4.2) * (1 - ss(t, 4, 5.2))), A = this.A, S3 = this.S, D = this.home;
-        {
-          const one2 = tt < T1, L = one2 ? T1 : T2 - T1, u4 = clamp2(one2 ? tt / T1 : (tt - T1) / (T2 - T1)), P0 = one2 ? A : S3, P1 = one2 ? S3 : D, h0 = 2 * u4 ** 3 - 3 * u4 * u4 + 1, h1 = u4 ** 3 - 2 * u4 * u4 + u4, h2 = 3 * u4 * u4 - 2 * u4 ** 3, h3 = u4 ** 3 - u4 * u4, m2 = (q3) => (D[q3] - A[q3]) / T2 * 0.75 * L;
-          const g = (q3) => h0 * P0[q3] + h1 * (one2 ? 1.2 : 1) * m2(q3) + h2 * P1[q3] + h3 * (one2 ? m2(q3) : q3 === "y" ? -0.5 * L : 0);
-          a4.set(g("x"), 0, g("z"));
-          a4.y = max(g("y"), deep(a4.x, a4.z) + 0.55 * (1 - ss(t, 4.4, T2)));
-        }
-        v.copy(a4).sub(p).divideScalar(dt || 1);
-        p.copy(a4);
-        const s = hypot(v.x, v.z);
-        if (s > 0.3 && t < 4.5) k.yaw += wrap(atan2(v.x, v.z) - k.yaw) * (1 - exp(-dt * 5));
-        else k.yaw += wrap(this.yaw - k.yaw) * (1 - exp(-dt * 4));
-        if ((this.jet = (this.jet || 0) - dt) < 0) {
-          this.jet = 0.1;
-          if (cos(t * 4.2) > 0.1) G2.pool.puff(b4.copy(p).addScaledVector(v, -1.3 / (v.length() || 1)), b4.clone().copy(v).normalize(), 1, 3);
-        }
-        if (t > 4.7) k.on = "ground";
-        if (t >= T2) {
-          this.st = "sit";
-          this.t = 0;
-          v.set(0, 0, 0);
-          G2.pool.puff(p, V(0, 1, 0), 1.6, 12);
-          G2.eye.bump(0.25);
-          G2.say?.("splash", p, 0.4);
-          this.hush = 1.6;
-        }
-      } else if (this.st === "sit") this.sit(dt);
-      else if (this.st === "strike") {
-        v.set(0, 0, 0);
-        if (!this.F && t > 0.6) {
-          this.st = "sit";
-          this.t = 0;
-          this.fed = 2.4;
-          this.alert = 0;
-          this.hush = max(this.hush, 2.6);
-        }
-      }
-      {
-        const f = deep(p.x, p.z), e2 = max(0, p.y - f), s = this.st === "come" ? ss(this.t, 1.3, 2.9) : 1;
-        a4.set(p.x + 1.27 * e2, f + 0.1, p.z + 0.73 * e2).lerp(this.mouth, s);
-        if (this.st === "come" && this.t < 0.1) this.sight.p.copy(a4);
-        else this.sight.p.lerp(a4, 1 - exp(-dt * 7));
-      }
-      if (this.st !== "come" && this.st !== "strike") {
-        go = min(1, hypot(v.x, v.z) / 2);
-        p.addScaledVector(v, dt);
-        p.y = deep(p.x, p.z);
-      }
-      k.step(dt, { go, turn: clamp2(wrap(k.yaw - y0) / (dt || 1) / 3, -1, 1), jump, h: G2.floor, water: U.uWet.value.w });
-    }
-    /** patience. It sees what moves, and nothing else */
-    sit(dt) {
-      const G2 = this.G, k = this.k, h = G2.hero, p = k.p, m2 = this.mouth;
-      this.fed = max(0, (this.fed || 0) - dt);
-      const d2 = h.p.distanceTo(m2), sp = h.v.length(), mv = max(clamp2((sp - 0.55) / 2.6), G2.input.mag > 0.15 ? 0.3 : 0), n = 1 - ss(d2, 1.6, 5), wary = this.t > 1 && !this.fed && !G2.play.scene;
-      const off = G2.input.mag < 0.1, was = this.alert;
-      this.alert = clamp2(was + dt * (wary && mv > 0 ? mv * n * (off ? 0.7 : 1.9) : -0.55));
-      if (off) this.alert = min(this.alert, max(was, 0.8));
-      this.near = n;
-      if (!this.taught) this.alert = min(this.alert, 0.82);
-      const al = this.alert;
-      let to = this.yaw, lookAt = null;
-      if (al > 0.18) {
-        lookAt = h.p;
-        to = atan2(h.p.x - p.x, h.p.z - p.z);
-        this.hush = max(this.hush, 0.4);
-      } else if (this.eye) lookAt = this.eye;
-      if (this.shame > 0) {
-      } else if (lookAt) k.look(lookAt);
-      else k.look(null);
-      k.mood({ hunger: this.fed ? 0 : 0.5, wonder: 0 });
-      k.b.soul.rest = damp2(k.b.soul.rest, al > 0.18 ? 0.95 : this.fed ? 0.45 : 0.68, 5, dt);
-      const e2 = wrap(to - k.yaw);
-      k.yaw += clamp2(e2, -1, 1) * (1 - exp(-dt * (al > 0.55 ? 4 : al > 0.18 ? 1.1 : 0.5)));
-      const s = al > 0.5 && d2 > this.reach * 0.85 ? 1.3 : 0, back = al < 0.05 && hypot(p.x - this.home.x, p.z - this.home.z) > 0.4 ? 0.7 : 0;
-      if (s) a4.set(sin(k.yaw) * s, 0, cos(k.yaw) * s);
-      else if (back) a4.copy(this.home).sub(p).setY(0).normalize().multiplyScalar(back);
-      else a4.set(0, 0, 0);
-      k.v.lerp(a4, 1 - exp(-dt * 5));
-      if (al >= 1 && d2 < this.reach * 0.97) this.caught?.();
-    }
-    see(e2) {
-      if (this.st !== "away" && this.st !== "you") this.k.see(e2);
-    }
-  };
-
-  // src/bowl.js
-  var clamp5 = (v, a6 = 0, b6 = 1) => v < a6 ? a6 : v > b6 ? b6 : v;
-  var ss4 = (x, a6, b6) => {
-    x = clamp5((x - a6) / (b6 - a6));
-    return x * x * (3 - 2 * x);
-  };
-  var bowl = (o = {}) => ({ day: 0, soup: 0.8, fur: 0.45, weed: 0.05, fleas: 0.02, free: 0.2, rot: 0.3, taste: 0, tads: [], nymphs: [], frogs: 0, flies: 0, left: { frogs: 0, dragonflies: 0 }, eaten: { tads: 0, fleas: 0 }, you: null, news: [], land: { bees: 0.7, seeds: 0.5, beetles: 0.6, leaves: 0.6 }, ...o });
-  var lay2 = (b6, who, n) => {
-    const q3 = { n, s: 0, tail: 0, fed: 0.6 };
-    b6[who].push(q3);
-    return q3;
-  };
-  var num = (L) => L.reduce((a6, q3) => a6 + q3.n, 0);
-  var fits = (s) => 1 - ss4(s, 0.66, 0.8);
-  var down = (b6) => 1 / (1 + 5.5 * b6.soup * b6.soup + 0.8 * b6.soup);
-  var Q3 = { soup: 1.64, sink: 0.171, fur: 0.454, slough: 0.12, weed: 0.1, wilt: 0.0272, sip: 0.375, scrape: 732e-5, strain: 0.0121, rots: 0.0768, young: 0.028, kill: 0.592, hunt: 0.031, sting: 0.0993, nS: 0.0195, nF: 0.0206, seed: 0.062, dim: 0.0572, bee: 0.0406, bug: 0.0106, cull: 0.0147 };
-  var HOLD = { soup: 0.42, fur: 0.2, weed: 0.6, fleas: 0.12 };
-  function flow(b6, dt = 0.1) {
-    const you = b6.you || {}, I = down(b6), near3 = b6.free / (b6.free + Q3.nS), nigh = b6.free / (b6.free + Q3.nF), hide = ss4(b6.taste, 0.05, 0.5);
-    let toRot = 0, toFree = 0;
-    const flock = 1 - 0.92 * ss4(b6.soup, 0.3, 0.62), sip = b6.fleas * Q3.sip * b6.soup / (b6.soup + 0.22) * flock;
-    let mF = 0, mS = 0;
-    const fF = b6.fur / (b6.fur + 0.12), fS = b6.soup / (b6.soup + 0.5);
-    for (const q3 of b6.tads) {
-      const m2 = q3.n * (0.25 + 1.1 * q3.s) * (1 - 0.55 * hide);
-      mF += m2 * fF;
-      mS += m2 * fS;
-      q3.fed += (clamp5(1.05 * fF + 0.75 * fS) * (1 - 0.3 * hide) - q3.fed) * Math.min(1, dt * 0.8);
-    }
-    if (you.as === "tadpole") {
-      const m2 = 9 * (you.work ?? 1);
-      mF += m2 * fF;
-      mS += m2 * fS;
-    }
-    const scrape = mF * Q3.scrape, strain = mS * Q3.strain;
-    const gS = Q3.soup * b6.soup * near3 * (1 - b6.soup) * (1 - 0.55 * b6.weed), gF = Q3.fur * (b6.fur + Q3.seed) * nigh * I * (1 - b6.fur), root = (b6.free + 0.4 * b6.rot) / (b6.free + 0.4 * b6.rot + 0.1), gW = Q3.weed * b6.weed * root * clamp5(I * 1.45 * (1 - 0.7 * b6.fur) - 0.2) * (1 - b6.weed);
-    const dS = Q3.sink * b6.soup, dF = Q3.slough * b6.fur * (1 + 2 * b6.fur), dW = (Q3.wilt + Q3.dim * ss4(b6.fur, 0.55, 0.9) + 0.05 * (1 - ss4(I, 0.15, 0.45))) * b6.weed, k = b6.free / (b6.free + 0.4 * b6.rot + 1e-6);
-    b6.soup = clamp5(b6.soup + dt * (gS - dS - sip - strain), 0.01, 1);
-    b6.fur = clamp5(b6.fur + dt * (gF - dF - scrape), 0.01, 1);
-    b6.weed = clamp5(b6.weed + dt * (gW - dW), 0.02, 1);
-    toRot += HOLD.soup * dS + HOLD.fur * dF + HOLD.weed * dW + 0.5 * (HOLD.fur * scrape + HOLD.soup * (strain + sip));
-    toFree += 0.5 * (HOLD.fur * scrape + HOLD.soup * (strain + sip));
-    let hF = 0, hT = 0;
-    for (const h of b6.nymphs) {
-      const big2 = 0.15 + 0.85 * h.s, cover3 = 1 - 0.55 * b6.weed, xF = b6.fleas * 5 * cover3 * (1 - 0.5 * h.s), T2 = b6.tads.map((q3) => q3.n * (0.4 + q3.s) * fits(q3.s) * (1 - 0.7 * hide) * (1 - 0.45 * q3.tail) * cover3 * ss4(h.s - q3.s * 0.55, -0.18, 0.22)), S3 = T2.reduce((a6, x) => a6 + x, 0), xT = S3 * Q3.sting, X = xF + xT, full = X / (X + 0.55);
-      h.fed += (clamp5(full + 0.16) - h.fed) * Math.min(1, dt * 0.6);
-      const rate = h.n * big2 * full;
-      hF += rate * 0.024 * xF / (X || 1);
-      const kill = rate * Q3.kill * xT / (X || 1);
-      hT += kill;
-      if (S3 > 0) b6.tads.forEach((q3, i) => q3.n = Math.max(0, q3.n - dt * kill * T2[i] / S3));
-      h.s += dt * Q3.hunt * clamp5(h.fed * 1.7);
-      h.n -= dt * h.n * (4e-3 + Q3.cull * ss4(0.3 - h.fed, 0, 0.22) + 4e-3 * Math.max(0, h.n - 8));
-    }
-    if (you.as === "nymph") {
-      const n = num(b6.tads.filter((q3) => fits(q3.s) > 0.3)), x = Math.min(n, 1.1 * (you.work ?? 1) * dt);
-      if (n > 0) {
-        for (const q3 of b6.tads) if (fits(q3.s) > 0.3) q3.n = Math.max(0, q3.n - x * q3.n / n);
-        hT += x / dt;
-      }
-    }
-    const up2 = b6.fleas * (0.62 * b6.soup / (b6.soup + 0.1) * flock + 0.16 * b6.weed) + 12e-4, off = b6.fleas * (0.17 + 0.5 * b6.fleas) + hF;
-    b6.fleas = clamp5(b6.fleas + dt * (up2 - off), 2e-3, 1);
-    toRot += HOLD.fleas * off;
-    toFree -= HOLD.fleas * up2;
-    b6.eaten.tads += hT * dt;
-    b6.eaten.fleas += hF * dt;
-    const rots = Q3.rots * b6.rot;
-    b6.rot = clamp5(b6.rot + dt * (toRot - rots - (1 - k) * HOLD.weed * gW + 4e-3), 0, 2);
-    b6.free = clamp5(b6.free + dt * (rots + toFree - HOLD.soup * gS - HOLD.fur * gF - k * HOLD.weed * gW - 0.03 * b6.free), 0, 2);
-    b6.taste = clamp5(b6.taste + dt * (0.3 * hT - 0.3 * b6.taste));
-    for (const q3 of b6.tads) {
-      q3.tail += dt * 0.16 * ((b6.taste > 0.1 ? 1 : 0) - q3.tail) * (b6.taste > 0.1 ? 1 : 0.35);
-      q3.s += dt * Q3.young * clamp5(0.18 + q3.fed * 1.25) * (1 - 0.12 * q3.tail);
-      q3.n -= dt * q3.n * (4e-3 + 0.06 * ss4(0.2 - q3.fed, 0, 0.2));
-    }
-    for (const [L, w, a6] of [["tads", "frogs", "frogs"], ["nymphs", "dragonflies", "flies"]]) {
-      for (const q3 of b6[L]) if (q3.s >= 1) {
-        const g = Math.min(q3.n, dt * Math.max(0.5, q3.n * 0.5));
-        q3.n -= g;
-        b6[a6] += g;
-        b6.left[w] += g;
-        if (!q3.said) {
-          q3.said = 1;
-          b6.news.push([Math.round(b6.day), w]);
-        }
-      }
-      b6[L] = b6[L].filter((q3) => q3.n >= 0.25);
-    }
-    const G2 = b6.land;
-    b6.frogs *= 1 - 0.018 * dt;
-    b6.flies *= 1 - 0.05 * dt;
-    G2.bees = clamp5(G2.bees + dt * (0.16 * G2.bees * (1 - G2.bees / 0.9) - Q3.bee * b6.flies * G2.bees) + 2e-3 * dt);
-    G2.beetles = clamp5(G2.beetles + dt * (0.13 * G2.beetles * (1 - G2.beetles / 0.85) - Q3.bug * b6.frogs * G2.beetles) + 2e-3 * dt);
-    G2.seeds += dt * 0.1 * (G2.bees / (G2.bees + 0.3) * 1.35 - G2.seeds);
-    G2.leaves += dt * 0.1 * (1.05 - 0.75 * G2.beetles - G2.leaves);
-    b6.day += dt;
-    return b6;
-  }
-
-  // src/guide.js
-  var WAY = [[2.6, -0.62, 2.6], [4.6, -1.7, 0.3], [7.6, -2.3, -1.6], [11, -1.7, -2.4], [11.6, -0.9, -5.2], [8.7, -0.3, -4.2], [5.2, 0.2, -3.2], [1.6, 0, -1.6], [-2.4, -0.4, -1.2], [-6.2, -0.9, -2.7], [-9.2, -1.4, -0.3], [-9.5, -2, 3.4], [-6.4, -2.3, 5.6], [-2.9, -1.9, 5.9]];
-  var OUT = [[-1.3, -1.5, 7.7], [-4.7, -2, 6.9], [-7.4, -1.7, 4.1], [-6.6, -1.2, 0.8], [-3.6, -1.7, 2.6], [-0.2, -1.7, 2], [2.3, -1.4, -0.4], [4.9, -2, 1.4], [5.6, -1.4, 4.6], [2.9, -1.9, 6.7], [1.9, -2.1, 2.9], [2.7, -1.8, -1]];
-  var SAND = { x: 0.5, z: 4.3, yaw: 0.08 };
-  var a5 = V();
-  var b5 = V();
-  var sd = V();
-  var Guide = class {
-    constructor(G2) {
-      this.G = G2;
-      this.goal = null;
-      this.on = 0;
-      this.at = V();
-      this.slow = 0;
-      this.drip = 0;
-      this.t = 0;
-      const k = this.uk = { value: 0 }, g = new three_module_exports.CylinderGeometry(1, 0.72, 1, 40, 1, true);
-      g.translate(0, 0.5, 0);
-      this.m = new three_module_exports.Mesh(g, mat({ name: "beam", shadow: false, blend: true, add: true, u: { uK: k }, vh: "in vec3 position,normal;out vec3 vO;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);vO=position;", fh: "in vec3 vO;uniform float uK;", fs: "/* soft at the sides, in strands that wander, gone before it reaches the skin or the floor */ vec3 v=normalize(uCam-vP),n=normalize(vN);float e=abs(dot(n,v));e=smoothstep(.02,.95,e);e*=e;float an=atan(vO.z,vO.x),st=.62+.22*sin(an*5.+uT*.5)+.16*sin(an*11.-uT*.83+2.);float h=vO.y,f=smoothstep(0.,.22,h)*smoothstep(1.,.45,h)*(.55+.45*smoothstep(.75,.2,h));float near=smoothstep(.7,2.2,length(uCam-vP));oC=vec4(vec3(1.,.90,.50)*uSunC*.085*e*st*f*near*uK,1.);" }));
-      this.m.material.side = three_module_exports.FrontSide;
-      this.m.frustumCulled = false;
-      this.m.renderOrder = 8;
-      this.m.visible = false;
-      G2.gfx.glass.add(this.m);
-      this.tint = V();
-    }
-    /** o: { p, r, f (the globe, if it is one) } or null */
-    to(o) {
-      if (o && this.goal && (o === this.goal || o.f && o.f === this.goal.f)) return;
-      this.goal = o;
-      this.slow = 0;
-      this.best = 99;
-      if (this.k) this.did = 0;
-    }
-    /** a globe to go to when the way is at its end: near, and rather in front than behind */
-    pick() {
-      const G2 = this.G, h = G2.hero;
-      let g = null, m2 = 99;
-      for (const f of G2.pool.food) {
-        if (f.gone || f.eaten || f.wait > 0 || f.k < 0.5) continue;
-        const d2 = f.p.distanceTo(h.p), r = hypot(f.p.x, f.p.z), e2 = Math.abs(wrap(atan2(f.p.x - h.p.x, f.p.z - h.p.z) - G2.eye.yaw)), c3 = Math.abs(d2 - 2.4) + e2 * 1.1 + Math.abs(f.p.y - h.p.y) * 1.3 + max(0, f.p.y - U.uWet.value.w + 2) * 1.5 + max(0, r - 7.5) * 1.2;
-        if (c3 < m2) {
-          m2 = c3;
-          g = f;
-        }
-      }
-      this.to(g && { p: g.p, r: g.r, f: g });
-    }
-    /** the cousin comes, from behind the one who looks */
-    come(k) {
-      const G2 = this.G, h = G2.hero, y = G2.eye.yaw;
-      this.k = k;
-      k.on = "water";
-      k.len = 0.5;
-      k.near = true;
-      k.p.set(h.p.x - sin(y) * 3 - cos(y) * 1.5, h.p.y + 0.5, h.p.z - cos(y) * 3 + sin(y) * 1.5);
-      const r = hypot(k.p.x, k.p.z);
-      if (r > 15) {
-        k.p.x *= 15 / r;
-        k.p.z *= 15 / r;
-      }
-      k.v.set(sin(y) * 4, 0, cos(y) * 4);
-      k.yaw = y;
-      k.mood({ joy: 0.4 });
-      G2.gfx.scene.add(k.g);
-      this.did = 0;
-      this.st = 0;
-    }
-    step(dt) {
-      const G2 = this.G, h = G2.hero, o = this.goal;
-      this.t += dt;
-      this.on = damp2(this.on, o ? 1 : 0, o ? 2.2 : 4, dt);
-      G2.eye.goal = o;
-      const W3 = U.uWet.value;
-      if (o) {
-        const far = this.at.distanceTo(o.p) > 0.8;
-        if (far && this.on > 0.05 && this.was !== o) {
-          this.on = max(0, this.on - dt * 7);
-          if (this.on < 0.06) this.was = o;
-        } else {
-          this.was = o;
-          this.at.copy(o.p);
-        }
-        const l = h.p.distanceTo(o.p);
-        if (l < this.best - 0.15) {
-          this.best = l;
-          this.slow = 0;
-        } else this.slow += dt;
-        if (h.hand && !(G2.play.stage === "hunt" && G2.hunter?.shame > 0) && (!h.gaze || h.gaze === o.f || h.gaze.p === o.p)) {
-          const s = G2.input.mag < 0.1 ? (this.t + 2.2) % 5.2 : 9;
-          h.k.look(s < 1.1 && !this.quiet ? G2.gfx.cam.position : o.p);
-        }
-        if ((this.drip -= dt) < 0 && h.hand && l > 1.3 && !o.dark) {
-          this.drip = G2.input.mag < 0.1 ? 0.42 : 0.8;
-          const d2 = a5.copy(o.p).sub(h.p).normalize();
-          G2.pool.drift(b5.copy(h.p).addScaledVector(d2, 0.5 * h.len + 0.1), o.p, l);
-        }
-      }
-      if (o?.yaw !== void 0 && (this.well = (this.well || 0) - dt) < 0) {
-        this.well = 0.12;
-        const u4 = Math.random() * TAU, q3 = 1.4 * sqrt(Math.random()), x = o.p.x + cos(u4) * q3, z = o.p.z + sin(u4) * q3;
-        G2.pool.puff(b5.set(x, deep(x, z) + 0.08, z), a5.set(0, -0.25, 0), 0.5, 1);
-      }
-      {
-        const s = U.uSunD.value, x = s.x / 1.33, z = s.z / 1.33, y = sqrt(max(0.1, 1 - x * x - z * z));
-        sd.set(x, y, z);
-        const dn = min(1.1, max(0.2, this.at.y - deep(this.at.x, this.at.z) + 0.2)), L = (W3.w - this.at.y) / y + dn;
-        this.m.position.copy(this.at).addScaledVector(sd, -dn);
-        this.m.quaternion.setFromUnitVectors(a5.set(0, 1, 0), sd);
-        const r = this.goal?.wide || 0.46;
-        this.m.scale.set(r, max(0.5, L), r);
-        this.uk.value = this.on * (o?.dark ? 0 : 1) * (o?.wide > 1 ? 1.7 : 1);
-        this.m.visible = this.uk.value > 0.01;
-      }
-      if (this.k) this.lead(dt);
-    }
-    /** it swims ahead, stops beside the goal and looks back; and who does not come is fetched */
-    lead(dt) {
-      const G2 = this.G, h = G2.hero, k = this.k, o = this.goal, p = k.p, v = k.v, y = G2.eye.yaw;
-      this.st += dt;
-      let stand = false;
-      const w = a5.set(0, 0, 0);
-      const H2 = G2.hunter, hush = H2?.here && H2.hush > 0, gone2 = G2.play?.lost;
-      if (hush) {
-        k.look(H2.mouth);
-      } else if (gone2) {
-        w.set(gone2.x, gone2.y + 0.35, gone2.z).sub(p).multiplyScalar(1.4);
-        if (w.length() > 3) w.setLength(3);
-        const q3 = this.st * 0.7 | 0;
-        k.look({ x: p.x + sin(q3 * 2.4) * 3, y: p.y + sin(q3 * 1.7) * 0.8, z: p.z + cos(q3 * 2.4) * 3 });
-      } else if (o?.dark) {
-        const e2 = a5.clone().copy(h.p).sub(o.p).setY(0).normalize();
-        w.set(h.p.x + e2.x * 0.5 - e2.z * 0.95, h.p.y + 0.22, h.p.z + e2.z * 0.5 + e2.x * 0.95).sub(p).multiplyScalar(2.2);
-        if (w.length() > 5) w.setLength(5);
-        k.look(o.p);
-      } else if (o) {
-        const l0 = 0, fetch2 = this.slow > 6.5 && this.slow < 10.5;
-        if (this.slow > 17) this.slow = 0;
-        const nx = o.f?.way !== void 0 && h.p.distanceTo(o.p) < 1.7 ? G2.pool.next(o.f.way) : null, T2 = nx || o;
-        if (fetch2) w.set(h.p.x + sin(y) * 0.95 - cos(y) * 0.5, h.p.y + 0.12, h.p.z + cos(y) * 0.95 + sin(y) * 0.5);
-        else {
-          const dx = T2.p.x - h.p.x, dz = T2.p.z - h.p.z, l = hypot(dx, dz) || 1, s2 = this.side ||= 1, ux = l > 0.4 ? dx / l : sin(y), uz = l > 0.4 ? dz / l : cos(y);
-          w.set(T2.p.x + ux * 0.75 - uz * 0.75 * s2, T2.p.y + 0.34, T2.p.z + uz * 0.75 + ux * 0.75 * s2);
-          const r = hypot(w.x, w.z);
-          if (r > 14.6) {
-            w.x *= 14.6 / r;
-            w.z *= 14.6 / r;
-          }
-          w.y = clamp2(w.y, deep(w.x, w.z) + 0.5, U.uWet.value.w - 0.45);
-        }
-        const d2 = b5.copy(w).sub(p), q3 = d2.length();
-        stand = q3 < 0.45;
-        const s = min(4.6 + 1.1 * h.v.length(), 1.2 + q3 * 3) * ss(q3, 0.05, 0.7);
-        w.copy(d2).multiplyScalar(s / (q3 || 1));
-        const e2 = b5.copy(p).sub(h.p), m2 = e2.length();
-        if (m2 < 0.75) w.addScaledVector(e2, (0.75 - m2) * 9 / (m2 || 1));
-        if (stand || q3 < 0.9) {
-          k.look(h.p);
-          this.wave = (this.wave ?? 0.15) - dt;
-          if (this.wave < 0) {
-            this.wave = 2.6;
-            k.act(fetch2 ? "nuzzle" : ["greet", "nod", "grin"][this.did++ % 3]);
-          }
-        } else {
-          k.look(o.p);
-          this.wave = 0.15;
-        }
-      } else if (G2.play?.clutch) {
-        const C2 = G2.play.clutch;
-        w.copy(C2.at(-1.5, 1.25, 2.5)).sub(p).multiplyScalar(1.6);
-        if (w.length() > 4) w.setLength(4);
-        k.look(C2.sel >= 0 ? C2.eggs[C2.sel].p : C2.S);
-      }
-      v.lerp(w, 1 - exp(-dt * 4));
-      p.addScaledVector(v, dt);
-      const fl = deep(p.x, p.z) + 0.3;
-      if (p.y < fl) {
-        p.y = fl;
-        v.y = max(0, v.y);
-      }
-      p.y = min(p.y, U.uWet.value.w - 0.25);
-      const sp = hypot(v.x, v.z), want = sp > 0.7 ? atan2(v.x, v.z) : atan2(h.p.x - p.x, h.p.z - p.z), was = k.yaw;
-      k.yaw += wrap(want - k.yaw) * (1 - exp(-dt * (sp > 0.7 ? 9 : 5)));
-      k.step(dt, { go: min(1, sp / 3), turn: clamp2(wrap(k.yaw - was) / dt / 5, -1, 1), jump: 0, h: G2.floor, water: U.uWet.value.w });
-    }
-    /** it goes its own way: gives back who it was */
-    leave() {
-      const k = this.k;
-      this.k = null;
-      k?.look(null);
-      return k;
-    }
-    see(e2) {
-      this.k?.see(e2);
-    }
-  };
-
-  // src/play.js
-  var HOW = { keys: { swim: ["W A S D  to swim"], act: ["SPACE  to bite and to dash"], still: ["let go  to hold still"], lay: ["SPACE  to lay your eggs"], wake: ["W A S D  to wake one"], be: ["SPACE  to be that one"], fly: ["SPACE  to fly"], crawl: ["W A S D  to crawl on"], call: ["SPACE  to call"] }, pad: { swim: ["left stick  to swim"], act: ["A  to bite and to dash"], still: ["let the stick go  to hold still"], lay: ["A  to lay your eggs"], wake: ["left stick  to wake one"], be: ["A  to be that one"], fly: ["A  to fly"], crawl: ["left stick  to crawl on"], call: ["A  to call"] }, touch: { swim: ["left thumb  swims"], act: ["the drop  bites and dashes"], still: ["let go  to hold still"], lay: ["the drop  lays your eggs"], wake: ["touch one  to wake it"], be: ["touch it again  to be that one"], fly: ["the drop  flies"], crawl: ["left thumb  crawls on"], call: ["the drop  calls"] } };
-  var prey = (k) => ({ p: k.p, small: (s) => {
-    k.held = 1;
-    k.len = (k.len0 ||= k.len) * s;
-  } });
-  var Play = class {
-    constructor(G2, sau) {
-      this.G = G2;
-      G2.floor = deep;
-      G2.ground = ground;
-      const k = G2.kin0 ? G2.kin0() : new StandIn(G2);
-      G2.gfx.scene.add(k.g);
-      G2.hero = new Hero(G2, k);
-      G2.hero.p.set(1.5, -0.9, 4.5);
-      G2.eye = new Eye(G2);
-      G2.pool = new Pool(G2, sau);
-      G2.words = new Words(G2);
-      G2.pool.lay(WAY);
-      G2.guide = new Guide(G2);
-      this.friend = G2.friend?.();
-      if (G2.nymph) {
-        G2.hunter = new Hunter(G2, G2.nymph());
-        G2.hunter.caught = () => this.caught();
-      }
-      G2.web = place2();
-      this.cousins = [];
-      this.t = 0;
-      this.idle = 0;
-      this.stage = "wake";
-      this.told = {};
-      G2.eye.snap(2.6);
-    }
-    go(s) {
-      this.stage = s;
-      this.t = 0;
-      this.idle = 0;
-      this.G.words.clear();
-    }
-    /** what to do now, in the hands of whoever plays; said again whenever nothing has happened for a while */
-    how(k, after, o) {
-      const G2 = this.G;
-      if (this.idle > after) G2.words.say(HOW[G2.input.kind][k], o);
-    }
-    /** the water holds still: go on, how loud, once more from the start. Up and down choose, left and right change, the one button does it; a finger taps the line itself */
-    rest_(dt) {
-      const G2 = this.G, I = G2.input, L = this.menu, line = (i) => i === 1 ? `sound  ${"o".repeat(Math.round(G2.set.vol * 5)) || "-"}` : ["go on", "", L.sure ? "really from the start?" : "start again"][i], show = () => G2.words.say([0, 1, 2].map((i) => i === L.i ? `~ ${line(i)} ~` : line(i)), { size: 0.5, y: 0.1, most: 0.075, step: 0.056, whole: 1 });
-      const vol = (d2) => {
-        G2.set.vol = clamp2(Math.round((G2.set.vol + d2) * 5) / 5);
-        G2.keep();
-        G2.say?.("bubble");
-      };
-      let go = I.hit.ok || I.hit.act;
-      if (I.kind === "touch" && I.at.on && !L.touch) {
-        const y = I.at.y, th = 0.075 * 1.25, k = Math.round((0.1 - y) / (th * 2) + 1);
-        if (k >= 0 && k < 3) {
-          if (k === 1) {
-            vol(I.at.x < 0 ? -0.2 : 0.2);
-            L.i = 1;
-          } else {
-            go = L.i === k || k === 0;
-            L.i = k;
-          }
-        }
-      }
-      L.touch = I.at.on;
-      if (I.hit.mu) L.i = (L.i + 2) % 3, L.sure = 0;
-      if (I.hit.md) L.i = (L.i + 1) % 3, L.sure = 0;
-      if (L.i === 1 && (I.hit.ml || I.hit.mr)) vol(I.hit.mr ? 0.2 : -0.2);
-      if (I.hit.pause || I.hit.back || go && L.i === 0) {
-        this.menu = null;
-        G2.words.clear();
-        I.loose(false);
-        return;
-      }
-      if (go && L.i === 2) {
-        if (L.sure) {
-          G2.save = {};
-          G2.keep();
-          globalThis.location?.reload?.();
-        }
-        L.sure = 1;
-      }
-      show();
-      G2.words.step(dt);
-    }
-    step(dt) {
-      if (!this.menu && this.G.input.hit.pause) {
-        this.menu = { i: 0, touch: 1 };
-        this.G.input.loose(true);
-        return;
-      }
-      if (this.menu) return this.rest_(dt);
-      const G2 = this.G, h = G2.hero, P = G2.pool, I = G2.input;
-      this.t += dt;
-      this.idle += dt;
-      if (h.on === "water") {
-        h.hand = !this.scene && this.stage !== "wake";
-        h.choose(this.scene ? [] : this.nest ? [...P.list(), this.nest] : P.list());
-        h.swim(dt);
-      } else if (h.on === "floor") {
-        h.hand = !this.scene;
-        h.crawl(dt);
-      }
-      h.grow(dt);
-      P.step(dt);
-      this.show();
-      G2.hunter?.step(dt);
-      G2.guide.step(dt);
-      if (this.B) {
-        flow(this.B, dt * 0.33);
-        P.want = clamp2(this.B.soup * 0.62 - 0.02, 0, 0.5);
-      }
-      this[this.stage]?.(dt);
-      if (this.told.pop) this.nursery(dt);
-      this.clutch?.step(dt);
-      for (const c3 of this.cousins) c3.step(dt);
-      G2.eye.step(dt);
-      G2.words.step(dt);
-    }
-    /** what is next, always one thing and always to be seen: the globes of the first way one after the other, then the sunny sand, then whatever hangs nearest */
-    show() {
-      const G2 = this.G, P = G2.pool, g = G2.guide, h_ = G2.hero, s = this.stage;
-      P.dim = s === "wake" ? 0 : 1;
-      if (g.goal?.f && (g.goal.f.gone || g.goal.f.eaten || g.goal.f.wait > 0)) g.to(null);
-      if (s === "eat" || s === "tail" || s === "sink" && !this.nest) {
-        const f = P.next();
-        g.to(f ? { p: f.p, r: f.r, f } : null);
-      } else if (s === "sink") g.to(this.sand ||= { p: this.nest.p, r: 0.5, wide: 1.5, yaw: SAND.yaw });
-      else if (s === "hunt") {
-        if (this.full) g.to(this.since > 2.6 ? this.bank ||= this.bank_() : null);
-        else {
-          let c3 = null, m2 = 1e9;
-          for (const q3 of this.cousins) {
-            const d2 = q3.k.p.distanceTo(h_.p) + (q3.seen === 1 ? -4 : 0) + (q3.was ? 6 : 0);
-            if (d2 < m2) {
-              m2 = d2;
-              c3 = q3;
-            }
-          }
-          if (c3 && (this.look_ = (this.look_ || 0) - 1) < 0) {
-            this.look_ = 90;
-            g.to(c3.goal ||= { p: c3.k.p, r: 0.2, dark: 1 });
-          }
-        }
-      } else if (s === "family" && G2.hunter?.here && (!this.told.lost || G2.hunter.st === "strike" || G2.hunter.shame > 0.4)) {
-        const c3 = this.dare;
-        if (c3 && G2.hunter.st === "sit" && !this.told.lost) g.to(c3.goal ||= { p: c3.k.p, r: 0.4, dark: 1 });
-        else g.to(G2.hunter.sight);
-      } else if (s === "family" && P.next()) {
-        const f = P.next();
-        g.to({ p: f.p, r: f.r, f });
-      } else if (s === "family" && G2.hunter) g.to(this.bank ||= this.bank_());
-      else if (s === "family" || s === "stay") {
-        if (!g.goal || g.goal === this.sand) g.pick();
-      } else g.to(null);
-    }
-    /** where the sand comes out of the water: the way to everything else */
-    bank_() {
-      let z = -4.5;
-      while (z > -9 && deep(1.2, z) < 1.5 - 0.75) z -= 0.1;
-      return { p: V(1.2, deep(1.2, z) + 0.45, z), r: 0.5, wide: 1.3, yaw: Math.PI - 0.15 };
-    }
-    /** how far it is to what is next */
-    get left() {
-      const o = this.G.guide.goal;
-      return o ? o.p.distanceTo(this.G.hero.p) : 99;
-    }
-    /** the title stands in the water until somebody touches anything */
-    wake() {
-      const G2 = this.G;
-      if (!G2.words.text && this.t > 0.3 && !(this.t > 1.2 && G2.input.any)) {
-        G2.words.say(["DISTANT", "COUSINS"], { size: 0.62, y: 0.4, most: 0.15, step: 0.052, quick: 1 });
-      }
-      const H_2 = G2.eye.how;
-      H_2.far = 1.75;
-      H_2.up = 0.42;
-      if (this.t > 1.2 && G2.input.any) {
-        H_2.far = 2.9;
-        H_2.up = 0;
-        this.go("eat");
-        this.spin = 1.1;
-        G2.hero.rest = 0.8;
-        G2.hero.k.act("greet");
-      }
-    }
-    /** it looks at the globe in the sun, at you, and at the globe again; only then does anybody say a word. And 'bite' is said when there is something before the mouth */
-    eat(dt) {
-      const G2 = this.G, h = G2.hero, g = G2.guide, t = this.t, near3 = this.left < 1.45, I = G2.input;
-      if (this.spin > 0) {
-        this.spin -= dt;
-        if (I.mag < 0.1 && g.goal) {
-          let d2 = Math.atan2(g.goal.p.x - h.p.x, g.goal.p.z - h.p.z) - h.yaw;
-          d2 = Math.atan2(sin(d2), cos(d2));
-          h.yaw += d2 * (1 - Math.exp(-dt * 5));
-        }
-      }
-      if (t < 2.6 && I.mag < 0.2 && g.goal) {
-        h.k.look(t > 0.9 && t < 1.9 ? G2.gfx.cam.position : g.goal.p);
-        if (t > 1 && !this.told.hi) {
-          this.told.hi = 1;
-          h.k.act("greet");
-        }
-      }
-      if (I.mag > 0.2) this.told.swam = (this.told.swam || 0) + 1;
-      if (h.bites !== this.n0) {
-        this.n0 = h.bites;
-        this.idle = 0;
-        if (h.bites) G2.words.clear();
-      }
-      if (!h.snaps) {
-        if (near3) {
-          this.told.act = 1;
-          this.how("act", -1);
-        } else if ((this.told.swam || 0) < 40) {
-          if (t > 2.3) this.how("swim", 0);
-        } else if (this.told.act ? this.idle > 2 : !this.told.off) {
-          this.told.off = 1;
-          G2.words.clear();
-        }
-        if (I.mag > 0.2) this.idle = 0;
-        else if (!near3 && (this.told.swam || 0) >= 40) this.how("swim", 7);
-      } else {
-        if (!this.told.friend && this.friend) {
-          this.told.friend = 1;
-          g.come(this.friend);
-        }
-        this.how(near3 ? "act" : "swim", 12);
-      }
-      if (!this.told.friend && g.slow > 14 && this.friend) {
-        this.told.friend = 1;
-        g.come(this.friend);
-      }
-      if ((G2.pool.done >= 6 || h.bites >= 9) && h.snaps) this.go("tail");
-    }
-    /** the tail comes of darting */
-    tail() {
-      const h = this.G.hero;
-      h.tail = ss(this.t, 0.15, 0.6) + 0.18 * sin(this.t * 24) * Math.exp(-this.t * 4) * (this.t > 0.3);
-      h.k.grow("tail", clamp2(h.tail));
-      if (this.t > 0.3 && !this.told.pop) {
-        this.told.pop = 1;
-        h.k.act("laugh");
-        this.G.say?.("grow", h.p);
-        this.G.pool.puff(h.p, V(0, 1, 0), 1, 14);
-        this.G.input.rumble(0.6, 160);
-      }
-      if (this.t > 1.6) {
-        h.tail = 1;
-        this.go("sink");
-      }
-    }
-    /** nobody but you eats here: the water sinks and thickens, and the sun stands on the sand where it once woke */
-    sink(dt) {
-      const G2 = this.G, h = G2.hero, P = G2.pool, N4 = P.at;
-      P.lv = 1.5;
-      P.want = clamp2(0.12 + this.t * 8e-3, 0, 0.42);
-      const S3 = this.shore ||= Object.assign(V(SAND.x, deep(SAND.x, SAND.z), SAND.z), { yaw: SAND.yaw });
-      const T_ = this.over_ ||= V();
-      T_.set(S3.x, S3.y + 1.05, S3.z);
-      if (!P.next() || this.t > 75) {
-        this.lit = (this.lit || 0) + dt;
-        this.nest ||= { p: T_, r: 1, kind: "nest", good: 3, does: () => this.go("lay") };
-        if (this.lit > 1.2) {
-          if (h.p.distanceTo(T_) < 2) this.how("lay", -1);
-          else this.how("swim", 12);
-          if (G2.input.mag > 0.2) this.idle = min(this.idle, 8);
-        }
-        if (h.gaze === this.nest && !this.told.near) {
-          this.told.near = 1;
-          this.idle = 5;
-        }
-      }
-    }
-    /** their bodies take a while to make: begin early, one after the other */
-    nursery(dt) {
-      const G2 = this.G;
-      if (!G2.cousin) return;
-      this.kids ||= [];
-      this.kidT = (this.kidT ?? 0.5) - dt;
-      if (this.kids.length < 7 && this.kidT < 0) {
-        this.kidT = 0.7;
-        {
-          const k = G2.cousin(this.kids.length + 1);
-          this.kids.push(k);
-          k.breed.want(k.b.P, 0);
-        }
-      }
-    }
-    /** she goes along over the sunny sand, back and forth, and where she has been lies an egg, and another one. Seven */
-    lay(dt) {
-      const G2 = this.G, h = G2.hero, S3 = this.shore;
-      if (!this.scene) {
-        this.scene = 1;
-        this.nest = null;
-        G2.pool.want = G2.pool.soup;
-        h.k.look(null);
-        while ((this.kids ||= []).length < 7) this.kids.push(G2.cousin(this.kids.length + 1));
-        const C3 = this.clutch = new Clutch(G2, S3, this.kids), tall = G2.gfx.cam.aspect < 1, A = C3.at(0, tall ? 1.15 : 0.66, tall ? -7.2 : -4.85), T_ = C3.at(0, tall ? 0.5 : 0.46, 0.2), D = V(), at2 = A.clone(), to = T_.clone(), eye2 = V();
-        let near3 = 0;
-        G2.pool.glow(0);
-        G2.eye.cut((st, dt2 = 0) => {
-          const e3 = C3.eggs[C3.sel], k = 1 - Math.exp(-dt2 * 2.1);
-          near3 += ((e3 ? 1 : 0) - near3) * k;
-          D.copy(T_);
-          if (e3) {
-            D.copy(e3.p);
-            D.y -= 0.02;
-          }
-          to.lerp(D, k);
-          D.copy(A);
-          if (e3) {
-            eye2.copy(A).sub(e3.p).setY(0).normalize();
-            D.copy(e3.p).addScaledVector(eye2, tall ? 1.9 : 1.32);
-            D.y += 0.13;
-          }
-          at2.lerp(D, k);
-          return { at: at2, to, fov: 41, foc: at2.distanceTo(e3 ? e3.p : T_), ap: lerp2(0.05, 0.035, near3), clear: 0.3 };
-        }, 1.5);
-      }
-      const C2 = this.clutch, O = [4, 0, 2, 6, 1, 3, 5], n = Math.floor((this.t - 0.8) / 0.42), e2 = C2.eggs[O[clamp2(n + (n < 0 ? 1 : 0), 0, 6)]], o = this.t > 3.9, w = o ? C2.at(1.5, 1.3, 2.4) : V(e2.p.x, e2.p.y + 0.78, e2.p.z), p0 = h.p.clone();
-      h.p.lerp(w, 1 - Math.exp(-dt * (o ? 3 : 7)));
-      h.v.copy(h.p).sub(p0).divideScalar(dt || 1);
-      if (hypot(h.v.x, h.v.z) > 0.4) {
-        let d2 = Math.atan2(h.v.x, h.v.z) - h.yaw;
-        h.yaw += Math.atan2(sin(d2), cos(d2)) * (1 - Math.exp(-dt * 8));
-      }
-      for (let i = 0; i < min(7, n); i++) if (!C2.eggs[O[i]].laid) {
-        C2.lay(O[i]);
-        G2.pool.puff(h.p, V(0, 1, 0), 0.4, 3);
-      }
-      if (this.t > 5) {
-        h.v.set(0, 0, 0);
-        this.go("brood");
-        G2.input.loose(true);
-      }
-    }
-    /** lean towards one and it wakes and looks at you; press, and you are that one. The mother stays, and is one more who lives here */
-    brood(dt) {
-      const G2 = this.G, h = G2.hero, I = G2.input, C2 = this.clutch, S3 = this.shore, k = h.k;
-      {
-        const t = this.t;
-        h.p.lerp(C2.at(1.5 + 0.12 * sin(t * 0.7), 1.3 + 0.08 * sin(t * 1.3), 2.4), 1 - Math.exp(-dt * 2));
-        h.v.set(0, 0, 0);
-        let d2 = Math.atan2(S3.x - h.p.x, S3.z - h.p.z) - h.yaw;
-        d2 = Math.atan2(sin(d2), cos(d2));
-        h.yaw += d2 * (1 - Math.exp(-dt * 3));
-        if (C2.sel >= 0) k.look(C2.eggs[C2.sel].p);
-        else k.look(S3);
-      }
-      if (this.t < 0.5) return;
-      const A = I.at, m2 = hypot(I.x, I.y);
-      this.lean = (this.lean ?? 0) - dt;
-      if (m2 < 0.3) this.lean = 0;
-      else if (this.lean <= 0) {
-        this.lean = 0.42;
-        this.idle = 0;
-        if (C2.lean((abs(I.x) > 0.3 ? I.x : -I.y) < 0 ? -1 : 1) >= 0) G2.words.clear();
-      }
-      let pick3 = false;
-      if (I.kind === "touch") {
-        const on3 = !!A.on;
-        if (on3 && !this.was_) {
-          const i = C2.under(A.x, A.y);
-          if (i >= 0) {
-            if (i === C2.sel) pick3 = true;
-            else {
-              C2.wake(i);
-              this.idle = 0;
-              G2.words.clear();
-            }
-          } else if (abs(A.x) > 0.4) {
-            C2.lean(Math.sign(A.x));
-            this.idle = 0;
-          }
-        }
-        this.was_ = on3;
-        if (I.hit.act && C2.sel >= 0 && !on3) pick3 = true;
-      } else {
-        if (I.kind === "keys" && this.at_ && hypot(A.x - this.at_.x, A.y - this.at_.y) > 4e-3) {
-          const i = C2.under(A.x, A.y);
-          if (i >= 0 && C2.sel < 0) {
-            C2.wake(i);
-            this.idle = 0;
-            G2.words.clear();
-          }
-        }
-        this.at_ = { x: A.x, y: A.y };
-        if (I.kind === "keys" && C2.sel >= 0) {
-          this.edge = abs(A.x) > 0.72 ? (this.edge || 0) + dt : 0;
-          if (this.edge > 0.55) {
-            this.edge = -0.7;
-            C2.lean(Math.sign(A.x));
-            this.idle = 0;
-          }
-        }
-        if (I.hit.act) {
-          if (C2.sel < 0) C2.wake(6);
-          else pick3 = true;
-        }
-      }
-      if (C2.sel < 0 && this.t > 9) {
-        C2.wake(1);
-        this.idle = 0;
-      }
-      this.how(C2.sel < 0 ? "wake" : "be", C2.sel < 0 ? 0.6 : 3.4, { y: -0.74 });
-      if (pick3 && C2.sel >= 0 && C2.t > 1) this.out(C2.sel);
-    }
-    /** and now somebody else is you */
-    out(i) {
-      const G2 = this.G, h = G2.hero, C2 = this.clutch, old = h.k, me = C2.open(i), N4 = G2.pool.at;
-      G2.input.loose(false);
-      this.child = me;
-      me.near = true;
-      me.grow("tail", 1);
-      this.home = V(N4.x + 0.4, -0.75, N4.z + 9.4);
-      this.join(old, 0, old.len, 1);
-      h.become(me);
-      me.act("dart");
-      G2.say?.("dart", me.p);
-      {
-        const y = this.shore.yaw + Math.PI;
-        h.yaw = y + 0.9;
-        h.v.set(sin(y) * 1.9, 2, cos(y) * 1.9);
-      }
-      this.scene = 1;
-      G2.words.clear(true);
-      G2.eye.yaw = this.shore.yaw;
-      G2.eye.pitch = 0.16;
-      G2.eye.how.plus = 0.42;
-      G2.input.rumble(0.5, 160);
-      this.go("family");
-      {
-        const e2 = C2.eggs[i], S3 = this.shore.yaw, q3 = V(sin(S3), 0, cos(S3)), A = this.face0 = e2.p.clone(), B = this.face1 = e2.p.clone().addScaledVector(q3, -1.15);
-        B.y += 0.5;
-        this.face = 1;
-        const c0 = G2.gfx.cam.position.clone(), to = B.clone().addScaledVector(q3, -2.05);
-        to.y = max(B.y + 0.1, G2.floor(to.x, to.z) + 0.45);
-        to.x += 0.38 * cos(S3);
-        G2.eye.cut((s) => {
-          const u4 = ss(s, 0, 1.1), m2 = h.p, at2 = c0.clone().lerp(to, u4);
-          return { at: at2, to: [lerp2(A.x, m2.x, 0.85), lerp2(A.y, m2.y, 0.85) + 0.03, lerp2(A.z, m2.z, 0.85)], fov: 44, foc: at2.distanceTo(m2), ap: 0.1, clear: 0.5 };
-        }, 0.5);
-      }
-      this.B = bowl({ soup: 0.66, fur: 0.35, weed: 0.25 });
-      lay2(this.B, "tads", 56).s = 0.3;
-      this.b0 = h.bites;
-      this.open_ = 0.5;
-      G2.pool.lay(OUT);
-    }
-    /** your brothers come out after you, and are curious. They eat as you do: from where they are the water clears */
-    family(dt) {
-      const G2 = this.G, h = G2.hero, C2 = this.clutch;
-      if (this.face) {
-        const t = this.t, u4 = ss(t, 0.05, 1), k = h.k;
-        h.p.lerpVectors(this.face0, this.face1, u4);
-        h.p.y += 0.05 * sin(t * 2.6);
-        h.v.set(0, 0, 0);
-        h.yaw = this.shore.yaw + Math.PI + 0.3 * sin(t * 1.5) * (1 - ss(t, 1.4, 2)) + 1.9 * ss(t, 2.35, 2.9);
-        k.look(t < 2.2 ? G2.gfx.cam.position : G2.pool.next()?.p || null);
-        if (t > 0.8 && this.face === 1) {
-          this.face = 2;
-          k.act("grin");
-        }
-        if (C2) {
-          for (const e2 of C2.eggs) if (!e2.gone && !e2.watch && t > 0.5 + 0.16 * e2.i) {
-            e2.k.near = true;
-            e2.watch = 1;
-            e2.k.b.soul.kept = null;
-            e2.k.b.soul.one = null;
-            e2.k.mood({ sleepy: 0, wonder: 0.7 });
-            e2.k.look(k.p);
-          }
-        }
-        if (t > 2.75) {
-          this.face = 0;
-          this.scene = 0;
-          k.look(null);
-          h.v.set(sin(h.yaw) * 1.5, 0.3, cos(h.yaw) * 1.5);
-          G2.eye.cut(null, 1.3);
-        }
-        return;
-      }
-      if (C2 && (this.open_ -= dt) < 0) {
-        const e2 = C2.eggs.find((e3) => !e3.gone);
-        if (e2) {
-          this.open_ = 0.7;
-          const k = C2.open(e2.i);
-          k.grow("tail", 1);
-          this.join(k, e2.i + 1, e2.len);
-        } else if (C2.eggs.every((e3) => e3.out >= 1)) {
-          C2.free();
-          this.clutch = null;
-        }
-      }
-      const ate = h.bites - this.b0;
-      if (ate < 1 && this.left < 1.6 && (!G2.hunter || G2.hunter.st === "away")) this.how("act", 3);
-      {
-        const f = G2.eye.fwd;
-        this.home.lerp(V(h.p.x + f.x * 3.7, clamp2(h.p.y, -2.4, -0.4), h.p.z + f.z * 3.7), 1 - Math.exp(-dt * 1.2));
-      }
-      this.danger(dt);
-      if (!G2.hunter ? this.t > 22 && G2.pool.done >= 9 : this.bank && G2.guide.goal === this.bank && this.left < 1.5 || this.t > 240) this.go(this.land ? "ashore" : "end");
-      if (G2.frog && this.told.lost && !this.land) this.land = new Shore(this);
-    }
-    /** out of the water: shore.js (this.shore is something else: the place where the eggs lie) */
-    ashore(dt) {
-      this.land.step(dt);
-    }
-    /** a shadow goes over the sand, and everybody holds still. Then it sits there, beside the way, and has time */
-    danger(dt) {
-      const G2 = this.G, H2 = G2.hunter, h = G2.hero;
-      if (!H2) return;
-      if (this.grab > 0) return this.held(dt);
-      if (H2.st === "away" && G2.pool.done >= 6 && (lane(h.p) || G2.pool.done >= 9)) {
-        H2.come();
-        G2.words.clear(true);
-      }
-      if (H2.st === "sit" && H2.t > 0.7 && !this.told.back && !this.duo_) {
-        this.told.back = 1;
-        G2.eye.cut(null, 1.6);
-      }
-      h.k.mood({ fear: H2.here && (H2.hush > 0 || H2.alert > 0.1) ? 0.55 : 0 });
-      if (H2.here && H2.hush > 0 && G2.input.mag < 0.1) h.k.look(H2.mouth);
-      if (H2.st === "come" && H2.t > 0.7 && G2.input.mag < 0.1) h.p.y = damp2(h.p.y, Math.min(h.p.y, G2.floor(h.p.x, h.p.z) + 0.95), 1.7, dt);
-      if (H2.st === "sit" && !this.told.lost && H2.t > 0.6 && (h.p.distanceTo(H2.k.p) < 7.5 || H2.t > 5)) {
-        let c3 = this.dare;
-        if (!c3) {
-          let m2 = 1e9;
-          for (const q3 of this.cousins) if (!q3.was) {
-            const d2 = q3.k.p.distanceTo(H2.mouth);
-            if (d2 < m2) {
-              m2 = d2;
-              c3 = q3;
-            }
-          }
-          if (c3) {
-            this.dare = c3;
-            c3.dare = 1;
-            c3.near = 0;
-            H2.eye = c3.k.p;
-            H2.fed = 9;
-          }
-        }
-        if (c3) {
-          const l = c3.k.p.distanceTo(H2.mouth);
-          if (l < H2.reach * 1.9 && !this.duo_) {
-            this.duo_ = 1;
-            this.told.back = 1;
-            this.scene = 1;
-            G2.words.clear(true);
-            {
-              const s = this.duo(H2.mouth.clone(), H2.k.yaw);
-              H2.sd = s.s;
-              G2.pool.free_ = [s];
-              G2.eye.cut(s, 1.5);
-            }
-          }
-          if (this.duo_ === 1) this.duoT = (this.duoT || 0) + dt;
-          if ((l < H2.reach * 0.95 || this.duoT > 6) && (c3.near += dt) > 2.5) {
-            if (!c3.still) {
-              c3.still = 1;
-              H2.hush = max(H2.hush, 1.6);
-            }
-            c3.k.v.set(0, 0, 0);
-            if (c3.near > 3.7) {
-              this.told.lost = 1;
-              H2.fed = 0;
-              H2.strike(prey(c3.k), () => {
-                this.away(c3);
-                H2.eye = null;
-              });
-            }
-          }
-        }
-      }
-      if (this.duo_ === 1) {
-        h.v.multiplyScalar(Math.exp(-dt * 4));
-        const y = H2.k.yaw, s_ = H2.sd || 1, w = V(H2.mouth.x + 4.6 * sin(y) + 1.5 * s_ * cos(y), -1.7, H2.mouth.z + 4.6 * cos(y) - 1.5 * s_ * sin(y)).sub(h.p), q3 = w.length();
-        w.y = max(w.y, G2.floor(h.p.x, h.p.z) + 0.7 - h.p.y);
-        {
-          const e2 = h.p.clone().sub(H2.k.p).setY(0), l = e2.length() || 1;
-          if (l < 2.4) w.addScaledVector(e2, 3 * (2.4 - l) / l);
-        }
-        if (q3 > 0.15) h.p.addScaledVector(w, dt * min(2.4, q3 * 2) / (w.length() || 1));
-        if (this.dare) h.k.look(this.dare.gone ? H2.k.eye : this.dare.k.p);
-        if (this.told.lost && H2.st === "sit" && H2.shame < 0.25) {
-          this.duo_ = 2;
-          this.scene = 0;
-          h.k.look(null);
-          const a6 = Math.atan2(H2.k.p.x - h.p.x, H2.k.p.z - h.p.z);
-          h.yaw = a6;
-          G2.eye.yaw = a6 + 0.4 * (H2.sd || 1);
-          G2.eye.pitch = 0.14;
-          G2.eye.free = 1.2;
-          G2.eye.cut(null, 1.5);
-        }
-      }
-      if (H2.alert > 0.3 && !this.scene) {
-        if (!this.told.w) {
-          this.told.w = 1;
-          this.told.still = (this.told.still || 0) + 1;
-        }
-        if (this.told.still < 5) this.how("still", -1);
-        if (!H2.taught && (G2.words.age > 2.6 && G2.words.text || (this.w8 = (this.w8 || 0) + dt) > 3.2)) H2.taught = 1;
-      } else if (H2.alert < 0.05 && this.told.w) {
-        this.told.w = 0;
-        G2.words.clear();
-      }
-    }
-    /** two who look at one another, from the side: its whole face, the small one, and what is between them. d: how far off, a: how much from in front, up: how far the middle lies before its mouth */
-    duo(m2, yaw, o = {}) {
-      const G2 = this.G, want = o.want || 0, F = V(sin(yaw), 0, cos(yaw)), S3 = V(-cos(yaw), 0, sin(yaw)), tall = G2.gfx.cam.aspect < 1, d2 = (o.d || 3.6) * (tall ? 1.45 : 1), a6 = tall ? 0.75 : o.a ?? 0.24, mid = m2.clone().addScaledVector(F, o.up ?? 0.5), put = (s2) => {
-        const p = mid.clone().addScaledVector(S3, s2 * d2 * cos(a6)).addScaledVector(F, d2 * sin(a6));
-        p.y = min(max(G2.floor(p.x, p.z) + 0.45, m2.y + 0.34), U.uWet.value.w - 0.6);
-        return p;
-      }, bad = (s2) => {
-        const p = put(s2);
-        return max(0, G2.floor(p.x, p.z) + 0.5 - m2.y) + max(0, Math.hypot(p.x, p.z) - 14.5);
-      }, s = o.s || (bad(1) - 0.5 * want <= bad(-1) + 0.5 * want ? 1 : -1), at2 = put(s), to = mid;
-      to.y += o.rise ?? 0.06;
-      return { at: at2.toArray(), to: to.toArray(), fov: o.fov || 46, foc: at2.distanceTo(m2), ap: 0.06, clear: 2.3, mid: V(mid.x, m2.y, mid.z), s, m: m2.clone(), F };
-    }
-    /** the eye on our side: whoever looks into that one shows us his own face as well */
-    near_eye(k, yaw, s = this.G.hunter?.sd || 1) {
-      return V(k.eye.x - s * 0.55 * cos(yaw), k.eye.y, k.eye.z + s * 0.55 * sin(yaw));
-    }
-    /** what bowl.js says of the brood, seen on everybody: who tastes that brothers are eaten gets a high red tail in a week */
-    redden(k, dt) {
-      const w = clamp2((this.B?.tads[0]?.tail || 0) * 1.35), r = k.red || 0;
-      if (abs(w - r) < 2e-3) return;
-      k.red = r + (w - r) * (1 - Math.exp(-dt * 0.8));
-      this.tail_(k);
-    }
-    tail_(k) {
-      k.grow("tail", max(0.02, (1 + 0.25 * (k.red || 0)) * (1 - (k.short || 0))));
-    }
-    /** it is round before the lip is there: what is left behind is the tail */
-    jump_(c3) {
-      const k = c3.k, m2 = this.G.hero.k.mouth, d2 = k.p.clone().sub(m2).setY(0).normalize();
-      k.yaw = Math.atan2(d2.x, d2.z);
-      c3.from = d2;
-      k.act("startle");
-    }
-    stub(c3) {
-      const k = c3.k, d2 = c3.from, G2 = this.G, p = V(k.p.x - d2.x * 0.42 * c3.len, k.p.y + 0.02, k.p.z - d2.z * 0.42 * c3.len);
-      return { p, cut: () => {
-        k.short = 1;
-        this.tail_(k);
-        {
-          const s = -(this.sd || 1), y = G2.hero.yaw;
-          k.v.set(d2.x * 3.4 - s * 2 * cos(y), 0.9, d2.z * 3.4 + s * 2 * sin(y));
-        }
-        c3.off = 0.25;
-        c3.seen = 0;
-        G2.say?.("dart", k.p);
-      } };
-    }
-    /** one is no longer there */
-    away(c3) {
-      c3.gone = 1;
-      const i = this.cousins.indexOf(c3);
-      if (i >= 0) this.cousins.splice(i, 1);
-      c3.k.g.removeFromParent();
-      const q3 = this.B?.tads[0];
-      if (q3) {
-        q3.n = max(0, q3.n - 8);
-        this.B.taste = Math.min(1, this.B.taste + 0.55);
-      }
-    }
-    /** it was quicker. And now? */
-    caught() {
-      const G2 = this.G, h = G2.hero, H2 = G2.hunter;
-      if (this.stage !== "family" || this.scene) return;
-      this.scene = 1;
-      this.lost = h.p.clone();
-      h.v.set(0, 0, 0);
-      G2.words.clear(true);
-      const s = this.duo(H2.mouth.clone(), H2.k.yaw);
-      H2.sd = s.s;
-      G2.pool.free_ = [s];
-      G2.eye.cut(s, 0.6);
-      this.grab = 1.5;
-    }
-    /** the two of you, eye to eye. Nothing moves. Then it was quicker */
-    held(dt) {
-      const G2 = this.G, h = G2.hero, H2 = G2.hunter, y = H2.k.yaw, m2 = H2.mouth, e2 = this.near_eye(H2.k, y);
-      h.v.set(0, 0, 0);
-      H2.k.v.set(0, 0, 0);
-      H2.alert = 1;
-      {
-        const q3 = clamp2(h.p.distanceTo(m2), H2.reach * 0.62, H2.reach * 0.86), b6 = 0.3 * (H2.sd || 1), k = 1 - Math.exp(-dt * 6);
-        h.p.lerp(V(m2.x + q3 * sin(y) + b6 * cos(y), clamp2(h.p.y, m2.y - 0.1, m2.y + 0.45), m2.z + q3 * cos(y) - b6 * sin(y)), k);
-        const d2 = Math.atan2(e2.x - h.p.x, e2.z - h.p.z) - h.yaw;
-        h.yaw += Math.atan2(sin(d2), cos(d2)) * k;
-      }
-      h.k.look(e2);
-      if ((this.grab -= dt) <= 0) {
-        this.grab = 0;
-        H2.strike({ p: h.p }, () => {
-          h.k.g.visible = false;
-          this.go("dark");
-        });
-      }
-    }
-    /** nothing at all, for as long as one breath. Then somebody opens their eyes: large ones, amber. The life went on */
-    dark(dt) {
-      const G2 = this.G, h = G2.hero, H2 = G2.hunter, o = G2.gfx.o, k = H2.k, s = k.b.soul;
-      if (this.t < 1.7) {
-        o.fade = min(1, o.fade + dt * 9);
-        h.v.set(0, 0, 0);
-        if (o.fade > 0.99 && G2.glider) this.wing ||= new Glider(G2, G2.glider());
-        return;
-      }
-      if (H2.st !== "you") {
-        const old = h.k;
-        H2.st = "you";
-        H2.body?.p.set(0, -99, 0);
-        k.p.copy(H2.home);
-        k.yaw = LAIR.yaw;
-        k.v.set(0, 0, 0);
-        h.become(k);
-        h.on = "floor";
-        h.len = k.len;
-        h.yaw = k.yaw;
-        old.g.removeFromParent();
-        G2.gfx.scene.add(k.g);
-        k.b.soul.kept = null;
-        k.mood({ hunger: 0.7, fear: 0 });
-        G2.guide.to(null);
-        Object.assign(G2.eye.how, { far: 1.05, plus: 0.9, up: 0.35, pitch: 0.16 });
-        const y = k.yaw + 0.34, m3 = k.p.clone();
-        m3.y += k.size.h * 0.72;
-        m3.x += sin(k.yaw) * 1.1;
-        m3.z += cos(k.yaw) * 1.1;
-        G2.eye.cut({ at: [m3.x + sin(y) * 2.5, m3.y + 0.22, m3.z + cos(y) * 2.5], to: [m3.x, m3.y - 0.04, m3.z], fov: 42, foc: 2.4, ap: 0.05, clear: 2.5 }, 0);
-        let n = 0;
-        for (const c4 of this.cousins) {
-          if (!c4.was) {
-            const a6 = n++;
-            c4.k.p.set(-1.9 + 1 * a6, -2.3 + 0.55 * (a6 % 3), 0.9 + 0.9 * (a6 * 2 % 3));
-            c4.k.v.set(0, 0, 0);
-            c4.froze = 1;
-          }
-          c4.seen = 0;
-          c4.dare = 0;
-          c4.wait = c4.was ? 1e9 : 5 + 3.4 * this.cousins.indexOf(c4);
-        }
-      }
-      const t = this.t - 1.7;
-      o.fade = max(0, 1 - ss(t, 0.1, 1.6));
-      s.one = [-1.1 * (1 - ss(t, 0.9, 2.3)), -1.1 * (1 - ss(t, 0.9, 2.3))];
-      let c3 = null, m2 = 1e9;
-      for (const q3 of this.cousins) {
-        const d2 = q3.k.p.distanceTo(k.p);
-        if (d2 < m2) {
-          m2 = d2;
-          c3 = q3;
-        }
-      }
-      k.look(t > 3.3 && c3 ? c3.k.p : G2.gfx.cam.position);
-      if (t > 5) {
-        s.one = null;
-        this.scene = 0;
-        G2.eye.yaw = k.yaw + 0.25;
-        G2.eye.pitch = 0.16;
-        G2.eye.cut(null, 2.2);
-        this.meals = 0;
-        this.calm = 3;
-        this.go("hunt");
-      }
-    }
-    /** and they come, because they are curious. Nobody says a word, and nobody presses the button for you */
-    hunt(dt) {
-      const G2 = this.G, h = G2.hero, I = G2.input, k = h.k, m2 = k.mouth, H2 = G2.hunter;
-      this.calm = h.v.length() < 0.4 ? this.calm + dt : 0;
-      this.since = this.full ? (this.since || 0) + dt : 0;
-      {
-        let n = null, d2 = 4.6;
-        for (const q3 of this.cousins) if (!q3.was) {
-          const l = q3.k.p.distanceTo(m2) + (q3.seen === 1 ? 0 : 3);
-          if (l < d2) {
-            d2 = l;
-            n = q3;
-          }
-        }
-        if (n && n.seen !== 1) n = null;
-        const Y6 = h.yaw, a_ = n ? Math.atan2(n.k.p.x - h.p.x, n.k.p.z - h.p.z) - Y6 : 0, a6 = Math.atan2(sin(a_), cos(a_));
-        this.look_n = n;
-        if (n && this.calm > 0.5 && I.mag < 0.1 && !this.side_ && !this.snap && H2.shame <= 0) h.yaw += a6 * (1 - Math.exp(-dt * 1.3));
-        const on3 = this.calm > 0.8 && I.mag < 0.1 && !(this.full && this.since > 2.8) && (n && (this.side_ || d2 < 3.1 && abs(a6) < 0.7) || this.snap || H2.shame > 0 || this.calm > 0.95 && !this.full);
-        if (on3 && !this.side_) {
-          const s = this.duo(m2.clone(), h.yaw, { want: n && abs(a6) > 0.12 ? a6 > 0 ? -1 : 1 : 0 });
-          this.side_ = 1;
-          G2.pool.free_ = [s];
-          this.sd = H2.sd = s.s;
-          this.near_ = 0;
-          G2.eye.cut(s, 1.15);
-        } else if (this.side_ && on3 && !this.near_ && n && n.seen === 1 && n.hi > 0.35 && !this.snap) {
-          this.near_ = 1;
-          const s = this.duo(m2.clone(), h.yaw, { s: this.sd, d: 2.75, up: 0.34, a: 0.22, rise: 0.18 });
-          G2.pool.free_ = [s];
-          G2.eye.cut(s, 2.6);
-        } else if (this.side_ && (I.mag > 0.1 || !on3)) {
-          this.off_ = (this.off_ || 0) + dt;
-          if (I.mag > 0.1 || this.off_ > (this.full ? 1 : 6.5)) {
-            this.side_ = 0;
-            this.off_ = 0;
-            G2.eye.cut(null, 1.1);
-          }
-        } else this.off_ = 0;
-      }
-      this.fright = max(0, (this.fright || 0) - dt);
-      k.mood({ hunger: this.full ? 0 : 0.7 });
-      const f = V(sin(h.yaw), 0, cos(h.yaw));
-      let c3 = null, best = H2.reach;
-      for (const q3 of this.cousins) {
-        const d2 = q3.k.p.clone().sub(m2), l = d2.length();
-        if (l < best && (l < 1 || d2.dot(f) / l > 0.1)) {
-          best = l;
-          c3 = q3;
-        }
-      }
-      if (H2.shame > 0.2 && H2.shame < 1.7) {
-      } else if (!this.full) k.look(this.side_ ? ((n_) => n_ ? n_.k.p : V(m2.x + 4 * f.x, m2.y + 0.3, m2.z + 4 * f.z))(this.look_n) : c3 ? c3.k.p : G2.guide.goal?.p || null);
-      const z = this.snap;
-      if (!z && I.hit.act && h.rest < 0) {
-        this.idle = 0;
-        h.rest = 0.8;
-        this.snap = { t: 0 };
-        const T_ = c3 && (c3.k.red || 0) > 0.82 && !c3.k.short;
-        if (T_) this.jump_(c3);
-        H2.flick(T_ ? this.stub(c3) : c3 ? prey(c3.k) : null, c3 ? () => {
-          if (!T_) this.away(c3);
-          this.meals++;
-          this.fright = 2.6;
-          this.look_ = 0;
-          [...this.cousins].filter((q3) => !q3.was).sort((a6, b6) => a6.k.p.distanceTo(m2) - b6.k.p.distanceTo(m2)).forEach((q3, j) => {
-            q3.seen = 0;
-            q3.wait = 4.2 + 2.6 * j;
-          });
-        } : null);
-      } else if (z) {
-        z.t += dt;
-        if (z.t > 0.75 && !H2.F) this.snap = null;
-      }
-      if (this.calm > 22 && this.t > 24) this.how("act", 22);
-      if (this.meals >= 3 || this.t > 90 || !this.cousins.some((q3) => !q3.was)) {
-        if (!this.full) {
-          this.full = 1;
-          k.look(null);
-        } else if (H2.shame <= 0 && this.side_) k.look(V(m2.x + 4 * f.x, m2.y + 0.6, m2.z + 4 * f.z));
-        if (this.since > 4.5 && this.left < 1.9 || this.t > 260) {
-          this.side_ = 0;
-          this.go(this.wing ? "rise" : "end");
-        }
-      }
-    }
-    /** where somebody floats who has come to look at you, now that you are this. The first goes right up to your eye and looks in; the others stay a little behind it, one never knows. After a while it goes down before your mouth: what is that? */
-    spot(c3) {
-      const k = this.G.hero.k, y = this.G.hero.yaw, s = this.sd || 1, L = this.cousins.filter((q3) => q3.seen === 1).sort((a7, b6) => b6.hi - a7.hi || 0), i = L.indexOf(c3), at2 = (p, f, side, up2) => V(p.x + f * sin(y) - side * cos(y), p.y + up2, p.z + f * cos(y) + side * sin(y));
-      if (i > 0) return at2(k.mouth, 1.75 + 0.35 * (i % 2), s * [0, -0.85, 0.95, -0.1][i % 4], [0, 0.42, -0.15, 0.95][i % 4]);
-      const u4 = ss(c3.hi, 3.6, 4.8), a6 = at2(k.eye, 0.97, s * -0.32, 0.06);
-      return a6.lerp(at2(k.mouth, 1.55, s * -0.3, 0.1), u4);
-    }
-    /** one more of the old kind, a little different, that goes about its business: it eats */
-    join(k, i, len2, was) {
-      const G2 = this.G, P = G2.pool, c3 = { was, a: i * 1.7, f: null, t: 0, len: len2, seen: 0, wait: was ? 20 : 6 + i * 2.7 };
-      if (!k.g.parent) G2.gfx.scene.add(k.g);
-      k.on = "water";
-      k.len = len2;
-      k.mood({ sleepy: 0, wonder: 0, joy: 0.25 });
-      if (!was) k.v.set(rnd(-1, 1), 0.8, 1.6);
-      this.cousins.push(c3);
-      Object.assign(c3, { k, see: (e2) => k.see(e2), step: (dt) => {
-        if (k.held) {
-          k.v.set(0, 0, 0);
-          k.step(dt, { go: 0, turn: 0, jump: 0, h: () => -99, water: U.uWet.value.w });
-          return;
-        }
-        c3.t -= dt;
-        if (!c3.f || c3.f.gone || c3.t < 0) {
-          let m2 = 1e9;
-          c3.f = null;
-          for (const f of P.food) if (!f.gone && f.k > 0.8 && f.way === void 0 && f !== G2.guide.goal?.f) {
-            const d2 = f.p.distanceTo(k.p) + 3 * ((f.i * 7 + i * 13) % 5);
-            if (d2 < m2) {
-              m2 = d2;
-              c3.f = f;
-            }
-          }
-          c3.t = 5;
-        }
-        this.redden(k, dt);
-        if (k.short) {
-          if (c3.off > 0) c3.off -= dt;
-          k.short = max(0, k.short - dt / 40);
-          this.tail_(k);
-        }
-        const v = k.v, stay = this.stage === "family" && this.t < 9;
-        let w;
-        const hp = G2.hero.p, near_ = hp.distanceTo(k.p);
-        c3.wait -= dt;
-        if (G2.hunter?.here && c3.seen === 1) {
-          c3.seen = 2;
-          k.look(null);
-        }
-        if (c3.seen === 0 && c3.wait < 0 && !G2.hunter?.here && (this.t < 40 || this.stage === "hunt")) {
-          c3.seen = 1;
-          c3.hi = 0;
-        }
-        if (c3.seen === 1) {
-          const hq = this.stage === "hunt" ? this.spot(c3) : hp;
-          w = hq.clone().sub(k.p);
-          const l2 = w.length() || 1;
-          k.look(this.stage === "hunt" ? this.near_eye(G2.hero.k, G2.hero.yaw) : hp);
-          if (this.stage === "hunt") w.multiplyScalar(min(3, l2 * 1.9) / l2);
-          else w.multiplyScalar((l2 > 1.15 ? 1 : -0.5) * 3.4 / l2);
-          if (l2 < (this.stage === "hunt" ? 0.5 : 1.7)) {
-            c3.hi += dt;
-            if (!c3.said) {
-              c3.said = 1;
-              k.act(["greet", "sniff", "grin", "nod"][i % 4]);
-            }
-          }
-          if (c3.hi > (this.stage === "hunt" ? 9 : 1.9) || c3.wait < (this.stage === "hunt" ? -20 : -7)) {
-            c3.seen = 2;
-            k.look(null);
-            if (this.stage === "hunt") {
-              c3.seen = 0;
-              c3.wait = 6;
-            }
-          }
-        } else if (c3.loit = this.stage === "hunt" && !was && !(this.fright > 0)) {
-          const go_ = 1 - ss(this.calm, 0.15, 0.9);
-          const j = this.cousins.filter((q4) => !q4.was).indexOf(c3), tall = G2.gfx.cam.aspect < 1, s = this.sd || 1, y = G2.hero.yaw, q3 = G2.hero.k.mouth, t = this.t * 0.5 + i * 2.1, f = (tall ? 1.15 + 0.22 * (j % 3) : 1.75 + 0.38 * (j % 3)) + 0.28 * sin(t) + 1 * go_, b6 = lerp2(s * -(0.7 + 0.62 * j) + 0.3 * cos(t * 0.8), ((j + 0.5) % 5 - 2) * 0.95, go_), u4 = [0.3, 0.95, 0.02, 0.62, 1.25][j % 5] * (tall ? 1.5 : 1) + 0.16 * sin(t * 1.3);
-          w = V(q3.x + f * sin(y) - b6 * cos(y), q3.y + u4, q3.z + f * cos(y) + b6 * sin(y)).sub(k.p);
-          const l2 = w.length() || 1;
-          w.multiplyScalar(min(4.2, l2 * 1.3) / l2);
-          const look = l2 < 2.5 && sin(t * 0.9 + i) > 0.1;
-          if (look !== !!c3.peek) {
-            c3.peek = look;
-            k.look(look ? this.near_eye(G2.hero.k, y) : null);
-          }
-        } else if (stay) {
-          const o = this.home, t = this.t, a6 = t * (0.62 + 0.05 * (i % 3)) + i * 1.047, r2 = 1.75 + 0.5 * (i % 2);
-          w = V(o.x + r2 * 1.35 * sin(a6), o.y + 0.85 * sin(i * 2.1), o.z + r2 * 0.8 * cos(a6)).sub(k.p);
-          w.multiplyScalar(2.4);
-          if (w.length() > 5) w.setLength(5);
-        } else {
-          w = c3.f ? c3.f.p.clone().sub(k.p) : V(sin(c3.a), 0, cos(c3.a));
-          const l2 = w.length() || 1;
-          w.multiplyScalar((l2 < 1 ? 5 : 2.6) / l2);
-        }
-        const H2 = G2.hunter, hunt = this.stage === "hunt", hush = !c3.dare && (H2?.here && H2.hush > 0 || this.stage === "dark" || hunt && this.fright > 0);
-        if (c3.dare && H2?.here) {
-          const m2 = H2.mouth, y = H2.k.yaw, y_ = y;
-          {
-            const q3 = H2.reach * 0.8 - 0.35 * ss(c3.near, 0.8, 2.4);
-            const b6 = 0.34 * (H2.sd || 1);
-            w = V(m2.x + q3 * sin(y) + b6 * cos(y), m2.y + 0.12, m2.z + q3 * cos(y) - b6 * sin(y)).sub(k.p);
-          }
-          const l2 = w.length() || 1;
-          w.multiplyScalar(min(3.4, l2 * 2.2) / l2);
-          k.look(this.near_eye(H2.k, y_));
-          if (l2 < 0.5 && !c3.said_) {
-            c3.said_ = 1;
-            k.act("greet");
-          }
-        } else if (hush) {
-          w = V(0, H2?.st === "come" && k.p.y > G2.floor(k.p.x, k.p.z) + 0.8 ? -0.8 : 0, 0);
-          k.look(H2.st === "you" ? k.p.clone().setY(k.p.y + 2) : H2.mouth);
-          c3.froze = 1;
-        } else if (c3.froze) {
-          c3.froze = 0;
-          k.look(null);
-          k.mood({ fear: 0 });
-        }
-        if (hush) k.mood({ fear: 0.6 });
-        if (hunt && !hush && G2.hero.v.length() > 0.5) {
-          c3.wait = max(c3.wait, 3 + i * 0.8);
-          if (c3.seen === 1) c3.seen = 0;
-          const e2 = k.p.clone().sub(G2.hero.p), q3 = e2.length();
-          if (q3 < 3.1) w.addScaledVector(e2, 5 * (3.1 - q3) / q3);
-        }
-        const l = c3.f ? c3.f.p.distanceTo(k.p) : 9;
-        for (const o of this.cousins) if (o.k && o.k !== k) {
-          const d2 = k.p.clone().sub(o.k.p), q3 = d2.length();
-          if (q3 < 1.15 && q3 > 0.01) w.addScaledVector(d2, 2.8 * (1.15 - q3) / q3);
-        }
-        if (c3.seen !== 1 && !hush && !c3.dare) {
-          const E = G2.gfx.cam.position, d2 = hp.clone().sub(E), l2 = d2.lengthSq() || 1, u4 = clamp2(k.p.clone().sub(E).dot(d2) / l2, 0, 1.1), q3 = k.p.clone().sub(E).addScaledVector(d2, -u4), m2 = q3.length(), r2 = 0.55 + 0.75 * u4;
-          if (m2 < r2) w.addScaledVector(q3, 6 * (r2 - m2) / (m2 || 1));
-          if (near_ < 1.35) w.addScaledVector(k.p.clone().sub(hp), 3.5 * (1.35 - near_) / (near_ || 1));
-        }
-        if (H2 && H2.st !== "away") for (const m2 of [H2.k.eye, H2.k.back]) {
-          if (m2 === H2.k.eye && c3.seen === 1 && this.stage === "hunt") continue;
-          const d2 = k.p.clone().sub(m2), q3 = d2.length();
-          if (q3 < 1.25 && !k.held) w.addScaledVector(d2, 6 * (1.25 - q3) / (q3 || 1));
-        }
-        if (c3.off > 0) w.set(v.x * 0.55, v.y * 0.4, v.z * 0.55);
-        if (c3.still) {
-          w.set(0, 0, 0);
-          v.set(0, 0, 0);
-          dt *= 0.15;
-        }
-        if (G2.eye.shot && G2.pool.free_ && !c3.dare) for (const s of G2.pool.free_) {
-          const A = s.at, X = s.mid.x - A[0], Y6 = s.mid.y - A[1], Z = s.mid.z - A[2], u4 = clamp2(((k.p.x - A[0]) * X + (k.p.y - A[1]) * Y6 + (k.p.z - A[2]) * Z) / (X * X + Y6 * Y6 + Z * Z), 0, 0.8), dx = k.p.x - A[0] - X * u4, dy = k.p.y - A[1] - Y6 * u4, dz = k.p.z - A[2] - Z * u4, q3 = hypot(dx, dy, dz) || 0.01, r2 = 1.9 - 0.8 * u4;
-          if (q3 < r2) {
-            const z = 5 * (r2 - q3) / q3;
-            w.x += dx * z;
-            w.y += dy * z;
-            w.z += dz * z;
-          }
-        }
-        v.lerp(w, 1 - Math.exp(-dt * 2.4));
-        k.p.addScaledVector(v, dt);
-        k.p.y = clamp2(k.p.y, G2.floor(k.p.x, k.p.z) + 0.3 * c3.len, U.uWet.value.w - 0.3 * c3.len);
-        const r = hypot(k.p.x, k.p.z), R = 15.6 - 0.75 * max(0, 0.8 - k.p.y);
-        if (r > R) {
-          k.p.x *= R / r;
-          k.p.z *= R / r;
-        }
-        if (c3.f && l < 0.3 + c3.f.r) {
-          c3.f.gone = 1;
-          P.ate(c3.f, k.p);
-          k.act("gulp", 1, c3.f.p);
-          c3.f = null;
-        }
-        {
-          const T_ = c3.dare && H2?.here ? this.near_eye(H2.k, H2.k.yaw) : hunt && (c3.seen === 1 || c3.loit && c3.peek && !(k.short > 0.5)) ? this.near_eye(G2.hero.k, G2.hero.yaw) : null, q3 = T_ ? T_.distanceTo(k.p) : 9, face = T_ && q3 < (c3.loit ? 5 : 3);
-          if (face || hypot(v.x, v.z) > 0.2) {
-            let d2 = (face ? Math.atan2(T_.x - k.p.x, T_.z - k.p.z) : Math.atan2(v.x, v.z)) - k.yaw;
-            d2 = Math.atan2(sin(d2), cos(d2));
-            k.yaw += d2 * (1 - Math.exp(-dt * (face ? 5 : 6)));
-          }
-        }
-        k.step(dt, { go: hush ? 0 : 1, turn: 0, jump: 0, h: G2.floor, water: U.uWet.value.w });
-      } });
-    }
-    /** up through the skin of the water, over the rim: the whole yard, empty, yours. It stays there until somebody wants to go on */
-    end() {
-      const G2 = this.G;
-      if (!this.told.end) {
-        this.told.end = 1;
-        G2.input.any = false;
-        const N4 = G2.pool.at, K2 = [[[N4.x + 1.1, N4.y + 1.35, N4.z - 3], [N4.x, N4.y + 0.8, N4.z + 8]], [[3, 24, -29], [8, 6, 40]], [[120, 46, -56], [160, 34, 300]], [[220, 40, -52], [388, 157, 900]]];
-        G2.eye.cut((s) => {
-          const u4 = clamp2(s / 9) * 3, i = min(2, Math.floor(u4)), f = ss(u4 - i, 0, 1), m2 = (a6, b6) => a6.map((v, j) => lerp2(v, b6[j], f)), at2 = m2(K2[i][0], K2[i + 1][0]), to = m2(K2[i][1], K2[i + 1][1]);
-          return { at: at2, to, fov: 54, foc: lerp2(9, 300, clamp2(s / 9) ** 2), ap: 0.12, clear: 2 };
-        }, 0);
-      }
-      {
-        const u4 = ss(this.t, 1, 7), g = G2.gfx.o;
-        g.ex = lerp2(1.06, 0.86, u4);
-        g.sat = lerp2(1.1, 1.22, u4);
-        g.bloom = lerp2(0.05, 0.026, u4);
-      }
-      if (this.t > 11) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
-      if (this.t > 13 && G2.input.any) this.free();
-    }
-    /** one morning, up a stick out of the water. The old skin stays there, eyes shut, still holding on; and somebody sits on it who has the same eyes */
-    rise(dt) {
-      const G2 = this.G, I = G2.input, o = G2.gfx.o, h = G2.hero, W3 = this.wing, g = W3.k, old = h.k, t = this.t - 1.1;
-      this.scene = 1;
-      G2.guide.to(null);
-      if (t < 0) {
-        o.fade = min(1, o.fade + dt * 3.2);
-        h.v.set(0, 0, 0);
-        return;
-      }
-      if (!this.told.rise) {
-        this.told.rise = 1;
-        G2.words.clear(true);
-        I.any = false;
-        h.on = "fly";
-        const q3 = new three_module_exports.Quaternion().setFromEuler(new three_module_exports.Euler(0.35, 2.2, 0.28, "XZY")), c3 = V(9.8, 2.4, 12.4), ax = V(0, 1, 0).applyQuaternion(q3), n = V(0, 0, 1).applyQuaternion(q3);
-        if (n.x * c3.x + n.z * c3.z > 0) n.negate();
-        const sd2 = V().crossVectors(ax, n).normalize(), yaw = n.y >= 0 ? Math.atan2(-n.x, -n.z) : Math.atan2(n.x, n.z), at2 = (u4) => c3.clone().addScaledVector(ax, u4).addScaledVector(n, 0.09);
-        this.stick = { n, ax, sd: sd2, yaw, at: at2 };
-        for (const [k, u4] of [[old, 0.55], [g, 2.95]]) {
-          k.on = "wall";
-          k.up.copy(n);
-          k.yaw = yaw;
-          k.p.copy(at2(u4));
-          k.v.set(0, 0, 0);
-          k.b.grip = k === g ? [0.42, 0.42, 0.8] : [0.7, 0.1, 1];
-          k.b.soul.kept = null;
-          k.b.soul.lip = null;
-          for (let i = 0; i < 40; i++) k.step(1 / 60, { go: 0, h: () => -99, water: null });
-        }
-        G2.gfx.scene.add(g.g);
-        const P = old.s.u, pale = (n2, r, a6) => {
-          const v = P[n2]?.value;
-          if (v?.isVector3) v.lerp(V(...r), a6);
-        };
-        pale("uBase", [0.62, 0.46, 0.22], 0.85);
-        pale("uBelly", [0.8, 0.68, 0.42], 0.85);
-        pale("uMark", [0.36, 0.24, 0.1], 0.75);
-        pale("uGlowC", [0.8, 0.66, 0.36], 0.8);
-        pale("uShell", [0.52, 0.38, 0.18], 0.85);
-        old.look(null);
-        old.mood({ hunger: 0, sleepy: 0, wonder: 0, joy: 0, shy: 0, fear: 0 });
-        old.b.soul.one = [-1.3, -1.3];
-        for (let i = 0; i < 30; i++) old.step(1 / 60, { go: 0, h: () => -99, water: null });
-        const S4 = at2(2.2), tall = G2.gfx.cam.aspect < 1, D = tall ? 1.5 : 1;
-        G2.eye.cut({ at: [S4.x + n.x * 6.6 * D + sd2.x * 3.4 * D, S4.y + 0.7, S4.z + n.z * 6.6 * D + sd2.z * 3.4 * D], to: [S4.x, S4.y + 0.15, S4.z], fov: 44, foc: 7 * D, ap: 0.05, clear: 2.4 }, 0);
-        Object.assign(o, { ex: 0.92, sat: 1.16, bloom: 0.03 });
-      }
-      const s = g.b.soul, S3 = this.stick, cam = G2.gfx.cam.position;
-      if (I.hit.act && t > 2.2 && t < 7.6 && !this.told.lift) this.t = 1.1 + 7.6;
-      o.fade = max(0, 1 - ss(t, 0.1, 1.7));
-      {
-        const e2 = -1.2 * (1 - ss(t, 1.9, 2.9));
-        s.one = [e2, e2];
-      }
-      W3.open = ss(t, 3.3, 7) * (1 + 0.03 * sin(t * 5));
-      W3.up = 1 - ss(t, 6.4, 8);
-      const shiver = t > 8.2 ? 0.5 + 0.5 * sin((t - 8.2) * 1.9 - 1.2) : 0;
-      W3.beat = 0.16 * shiver;
-      if (t > 3.4 && t < 6.9) G2.say?.("unfold", g.p);
-      g.look(t < 4.3 ? cam : t < 6.3 ? V(g.p.x + S3.sd.x * 4 - S3.ax.x * 3, g.p.y - 2, g.p.z + S3.sd.z * 4) : t < 9.4 || t % 4.2 < 1.6 ? cam : V(g.p.x + S3.n.x * 4, g.p.y + 9, g.p.z + S3.n.z * 4));
-      g.mood({ wonder: 0.7 * ss(t, 3, 4) * (1 - ss(t, 7, 8)), joy: 0.5 * ss(t, 7, 8.4), hunger: 0 });
-      for (const k of [g]) k.step(dt, { go: 0, h: () => -99, water: null });
-      W3.step(dt);
-      if (t > 11.5) G2.words.say(HOW[I.kind].fly, { y: 0.8 });
-      if (t > 7.8 && I.hit.act || t > 21) {
-        this.told.lift = 1;
-        s.one = null;
-        this.go("soar");
-      }
-    }
-    /** the whole yard from above, for the first time. The way is laid; how one leans in it is one's own */
-    soar(dt) {
-      const G2 = this.G, I = G2.input, W3 = this.wing, g = W3.k, C2 = G2.gfx.cam, t = this.t, T1 = 14;
-      if (!this.told.soar) {
-        this.told.soar = 1;
-        I.any = false;
-        this.f0 = g.p.clone();
-        this.ox = this.oy = 0;
-        g.on = "air";
-        g.b.grip = null;
-        g.b.tuck = 0;
-        G2.say?.("dart", g.p);
-        const c0 = C2.position, S3 = this.stick, l0 = this.f0, K2 = [[[c0.x, c0.y, c0.z], [l0.x, l0.y, l0.z]], [[3, 24, -29], [8, 14, 40]], [[120, 46, -56], [160, 34, 300]], [[220, 40, -52], [388, 157, 900]]];
-        G2.eye.cut((s) => {
-          const w = clamp2(s / T1) * 3, i = min(2, Math.floor(w)), f2 = ss(w - i, 0, 1), m2 = (a6, b6) => a6.map((v, j) => lerp2(v, b6[j], f2));
-          return { at: m2(K2[i][0], K2[i + 1][0]), to: m2(K2[i][1], K2[i + 1][1]), fov: 54, foc: lerp2(8, 26, clamp2(s / T1)), ap: 0.05, clear: 2 };
-        }, 0);
-      }
-      {
-        const u5 = ss(t, 1, 8), q3 = G2.gfx.o;
-        q3.ex = lerp2(0.92, 0.86, u5);
-        q3.sat = lerp2(1.16, 1.22, u5);
-        q3.bloom = lerp2(0.03, 0.026, u5);
-      }
-      const r = V(1, 0, 0).applyQuaternion(C2.quaternion), u4 = V(0, 1, 0).applyQuaternion(C2.quaternion), f = V(0, 0, -1).applyQuaternion(C2.quaternion), tall = C2.aspect < 1, near3 = ss(t, T1 - 1, T1 + 2.2), x0 = this.ox, y0 = this.oy, X = (tall ? 0.5 : 1) * (I.x * 3.6 + 0.7 * sin(t * 0.62) - (tall ? 0 : 1.9 * near3)), Y6 = -I.y * 1.9 + 0.45 * sin(t * 0.97 + 1) - 0.4 - 0.9 * near3;
-      this.ox += (X - this.ox) * (1 - Math.exp(-dt * 2.1));
-      this.oy += (Y6 - this.oy) * (1 - Math.exp(-dt * 2.4));
-      const vx = (this.ox - x0) / dt, vy = (this.oy - y0) / dt, D = lerp2(lerp2(8, 13, ss(t, 0.8, 5)), 10.5, near3) * (tall ? 1.35 : 1), k = ss(t, 0.15, 2.6), P = C2.position.clone().addScaledVector(f, D).addScaledVector(r, this.ox).addScaledVector(u4, this.oy), Q5 = this.f0.clone().addScaledVector(this.stick.n, 2.2 * t).add(V(0, 1.4 * t + 0.9 * t * t, 0));
-      g.p.lerpVectors(Q5, P, k);
-      const y1 = Math.atan2(f.x, f.z) - clamp2(vx * 0.1, -0.6, 0.6), y2 = Math.atan2(-f.x, -f.z) + 0.85, d2 = Math.atan2(sin(y2 - y1), cos(y2 - y1)), yw = y1 + d2 * near3, e2 = Math.atan2(sin(yw - g.yaw), cos(yw - g.yaw));
-      g.yaw += e2 * (1 - Math.exp(-dt * 3.4));
-      const bank = clamp2(vx * 0.17, -0.75, 0.75) * (1 - near3) + clamp2(e2 * -0.25, -0.4, 0.4);
-      g.up.lerp(V(r.x * bank, 1, r.z * bank).normalize(), 1 - Math.exp(-dt * 5)).normalize();
-      g.v.set(0, clamp2(vy, -2, 2), 0);
-      const push = min(1, I.mag * 1.2);
-      W3.up = damp2(W3.up, 0, 6, dt);
-      W3.open = 1;
-      W3.beat = damp2(W3.beat, t < 2.6 ? 1 : max(0.88 * near3, push * 0.85, ss(sin(t * 0.85), 0.35, 0.7)), 5, dt);
-      g.look(t > T1 - 0.5 || t > 3.4 && t < 4.9 ? C2.position : null);
-      if (W3.beat > 0.35) G2.say?.("flit", g.p, W3.beat);
-      g.b.tuck = ss(t, 0.5, 1.6);
-      g.mood({ joy: 0.7, wonder: 0.2, hunger: 0 });
-      g.step(dt, { go: 0, h: () => -99, water: null });
-      W3.step(dt);
-      if (t > T1 + 2) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
-      if (t < T1 + 1) I.any = false;
-      if (t > T1 + 3 && I.any) {
-        g.g.removeFromParent();
-        W3.root.visible = false;
-        this.free();
-      }
-    }
-    /** and then one may stay: the water is clear, the family is at work, and nothing is asked */
-    free() {
-      const G2 = this.G;
-      Object.assign(G2.gfx.o, G2.hour?.o || {});
-      this.B = null;
-      if (G2.hero.on === "floor" || G2.hero.on === "fly" || G2.hero.on === "land") {
-        const c3 = this.cousins.find((q3) => !q3.was) || this.cousins[0];
-        if (G2.hero.on === "floor") G2.hero.k.g.removeFromParent();
-        if (c3) {
-          this.cousins.splice(this.cousins.indexOf(c3), 1);
-          const l = c3.len;
-          G2.hero.become(c3.k);
-          G2.hero.len = l;
-        }
-        G2.hero.on = "water";
-      }
-      if (G2.hunter?.here) {
-        G2.hunter.k.g.removeFromParent();
-        G2.hunter.st = "away";
-      }
-      this.lost = null;
-      Object.assign(G2.eye.how, { far: 2.9, plus: 0.7, up: 0, pitch: 0.13 });
-      this.scene = 0;
-      G2.input.loose(false);
-      G2.pool.glow(0);
-      G2.pool.want = 0;
-      G2.hero.p.set(-3, -0.8, 1);
-      G2.hero.v.set(0, 0, 0);
-      G2.eye.cut(null, 1.6);
-      this.go("stay");
-      G2.save.done = 1;
-      G2.keep?.();
-    }
-    /** nothing is asked. But who stops for a while is looked at: it turns round, and is glad that you are still there */
-    stay(dt) {
-      const G2 = this.G, h = G2.hero, k = h.k, c3 = G2.gfx.cam.position, t = this.idle_ = G2.input.mag < 0.1 && h.v.length() < 0.7 ? (this.idle_ || 0) + dt : 0;
-      if (t > 1 && t < 4.6) {
-        const w = Math.atan2(c3.x - h.p.x, c3.z - h.p.z) + 0.35;
-        h.yaw += Math.atan2(sin(w - h.yaw), cos(w - h.yaw)) * (1 - Math.exp(-dt * 2.6));
-        k.look(c3);
-        this.saw = 1;
-        if (t > 2.2 && !this.wink) {
-          this.wink = 1;
-          k.act("greet");
-        }
-      } else if (this.saw) {
-        this.saw = this.wink = 0;
-        k.look(null);
-      }
-      if (t > 24) this.idle_ = 0.9;
-    }
-    see(e2) {
-      if (this.land && !this.land.over) this.land.see(e2);
-      if (this.wing && (this.stage === "rise" || this.stage === "soar")) this.wing.k.see(e2);
-      this.G.guide.see(e2);
-      this.G.hunter?.see(e2);
-      this.clutch?.see(e2);
-      for (const c3 of this.cousins) c3.see?.(e2);
-    }
-    at() {
-      return this.stage === "end" || this.stage === "rise" || this.stage === "soar" ? this.G.gfx.cam.position : this.stage === "ashore" ? this.land.F.p : this.G.hero.p;
-    }
-  };
-
   // src/kin/rig.js
   var Rig = class {
     constructor(P) {
@@ -52713,7 +49542,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       }
     }
     /** the arm that is a lip. at: where the hand is to go, k: 0 folded before the mouth .. 1 there, open: how far the two halves stand apart. Folded it goes with the jaw */
-    lip(l, at2, k, open2) {
+    lip(l, at3, k, open2) {
       const { Q: Q5, X, S: S3, b0 } = this, [a6, b6, t] = l.bones;
       if (!l.pole) {
         const A2 = b0[a6], K2 = b0[b6], E = b0[t], D = unit(sub(E, A2)), q3 = sub(K2, A2), pole = unit(sub(q3, mul(D, dot(q3, D)))), N4 = unit(cross(D, pole)), d1 = unit(q3), d2 = unit(sub(E, K2));
@@ -52731,8 +49560,8 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       S3[t] = max3(1e-3, out);
       const A = X[a6] = add(X[l.head], qv(Q5[l.head], sub(b0[a6], b0[l.head]))), rest = add(X[l.jaw], qv(Q5[l.jaw], sub(b0[t], b0[l.jaw])));
       let z = 1, T2 = rest;
-      if (k > 0 && at2) {
-        let d2 = sub(at2, A), n = len(d2);
+      if (k > 0 && at3) {
+        let d2 = sub(at3, A), n = len(d2);
         d2 = mul(d2, 1 / max3(n, 1e-4));
         n = min3(max3(n - l.r * 0.85, 0.3), l.far * 0.985);
         T2 = add(mul(rest, 1 - k), add(A, d2, n), k);
@@ -52815,14 +49644,14 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       Q5[b32] = q3 ? qm2(Q5[b22], q3) : Q5[b22];
     }
     /** lids and eyes: look (left, up) in radians, open 0 shut .. 1 wide, tilt: the lids lean inwards (cross) or outwards (sad), lo: the lower lid comes up (a smile) */
-    eye(E, x, y, open2, tilt, lo) {
+    eye(E, x, y, open2, tilt, lo, over = 0) {
       const L = this.L;
       const r = E.r;
       if (!E.X) return;
       L[E.ball] = qm2(qa(E.Y, x), qa(E.X, -y));
       const up2 = lerp3(1.03, -0.02, open2), tl = qa(E.ax, tilt * E.sd);
       L[E.up] = qm2(tl, qa(E.X, up2 + clamp4(-y, -0.4, 0.4) * (y < 0 ? 0.34 : 0.55) * min3(1, open2 * 1.5)));
-      if (E.lo >= 0) L[E.lo] = qm2(qa(E.ax, tilt * E.sd * 0.4), qa(E.X, -(lerp3(0.9, 0.06, min3(1, open2 * 1.25)) * 0.62 + lo * 0.42) + clamp4(-y, -0.3, 0.3) * 0.3));
+      if (E.lo >= 0) L[E.lo] = qm2(qa(E.ax, (tilt * 0.4 + over * 0.62) * E.sd), qa(E.X, -(lerp3(0.9, 0.06, min3(1, open2 * 1.25)) * 0.62 + (lo - over * 0.75) * 0.42) + clamp4(-y, -0.3, 0.3) * 0.3));
     }
     /** all legs on level ground, everything else as it was made */
     stand() {
@@ -52860,7 +49689,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
 
   // src/kin/soul.js
   var X_ = [1, 0, 0];
-  var bump2 = (t, a6, b6, c3, d2) => ss2(t, a6, b6) * (1 - ss2(t, c3, d2));
+  var bump = (t, a6, b6, c3, d2) => ss2(t, a6, b6) * (1 - ss2(t, c3, d2));
   var osc = (t, f) => sin2(t * TAU2 * f);
   var FEEL = {
     joy: { lid: -0.02, lean: -0.1, low: 0.55, brow: 0.45, smile: 1, ajar: 0.22, pup: 0.06, hp: -0.1, tail: 0.7, wag: 0.8, ears: -0.3 },
@@ -52878,23 +49707,23 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
   var KEYS2 = ["lid", "lean", "low", "brow", "smile", "ajar", "pup", "hp", "crouch", "chest", "turn", "tail", "wag", "ears"];
   var ACTS = {
     gulp: { len: 0.95, hit: 0.2, f(t, k, p, s, b6) {
-      p.jaw += 1 * bump2(t, 0, 0.13, 0.17, 0.215) + 0.2 * bump2(t, 0.36, 0.42, 0.44, 0.5) + 0.14 * bump2(t, 0.56, 0.62, 0.64, 0.7);
-      p.fore += 0.3 * bump2(t, 0.08, 0.19, 0.24, 0.42);
-      p.stretch += -0.05 * bump2(t, 0, 0.1, 0.1, 0.16) + 0.1 * bump2(t, 0.12, 0.19, 0.21, 0.3) - 0.09 * bump2(t, 0.22, 0.3, 0.34, 0.5);
-      p.hp += -0.3 * bump2(t, 0, 0.12, 0.17, 0.24) + 0.16 * bump2(t, 0.2, 0.28, 0.34, 0.5);
-      p.puff += 1 * bump2(t, 0.2, 0.27, 0.5, 0.66);
-      p.lid += 0.2 * bump2(t, 0, 0.1, 0.15, 0.2) - 0.85 * bump2(t, 0.22, 0.3, 0.42, 0.6);
-      p.brow += 0.9 * bump2(t, 0, 0.1, 0.16, 0.24);
+      p.jaw += 1 * bump(t, 0, 0.13, 0.17, 0.215) + 0.2 * bump(t, 0.36, 0.42, 0.44, 0.5) + 0.14 * bump(t, 0.56, 0.62, 0.64, 0.7);
+      p.fore += 0.3 * bump(t, 0.08, 0.19, 0.24, 0.42);
+      p.stretch += -0.05 * bump(t, 0, 0.1, 0.1, 0.16) + 0.1 * bump(t, 0.12, 0.19, 0.21, 0.3) - 0.09 * bump(t, 0.22, 0.3, 0.34, 0.5);
+      p.hp += -0.3 * bump(t, 0, 0.12, 0.17, 0.24) + 0.16 * bump(t, 0.2, 0.28, 0.34, 0.5);
+      p.puff += 1 * bump(t, 0.2, 0.27, 0.5, 0.66);
+      p.lid += 0.2 * bump(t, 0, 0.1, 0.15, 0.2) - 0.85 * bump(t, 0.22, 0.3, 0.42, 0.6);
+      p.brow += 0.9 * bump(t, 0, 0.1, 0.16, 0.24);
       p.smile += 0.9 * ss2(t, 0.55, 0.75) * (1 - ss2(t, 0.85, 0.95));
-      p.arm += -0.5 * bump2(t, 0.05, 0.15, 0.2, 0.3);
-      p.belly += 0.1 * bump2(t, 0.55, 0.68, 0.74, 0.95);
-      s.glow = max3(s.glow, bump2(t, 0.52, 0.66, 0.8, 0.95));
+      p.arm += -0.5 * bump(t, 0.05, 0.15, 0.2, 0.3);
+      p.belly += 0.1 * bump(t, 0.55, 0.68, 0.74, 0.95);
+      s.glow = max3(s.glow, bump(t, 0.52, 0.66, 0.8, 0.95));
     } },
     /** a dash: draws itself together, then all of it goes backwards into the water */
     dart: { len: 0.42, hit: 0.05, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.06, 0.2, 0.42);
+      const q3 = bump(t, 0, 0.06, 0.2, 0.42);
       p.tuck += q3;
-      p.stretch += -0.1 * bump2(t, 0, 0.03, 0.04, 0.07) + 0.13 * bump2(t, 0.04, 0.1, 0.2, 0.4);
+      p.stretch += -0.1 * bump(t, 0, 0.03, 0.04, 0.07) + 0.13 * bump(t, 0.04, 0.1, 0.2, 0.4);
       p.lid -= 0.22 * q3;
       p.lean += 0.22 * q3;
       p.brow -= 0.2 * q3;
@@ -52903,8 +49732,8 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     } },
     /** ran into something: the nose goes flat, the eyes look at it, then it shakes itself and is a little ashamed */
     bump: { len: 1.35, hit: 0.02, f(t, k, p, s) {
-      const q3 = bump2(t, 0, 0.04, 0.07, 0.26), w = bump2(t, 0.06, 0.14, 0.55, 0.75);
-      p.stretch += (-0.2 * q3 + 0.09 * bump2(t, 0.16, 0.24, 0.28, 0.42)) * k;
+      const q3 = bump(t, 0, 0.04, 0.07, 0.26), w = bump(t, 0.06, 0.14, 0.55, 0.75);
+      p.stretch += (-0.2 * q3 + 0.09 * bump(t, 0.16, 0.24, 0.28, 0.42)) * k;
       p.fore += -0.16 * w * k;
       p.lid += -0.95 * q3 + 0.55 * w;
       p.brow += 1.2 * w - 0.5 * q3;
@@ -52914,52 +49743,52 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.arm += 0.8 * w * k;
       p.smile += -0.6 * w + 0.9 * ss2(t, 0.85, 1.1);
       p.pup -= 0.14 * w;
-      const e2 = bump2(t, 0.66, 0.74, 0.9, 1.1);
+      const e2 = bump(t, 0.66, 0.74, 0.9, 1.1);
       p.hy += 0.34 * osc(t, 6.5) * e2;
       p.hr -= 0.22 * osc(t - 0.04, 6.5) * e2;
       p.lid -= 0.9 * e2;
     } },
     eat: { len: 1.5, hit: 0.34, f(t, k, p, s) {
-      p.hp += 0.75 * bump2(t, 0, 0.22, 0.36, 0.6);
-      p.crouch += 0.35 * bump2(t, 0, 0.22, 0.36, 0.6);
-      p.jaw += 0.9 * bump2(t, 0.1, 0.26, 0.3, 0.35);
+      p.hp += 0.75 * bump(t, 0, 0.22, 0.36, 0.6);
+      p.crouch += 0.35 * bump(t, 0, 0.22, 0.36, 0.6);
+      p.jaw += 0.9 * bump(t, 0.1, 0.26, 0.3, 0.35);
       chew(p, t - 0.5, 4, 0.22);
-      p.puff += 0.7 * bump2(t, 0.36, 0.5, 1.2, 1.45);
-      p.low += 0.4 * bump2(t, 0.5, 0.6, 1.3, 1.45);
+      p.puff += 0.7 * bump(t, 0.36, 0.5, 1.2, 1.45);
+      p.low += 0.4 * bump(t, 0.5, 0.6, 1.3, 1.45);
       p.smile += 0.5 * ss2(t, 1.1, 1.3);
     } },
     chew: { len: 1.1, hit: 0.1, f(t, k, p) {
       chew(p, t, 5, 0.2);
-      p.puff += 0.7 * bump2(t, 0, 0.1, 0.9, 1.1);
+      p.puff += 0.7 * bump(t, 0, 0.1, 0.9, 1.1);
     } },
     crack: { len: 1.2, hit: 0.62, f(t, k, p, s, b6) {
-      p.jaw += 0.8 * bump2(t, 0, 0.14, 0.2, 0.3) + 0.28 * bump2(t, 0.3, 0.4, 0.56, 0.62);
-      const q3 = bump2(t, 0.32, 0.5, 0.58, 0.63);
+      p.jaw += 0.8 * bump(t, 0, 0.14, 0.2, 0.3) + 0.28 * bump(t, 0.3, 0.4, 0.56, 0.62);
+      const q3 = bump(t, 0.32, 0.5, 0.58, 0.63);
       p.hr += 0.1 * osc(t, 16) * q3;
       p.crouch += 0.22 * q3;
       p.lean += 0.5 * q3;
       p.lid -= 0.45 * q3;
       p.brow -= 0.8 * q3;
       p.puff += 0.4 * q3;
-      p.hp += 0.2 * q3 - 0.32 * bump2(t, 0.62, 0.66, 0.7, 0.9);
-      p.lid += 0.4 * bump2(t, 0.62, 0.66, 0.76, 0.95);
-      p.brow += 1.2 * bump2(t, 0.62, 0.66, 0.8, 1);
+      p.hp += 0.2 * q3 - 0.32 * bump(t, 0.62, 0.66, 0.7, 0.9);
+      p.lid += 0.4 * bump(t, 0.62, 0.66, 0.76, 0.95);
+      p.brow += 1.2 * bump(t, 0.62, 0.66, 0.8, 1);
       p.smile += ss2(t, 0.75, 0.9);
     } },
     sip: { len: 1.4, hit: 0.5, f(t, k, p) {
-      const q3 = bump2(t, 0.1, 0.4, 1.1, 1.3);
+      const q3 = bump(t, 0.1, 0.4, 1.1, 1.3);
       p.hp += -0.05 * q3;
       p.neck += 0.5 * q3;
-      p.lid -= 0.35 * bump2(t, 0.5, 0.7, 1, 1.2);
+      p.lid -= 0.35 * bump(t, 0.5, 0.7, 1, 1.2);
       p.low += 0.5 * q3;
       p.jaw += 0.22 * q3;
-      p.belly += 0.05 * osc(t, 5) * bump2(t, 0.5, 0.6, 1, 1.1);
+      p.belly += 0.05 * osc(t, 5) * bump(t, 0.5, 0.6, 1, 1.1);
       p.tongue = q3;
     } },
     dig: { len: 0.52, hit: 0.18, f(t, k, p, s, b6) {
       const u4 = t / 0.52;
-      p.hp += 0.55 * bump2(t, 0, 0.1, 0.4, 0.52);
-      p.pitch += 0.3 * bump2(t, 0, 0.1, 0.4, 0.52);
+      p.hp += 0.55 * bump(t, 0, 0.1, 0.4, 0.52);
+      p.pitch += 0.3 * bump(t, 0, 0.1, 0.4, 0.52);
       p.crouch += 0.3;
       p.paw = sin2(u4 * TAU2 * 2);
       p.lid -= 0.3;
@@ -52967,26 +49796,26 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.fore += 0.06 * sin2(u4 * TAU2 * 2);
     } },
     call: { len: 0.85, hit: 0.16, f(t, k, p, s) {
-      const q3 = bump2(t, 0.1, 0.18, 0.55, 0.72);
-      p.hp += 0.18 * bump2(t, 0, 0.08, 0.1, 0.16) - 0.55 * q3;
+      const q3 = bump(t, 0.1, 0.18, 0.55, 0.72);
+      p.hp += 0.18 * bump(t, 0, 0.08, 0.1, 0.16) - 0.55 * q3;
       p.jaw += (0.75 + 0.2 * osc(t, 9)) * q3 * k;
       p.chest += 0.8 * q3;
-      p.belly += 0.1 * bump2(t, 0, 0.1, 0.12, 0.3) - 0.05 * q3;
+      p.belly += 0.1 * bump(t, 0, 0.1, 0.12, 0.3) - 0.05 * q3;
       p.lid -= 0.55 * q3;
       p.low += 0.3 * q3;
       p.brow += 0.8 * q3;
-      p.stretch += -0.06 * bump2(t, 0, 0.08, 0.1, 0.16) + 0.08 * q3;
+      p.stretch += -0.06 * bump(t, 0, 0.08, 0.1, 0.16) + 0.08 * q3;
       p.neck += 0.7 * q3;
       p.arm += 0.5 * q3;
       p.tail += 0.8 * q3;
     } },
     shake: { len: 0.9, hit: 0.12, f(t, k, p) {
-      const q3 = bump2(t, 0.02, 0.14, 0.5, 0.88), w = osc(t, 8.5);
+      const q3 = bump(t, 0.02, 0.14, 0.5, 0.88), w = osc(t, 8.5);
       p.roll += 0.3 * w * q3;
       p.hr += -0.42 * osc(t - 0.045, 8.5) * q3;
       p.hy += 0.3 * osc(t - 0.07, 8.5) * q3;
       p.twist += 0.8 * w * q3;
-      p.lid -= 0.95 * bump2(t, 0.02, 0.1, 0.6, 0.8);
+      p.lid -= 0.95 * bump(t, 0.02, 0.1, 0.6, 0.8);
       p.crouch += 0.12 * q3;
       p.arm += 0.3 * q3;
       p.ears += 0.6 * osc(t - 0.03, 8.5) * q3;
@@ -52994,7 +49823,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     } },
     /* a frog that calls: mouth shut, chin up, everything goes into the throat */
     trill: { len: 1.2, hit: 0.1, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.12, 0.95, 1.2);
+      const q3 = bump(t, 0, 0.12, 0.95, 1.2);
       p.puff += 0.35 * q3;
       p.hp += 0.16 * q3;
       p.lid -= 0.3 * q3;
@@ -53002,32 +49831,32 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.stretch += 0.02 * q3 * sin2(t * 125);
     } },
     startle: { len: 0.85, hit: 0.05, f(t, k, p, s, b6) {
-      const q3 = bump2(t, 0, 0.05, 0.32, 0.8);
-      p.up += 0.55 * k * bump2(t, 0.01, 0.09, 0.1, 0.24);
+      const q3 = bump(t, 0, 0.05, 0.32, 0.8);
+      p.up += 0.55 * k * bump(t, 0.01, 0.09, 0.1, 0.24);
       p.lid += 0.75 * q3;
       p.pup -= 0.2 * q3;
       p.brow += 1.4 * q3;
-      p.jaw += 0.42 * bump2(t, 0.02, 0.07, 0.2, 0.5) * k;
+      p.jaw += 0.42 * bump(t, 0.02, 0.07, 0.2, 0.5) * k;
       p.fore -= 0.26 * q3 * k;
       p.hp -= 0.28 * q3;
-      p.arm += 0.95 * bump2(t, 0.02, 0.08, 0.22, 0.6);
-      p.stretch += 0.12 * bump2(t, 0.02, 0.07, 0.1, 0.2) - 0.08 * bump2(t, 0.2, 0.28, 0.32, 0.5);
+      p.arm += 0.95 * bump(t, 0.02, 0.08, 0.22, 0.6);
+      p.stretch += 0.12 * bump(t, 0.02, 0.07, 0.1, 0.2) - 0.08 * bump(t, 0.2, 0.28, 0.32, 0.5);
       p.ears += -0.6 * q3;
       p.tail += 1.2 * q3;
       p.smile -= 0.7 * q3;
-      p.hy += 0.1 * osc(t, 11) * bump2(t, 0.05, 0.1, 0.3, 0.5);
-      if (t > 0.55) p.lid -= 0.9 * bump2(t, 0.56, 0.61, 0.63, 0.7);
+      p.hy += 0.1 * osc(t, 11) * bump(t, 0.05, 0.1, 0.3, 0.5);
+      if (t > 0.55) p.lid -= 0.9 * bump(t, 0.56, 0.61, 0.63, 0.7);
     } },
     land: { len: 0.42, hit: 0.02, f(t, k, p, s, b6) {
-      p.crouch += 0.55 * k * bump2(t, 0, 0.06, 0.08, 0.34);
-      p.stretch -= 0.16 * k * bump2(t, 0, 0.05, 0.07, 0.22);
-      p.hp += 0.28 * k * bump2(t, 0.01, 0.08, 0.1, 0.3);
-      p.lid -= 0.8 * k * bump2(t, 0, 0.05, 0.08, 0.18);
-      p.arm += 0.5 * k * bump2(t, 0, 0.06, 0.1, 0.35);
-      p.belly += 0.07 * k * bump2(t, 0.02, 0.08, 0.1, 0.3);
+      p.crouch += 0.55 * k * bump(t, 0, 0.06, 0.08, 0.34);
+      p.stretch -= 0.16 * k * bump(t, 0, 0.05, 0.07, 0.22);
+      p.hp += 0.28 * k * bump(t, 0.01, 0.08, 0.1, 0.3);
+      p.lid -= 0.8 * k * bump(t, 0, 0.05, 0.08, 0.18);
+      p.arm += 0.5 * k * bump(t, 0, 0.06, 0.1, 0.35);
+      p.belly += 0.07 * k * bump(t, 0.02, 0.08, 0.1, 0.3);
     } },
     laugh: { len: 1.25, hit: 0.08, f(t, k, p, s, b6) {
-      const q3 = bump2(t, 0.04, 0.16, 0.85, 1.2), w = abs3(osc(t, 3.6));
+      const q3 = bump(t, 0.04, 0.16, 0.85, 1.2), w = abs3(osc(t, 3.6));
       p.jaw += (0.36 + 0.34 * w) * q3;
       p.hp += (-0.3 + 0.14 * w) * q3;
       p.stretch += 0.055 * osc(t, 7.2) * q3;
@@ -53043,7 +49872,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.wag += q3;
     } },
     giggle: { len: 0.6, hit: 0.04, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.08, 0.35, 0.6);
+      const q3 = bump(t, 0, 0.08, 0.35, 0.6);
       p.jaw += 0.18 * abs3(osc(t, 6)) * q3;
       p.stretch += 0.04 * osc(t, 9) * q3;
       p.lid -= 0.3 * q3;
@@ -53052,7 +49881,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.roll += 0.06 * osc(t, 5) * q3;
     } },
     sneeze: { len: 1.15, hit: 0.68, f(t, k, p) {
-      const a6 = bump2(t, 0, 0.5, 0.6, 0.66), b6 = bump2(t, 0.64, 0.69, 0.74, 0.98);
+      const a6 = bump(t, 0, 0.5, 0.6, 0.66), b6 = bump(t, 0.64, 0.69, 0.74, 0.98);
       p.hp += -0.5 * a6 + 0.6 * b6;
       p.jaw += 0.45 * a6 + 0.35 * b6;
       p.lid -= 0.5 * a6 + 0.9 * b6;
@@ -53062,10 +49891,10 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.stretch += 0.08 * a6 - 0.16 * b6;
       p.fore -= 0.16 * b6;
       p.ears += b6;
-      p.lid += 0.5 * bump2(t, 0.92, 0.98, 1.05, 1.15);
+      p.lid += 0.5 * bump(t, 0.92, 0.98, 1.05, 1.15);
     } },
     sleep: { len: 2.2, hit: 1.6, keep: 1, f(t, k, p) {
-      const q3 = ss2(t, 0.5, 2), y = bump2(t, 0.1, 0.4, 0.7, 1);
+      const q3 = ss2(t, 0.5, 2), y = bump(t, 0.1, 0.4, 0.7, 1);
       p.jaw += 0.8 * y;
       p.lid -= 1.2 * q3 + 0.5 * y;
       p.hp += 0.5 * q3 - 0.2 * y;
@@ -53079,40 +49908,40 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     } },
     wake: { len: 1.3, hit: 0.5, f(t, k, p) {
       const q3 = 1 - ss2(t, 0.1, 0.6);
-      p.lid -= 1.1 * q3 + 0.8 * bump2(t, 0.7, 0.76, 0.8, 0.88);
+      p.lid -= 1.1 * q3 + 0.8 * bump(t, 0.7, 0.76, 0.8, 0.88);
       p.crouch += 0.6 * q3;
       p.hp += 0.45 * q3;
-      p.stretch += 0.1 * bump2(t, 0.5, 0.7, 0.8, 1.1);
-      p.jaw += 0.7 * bump2(t, 0.45, 0.65, 0.8, 1.05);
-      p.chest += 0.5 * bump2(t, 0.5, 0.7, 0.9, 1.2);
-      p.arm += 0.6 * bump2(t, 0.5, 0.7, 0.9, 1.2);
+      p.stretch += 0.1 * bump(t, 0.5, 0.7, 0.8, 1.1);
+      p.jaw += 0.7 * bump(t, 0.45, 0.65, 0.8, 1.05);
+      p.chest += 0.5 * bump(t, 0.5, 0.7, 0.9, 1.2);
+      p.arm += 0.6 * bump(t, 0.5, 0.7, 0.9, 1.2);
     } },
     lay: { len: 1.8, hit: 1.15, f(t, k, p) {
-      const q3 = bump2(t, 0.1, 0.4, 1.1, 1.25);
+      const q3 = bump(t, 0.1, 0.4, 1.1, 1.25);
       p.crouch += 0.5 * q3;
       p.lid -= 0.6 * q3;
       p.brow += 0.6 * q3;
       p.puff += 0.8 * q3;
       p.hr += 0.05 * osc(t, 12) * q3;
-      p.belly += 0.12 * q3 - 0.1 * bump2(t, 1.12, 1.2, 1.4, 1.7);
-      p.lid += 0.5 * bump2(t, 1.18, 1.24, 1.4, 1.6);
-      p.jaw += 0.3 * bump2(t, 1.18, 1.24, 1.35, 1.5);
+      p.belly += 0.12 * q3 - 0.1 * bump(t, 1.12, 1.2, 1.4, 1.7);
+      p.lid += 0.5 * bump(t, 1.18, 1.24, 1.4, 1.6);
+      p.jaw += 0.3 * bump(t, 1.18, 1.24, 1.35, 1.5);
       p.smile += ss2(t, 1.4, 1.6);
       p.arch += 0.6 * q3;
     } },
     /** its very first legs: gets up, all of it shakes, goes down on one side, is astonished, and stands */
     first: { len: 3.1, hit: 0.1, f(t, k, p, s) {
-      const down2 = 1 - ss2(t, 0.15, 0.85) + bump2(t, 1.15, 1.4, 1.75, 2.35), wob = bump2(t, 0.5, 0.8, 1.05, 1.2) + 0.6 * bump2(t, 2.1, 2.35, 2.5, 2.8), side = s.side;
+      const down2 = 1 - ss2(t, 0.15, 0.85) + bump(t, 1.15, 1.4, 1.75, 2.35), wob = bump(t, 0.5, 0.8, 1.05, 1.2) + 0.6 * bump(t, 2.1, 2.35, 2.5, 2.8), side = s.side;
       p.crouch += 0.75 * clamp4(down2);
-      p.roll += (0.12 * osc(t, 4.2) * wob + 0.55 * bump2(t, 1.12, 1.38, 1.7, 2.3)) * side;
+      p.roll += (0.12 * osc(t, 4.2) * wob + 0.55 * bump(t, 1.12, 1.38, 1.7, 2.3)) * side;
       p.pitch += 0.1 * osc(t + 0.1, 3.1) * wob;
-      p.arm += 0.9 * bump2(t, 0.5, 0.8, 1.5, 2.2);
-      p.lid += -0.9 * bump2(t, 1.32, 1.38, 1.5, 1.56) + 0.5 * bump2(t, 1.55, 1.62, 1.9, 2.1) + 0.2 * wob;
-      p.brow += 0.9 * wob + 1.2 * bump2(t, 1.55, 1.62, 1.9, 2.1);
-      p.hy += -0.5 * side * bump2(t, 1.6, 1.7, 1.95, 2.1);
-      p.hp += 0.35 * bump2(t, 1.6, 1.75, 2, 2.2) - 0.25 * ss2(t, 2.5, 2.8) * (1 - ss2(t, 2.95, 3.1));
-      p.stretch += -0.12 * bump2(t, 1.36, 1.42, 1.46, 1.7) + 0.08 * bump2(t, 2.4, 2.6, 2.7, 3);
-      p.jaw += 0.35 * bump2(t, 2.45, 2.6, 2.75, 3);
+      p.arm += 0.9 * bump(t, 0.5, 0.8, 1.5, 2.2);
+      p.lid += -0.9 * bump(t, 1.32, 1.38, 1.5, 1.56) + 0.5 * bump(t, 1.55, 1.62, 1.9, 2.1) + 0.2 * wob;
+      p.brow += 0.9 * wob + 1.2 * bump(t, 1.55, 1.62, 1.9, 2.1);
+      p.hy += -0.5 * side * bump(t, 1.6, 1.7, 1.95, 2.1);
+      p.hp += 0.35 * bump(t, 1.6, 1.75, 2, 2.2) - 0.25 * ss2(t, 2.5, 2.8) * (1 - ss2(t, 2.95, 3.1));
+      p.stretch += -0.12 * bump(t, 1.36, 1.42, 1.46, 1.7) + 0.08 * bump(t, 2.4, 2.6, 2.7, 3);
+      p.jaw += 0.35 * bump(t, 2.45, 2.6, 2.75, 3);
       p.smile += 1.3 * ss2(t, 2.3, 2.6);
       p.tail += ss2(t, 2.4, 2.7);
       p.wag += ss2(t, 2.4, 2.6);
@@ -53122,15 +49951,15 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.crouch += 0.5 * q3;
       p.curl += q3;
       p.lid -= 1.2 * (1 - ss2(t, 0.5, 0.7));
-      p.stretch += -0.1 * q3 + 0.13 * bump2(t, 0.55, 0.7, 0.8, 1);
-      p.arm += 0.8 * bump2(t, 0.55, 0.7, 0.9, 1.2);
-      p.jaw += 0.5 * bump2(t, 0.6, 0.72, 0.85, 1);
-      p.lid += 0.4 * bump2(t, 0.9, 1, 1.2, 1.4);
+      p.stretch += -0.1 * q3 + 0.13 * bump(t, 0.55, 0.7, 0.8, 1);
+      p.arm += 0.8 * bump(t, 0.55, 0.7, 0.9, 1.2);
+      p.jaw += 0.5 * bump(t, 0.6, 0.72, 0.85, 1);
+      p.lid += 0.4 * bump(t, 0.9, 1, 1.2, 1.4);
       p.smile += ss2(t, 1, 1.3);
-      p.hy += 0.5 * osc(t - 0.9, 1.2) * bump2(t, 0.9, 1, 1.4, 1.6);
+      p.hy += 0.5 * osc(t - 0.9, 1.2) * bump(t, 0.9, 1, 1.4, 1.6);
     } },
     nuzzle: { len: 1.3, hit: 0.4, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.3, 0.9, 1.25);
+      const q3 = bump(t, 0, 0.3, 0.9, 1.25);
       p.hr += 0.35 * osc(t, 1.7) * q3;
       p.hy += 0.22 * osc(t + 0.2, 1.7) * q3;
       p.neck += 0.5 * q3;
@@ -53142,24 +49971,24 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     } },
     /** over the shoulder: are you still there? */
     glance: { len: 1.7, hit: 0.4, f(t, k, p, s) {
-      const q3 = bump2(t, 0.05, 0.42, 1.05, 1.5);
+      const q3 = bump(t, 0.05, 0.42, 1.05, 1.5);
       p.yaw += 0.95 * q3 * s.side;
       p.hr += 0.12 * q3 * s.side;
-      p.brow += 0.6 * bump2(t, 0.3, 0.45, 0.7, 0.95);
+      p.brow += 0.6 * bump(t, 0.3, 0.45, 0.7, 0.95);
       p.smile += 0.5 * q3;
     } },
     greet: { len: 1.4, hit: 0.3, f(t, k, p, s) {
-      p.hr += 0.38 * bump2(t, 0.05, 0.25, 0.8, 1.1) * s.side;
-      p.brow += 1 * bump2(t, 0.05, 0.14, 0.3, 0.5) + 0.8 * bump2(t, 0.5, 0.58, 0.7, 0.9);
-      p.smile += bump2(t, 0.1, 0.3, 1.2, 1.4);
-      p.up += 0.14 * abs3(osc(t, 2.4)) * bump2(t, 0.3, 0.4, 0.9, 1);
-      p.jaw += 0.35 * bump2(t, 0.3, 0.38, 0.5, 0.62);
-      p.arm += 0.9 * bump2(t, 0.2, 0.35, 0.9, 1.1) * (0.7 + 0.3 * osc(t, 4));
-      p.wag += bump2(t, 0.1, 0.3, 1.1, 1.4);
-      p.tail += 0.8 * bump2(t, 0.1, 0.3, 1.1, 1.4);
+      p.hr += 0.38 * bump(t, 0.05, 0.25, 0.8, 1.1) * s.side;
+      p.brow += 1 * bump(t, 0.05, 0.14, 0.3, 0.5) + 0.8 * bump(t, 0.5, 0.58, 0.7, 0.9);
+      p.smile += bump(t, 0.1, 0.3, 1.2, 1.4);
+      p.up += 0.14 * abs3(osc(t, 2.4)) * bump(t, 0.3, 0.4, 0.9, 1);
+      p.jaw += 0.35 * bump(t, 0.3, 0.38, 0.5, 0.62);
+      p.arm += 0.9 * bump(t, 0.2, 0.35, 0.9, 1.1) * (0.7 + 0.3 * osc(t, 4));
+      p.wag += bump(t, 0.1, 0.3, 1.1, 1.4);
+      p.tail += 0.8 * bump(t, 0.1, 0.3, 1.1, 1.4);
     } },
     grin: { len: 1.4, hit: 0.2, f(t, k, p) {
-      const q3 = bump2(t, 0.05, 0.25, 1, 1.35);
+      const q3 = bump(t, 0.05, 0.25, 1, 1.35);
       p.smile += 1.5 * q3;
       p.jaw += 0.22 * q3;
       p.low += 0.7 * q3;
@@ -53167,7 +49996,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.brow += 0.5 * q3;
     } },
     scratch: { len: 1.3, hit: 0.3, f(t, k, p, s) {
-      const q3 = bump2(t, 0.05, 0.25, 1, 1.25);
+      const q3 = bump(t, 0.05, 0.25, 1, 1.25);
       p.scratch = q3;
       p.hr += 0.45 * q3 * s.side;
       p.hp += 0.15 * q3;
@@ -53179,7 +50008,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.hy += 0.05 * osc(t, 9) * q3;
     } },
     sniff: { len: 1, hit: 0.15, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.12, 0.8, 1);
+      const q3 = bump(t, 0, 0.12, 0.8, 1);
       p.hp += (-0.12 + 0.1 * osc(t, 3.2)) * q3;
       p.nose = osc(t, 6.4) * q3;
       p.neck += 0.4 * q3;
@@ -53188,17 +50017,17 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.puff += 0.18 * osc(t, 6.4) * q3;
     } },
     yawn: { len: 1.7, hit: 0.6, f(t, k, p) {
-      const q3 = bump2(t, 0.15, 0.6, 1, 1.35);
+      const q3 = bump(t, 0.15, 0.6, 1, 1.35);
       p.jaw += 1.15 * q3;
       p.hp -= 0.45 * q3;
-      p.lid -= 1 * q3 + 0.3 * bump2(t, 1.3, 1.4, 1.5, 1.7);
+      p.lid -= 1 * q3 + 0.3 * bump(t, 1.3, 1.4, 1.5, 1.7);
       p.brow += 0.6 * q3;
       p.chest += 0.5 * q3;
       p.stretch += 0.07 * q3;
       p.ears += 0.7 * q3;
     } },
     stretch: { len: 1.6, hit: 0.6, f(t, k, p) {
-      const a6 = bump2(t, 0.1, 0.5, 0.7, 0.95), b6 = bump2(t, 0.8, 1.05, 1.2, 1.5);
+      const a6 = bump(t, 0.1, 0.5, 0.7, 0.95), b6 = bump(t, 0.8, 1.05, 1.2, 1.5);
       p.pitch += 0.32 * a6 - 0.2 * b6;
       p.arch += 0.9 * a6 - 0.4 * b6;
       p.hp -= 0.4 * a6;
@@ -53208,7 +50037,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.tail += a6;
     } },
     proud: { len: 1.8, hit: 0.3, f(t, k, p) {
-      const q3 = bump2(t, 0.05, 0.35, 1.3, 1.7);
+      const q3 = bump(t, 0.05, 0.35, 1.3, 1.7);
       p.chest += 1.1 * q3;
       p.hp -= 0.45 * q3;
       p.lid -= 0.28 * q3;
@@ -53221,7 +50050,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.belly += 0.06 * q3;
     } },
     shame: { len: 2, hit: 0.3, f(t, k, p, s) {
-      const q3 = bump2(t, 0.05, 0.35, 1.5, 1.9);
+      const q3 = bump(t, 0.05, 0.35, 1.5, 1.9);
       p.hp += 0.6 * q3;
       p.hy += 0.5 * q3 * s.side;
       p.crouch += 0.3 * q3;
@@ -53235,15 +50064,15 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       p.gx += 0.4 * osc(t, 0.8) * q3;
     } },
     nod: { len: 0.7, hit: 0.15, f(t, k, p) {
-      p.hp += 0.34 * osc(t, 2.9) * bump2(t, 0, 0.06, 0.5, 0.7);
-      p.smile += 0.5 * bump2(t, 0.1, 0.2, 0.5, 0.7);
+      p.hp += 0.34 * osc(t, 2.9) * bump(t, 0, 0.06, 0.5, 0.7);
+      p.smile += 0.5 * bump(t, 0.1, 0.2, 0.5, 0.7);
     } },
     no: { len: 0.8, hit: 0.1, f(t, k, p) {
-      p.hy += 0.42 * osc(t, 2.6) * bump2(t, 0, 0.06, 0.55, 0.8);
-      p.lid -= 0.2 * bump2(t, 0, 0.1, 0.5, 0.8);
+      p.hy += 0.42 * osc(t, 2.6) * bump(t, 0, 0.06, 0.55, 0.8);
+      p.lid -= 0.2 * bump(t, 0, 0.1, 0.5, 0.8);
     } },
     dance: { len: 2.4, hit: 0.1, f(t, k, p) {
-      const q3 = bump2(t, 0, 0.2, 2, 2.4), w = osc(t, 1.7);
+      const q3 = bump(t, 0, 0.2, 2, 2.4), w = osc(t, 1.7);
       p.up += 0.18 * abs3(w) * q3;
       p.side += 0.22 * w * q3;
       p.roll -= 0.22 * w * q3;
@@ -53306,11 +50135,11 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       this.late = -1;
       this.rest = g.lid ?? 0.8;
     }
-    act(n, k = 1, at2 = null) {
+    act(n, k = 1, at3 = null) {
       const A = ACTS[n];
       if (!A) return 0;
-      this.a = { n, A, t: 0, k, at: at2, done: false };
-      if (at2) this.at_ = at2;
+      this.a = { n, A, t: 0, k, at: at3, done: false };
+      if (at3) this.at_ = at3;
       if (n === "wake") this.kept = null;
       return A.len;
     }
@@ -53399,8 +50228,9 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       this.tp = hp * wk + p.gy;
       const L = this.look;
       const need = (v, k) => Math.sign(v) * max3(0, abs3(v) - k);
-      L.hy = damp3(L.hy, need(this.ty, 0.16) * 0.8, 7, dt);
-      L.hp = damp3(L.hp, clamp4(need(this.tp, 0.1) * 0.8, -0.8, 0.7), 7, dt);
+      const sf = 1 - (this.stiff || 0);
+      L.hy = damp3(L.hy, need(this.ty, 0.16) * 0.8 * sf, 7, dt);
+      L.hp = damp3(L.hp, clamp4(need(this.tp, 0.1) * 0.8, -0.8, 0.7) * sf, 7, dt);
       this.tilt = damp3(this.tilt, (this.ti || 0) * (b6.vn > 0.15 ? 0.3 : 1), 4, dt);
       this.bl -= dt;
       if (this.bl < 0) {
@@ -53447,7 +50277,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         o.x += (clamp4(ex, -0.5 * w, 0.5 * w) - o.x) * k;
         o.y += (clamp4(ey, -0.42, 0.4) - o.y) * k;
         const L1 = E.ax[0] < 0 ? 0 : 1, ow = (E.q.lid ?? 0) + (this.one ? this.one[L1] : 0), bk_ = this.late === L1 ? this.lag : bk, open2 = clamp4((this.lidv + ow + (o.y > 0 ? o.y * 0.25 : 0)) * (1 - bk_), 0, 1.12);
-        r.eye(E, o.x, o.y, open2, this.lean + (E.q.lean ?? -0.05), this.lo + bk_ * 0.15 + (1 - ss2(open2, 0, 0.25)) * 0.25);
+        r.eye(E, o.x, o.y, open2, this.lean + (E.q.lean ?? -0.05), this.lo + bk_ * 0.15 + (1 - ss2(open2, 0, 0.25)) * 0.25, (this.over || 0) * ss2(open2, 0.2, 0.7));
       });
       for (const B of P.brows || []) {
         r.O[B.b] = add(mul(B.up, B.r * (0.26 * this.bw + 0.1 * (this.lidv - this.rest))), mul(B.out, B.r * 0.05 * this.bw));
@@ -53490,7 +50320,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
   var ACTNAMES = Object.keys(ACTS);
 
   // src/kin/body.js
-  var Y5 = [0, 1, 0];
+  var Y4 = [0, 1, 0];
   var X_2 = [1, 0, 0];
   var Z_ = [0, 0, 1];
   var GR = 981;
@@ -53639,10 +50469,10 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     step(dt, e2 = {}) {
       dt = min3(dt, 0.05);
       this.t += dt;
-      const { rig: r, P, legs: L, man: m2, sp } = this, p = e2.p || [0, 0, 0], v = e2.v || [0, 0, 0], yaw = e2.yaw || 0, up2 = e2.up || Y5, h = e2.h || flat2, on3 = this.on = e2.on || "ground", n = L.length;
+      const { rig: r, P, legs: L, man: m2, sp } = this, p = e2.p || [0, 0, 0], v = e2.v || [0, 0, 0], yaw = e2.yaw || 0, up2 = e2.up || Y4, h = e2.h || flat2, on3 = this.on = e2.on || "ground", n = L.length;
       const fw = [sin2(yaw), 0, cos2(yaw)];
       let q3;
-      if (up2[1] > 0.9995) q3 = qa(Y5, yaw);
+      if (up2[1] > 0.9995) q3 = qa(Y4, yaw);
       else {
         const zz = unit(sub(fw, mul(up2, dot(fw, up2))));
         q3 = qax(cross(up2, zz), up2, zz);
@@ -53799,7 +50629,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       const pit = sp.rx.to(slope * 0.9 + (ground2 ? lean + gal + this.vn * (n === 2 ? 0.22 : 0.03) : 0) + airp + act.pitch + (water ? clamp4(-Math.atan2(v[1], max3(sp_h, A * 0.8)) * 1, -1.35, 1.35) : 0), dt), rol = sp.rz.to(rollg * 0.7 + bank + (moving && ground2 && n ? -side / n * 0.34 * m2.waddle * (1 - this.run * 0.7) * (n > 4 ? 0.2 : 1) : 0) + act.roll + (water ? sin2(this.t * 1.7) * 0.07 - clamp4(this.om * 0.1, -0.7, 0.7) : 0), dt);
       const sqv = sp.sq.to(1 + (on3 === "air" ? clamp4(abs3(vy) / (this.w0 * A) * 0.16, 0, 0.16) : 0) - (e2.jump || 0) * 0.1 + act.stretch, dt), sy = clamp4(sqv, 0.62, 1.4);
       this.squash = [1 / sqrt2(sy), sy];
-      const c0 = this.mid, rq = qm2(qm2(qa(Y5, act.yaw + (water ? -0.11 * lerp3(0.4, 1, this.push || 0) * sin2(TAU2 * this.c + 0.5) : 0)), qa(X_2, pit)), qa(Z_, rol)), sh = [x, y - c0[1] * this.wk + (water ? 0.06 * A * sin2(this.t * 2.2) * (1 - (this.push || 0)) : 0), act.fore * A - c0[2] * this.wk];
+      const c0 = this.mid, rq = qm2(qm2(qa(Y4, act.yaw + (water ? -0.11 * lerp3(0.4, 1, this.push || 0) * sin2(TAU2 * this.c + 0.5) : 0)), qa(X_2, pit)), qa(Z_, rol)), sh = [x, y - c0[1] * this.wk + (water ? 0.06 * A * sin2(this.t * 2.2) * (1 - (this.push || 0)) : 0), act.fore * A - c0[2] * this.wk];
       r.root.q = rq;
       r.root.p = add(sub(c0, qv(rq, c0)), sh);
       this.spine(dt, e2, moving, vl, water, act);
@@ -53817,7 +50647,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
           this.feet[l.i].just = false;
           continue;
         }
-        const f = W22(l.W2), fy = wrap2(l.yaw_ - yaw), nq = up2[1] > 0.8 ? this.tilt(l.W2, h, yaw, l) : qI(), fq = qm2(nq, qm2(qa(Y5, fy), qa(X_2, l.pit))), ba = l.fl * 0.46 * (n <= 4 ? 1 : 0.4), off = qv(qm2(nq, qa(Y5, fy)), add([0, l.sole * 0.25, ba], qv(qa(X_2, l.pit), [0, l.sole * 0.75, -ba])));
+        const f = W22(l.W2), fy = wrap2(l.yaw_ - yaw), nq = up2[1] > 0.8 ? this.tilt(l.W2, h, yaw, l) : qI(), fq = qm2(nq, qm2(qa(Y4, fy), qa(X_2, l.pit))), ba = l.fl * 0.46 * (n <= 4 ? 1 : 0.4), off = qv(qm2(nq, qa(Y4, fy)), add([0, l.sole * 0.25, ba], qv(qa(X_2, l.pit), [0, l.sole * 0.75, -ba])));
         r.reach(l, add(f, off), rq, fq);
         const F = this.feet[l.i];
         F.p = l.W2;
@@ -53848,7 +50678,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     tilt(w, h, yaw, l) {
       if (h === flat2) return qI();
       const e2 = max3(0.12, l.fl * 0.5), a6 = (h(w[0] + e2, w[2]) - h(w[0] - e2, w[2])) / (2 * e2), b6 = (h(w[0], w[2] + e2) - h(w[0], w[2] - e2)) / (2 * e2), k = l.sw < 0 ? 1 : 0.4, N4 = unit([-clamp4(a6, -1, 1) * k, 1, -clamp4(b6, -1, 1) * k]), c3 = cos2(yaw), s = sin2(yaw);
-      return qft(Y5, unit([N4[0] * c3 - N4[2] * s, N4[1], N4[0] * s + N4[2] * c3]));
+      return qft(Y4, unit([N4[0] * c3 - N4[2] * s, N4[1], N4[0] * s + N4[2] * c3]));
     }
     /** legs in the air: pulled up on the way up, reaching for the ground on the way down; in the water they kick */
     hang(l, dt, e2, vl) {
@@ -53874,8 +50704,8 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     /** the back: bends into the turn, swings from side to side, or a wave runs through it */
     spine(dt, e2, moving, vl, water, act) {
       const { P, rig: r, man: m2 } = this, B = P.back, n = B.length, mid = B.findIndex((b6) => b6.i === P.mid), T2 = this.trail, yaw = this.y0, ago = (d2) => {
-        const at2 = this.gone_ - d2;
-        for (let i = 1; i < T2.length; i++) if (T2[i][0] <= at2) return wrap2(lerp3(T2[i][1], T2[i][1] + wrap2(T2[i - 1][1] - T2[i][1]), clamp4((at2 - T2[i][0]) / (T2[i - 1][0] - T2[i][0] || 1))) - yaw);
+        const at3 = this.gone_ - d2;
+        for (let i = 1; i < T2.length; i++) if (T2[i][0] <= at3) return wrap2(lerp3(T2[i][1], T2[i][1] + wrap2(T2[i - 1][1] - T2[i][1]), clamp4((at3 - T2[i][0]) / (T2[i - 1][0] - T2[i][0] || 1))) - yaw);
         return T2.length ? wrap2(T2.at(-1)[1] - yaw) : 0;
       };
       const amp = (water ? lerp3(0.05, 0.17, this.push || 0) : moving ? lerp3(0.03, 0.17, m2.sprawl) * m2.bend * lerp3(1, 0.6, this.run) : 0) * (this.many ? 0.3 : 1), wv = this.many && moving ? 1 : 0, sp = clamp4(this.speed / (this.top || 1)), ph = TAU2 * this.c;
@@ -53888,15 +50718,15 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         const a6 = clamp4(ago(d2) * m2.bend, -0.9, 0.9), k = mid - i;
         const w = a6 - prev;
         prev = a6;
-        r.L[B[i].i] = qm2(qa(Y5, clamp4(w, -0.5, 0.5) + this.und * (water ? 0.7 + 0.5 * k : 1) * sin2(ph - k * 0.9) + act.twist * -0.1), qa(X_2, gal * 0.5 + act.curl * 0.16 + wv * 0.1 * sin2(ph + k * 1)));
+        r.L[B[i].i] = qm2(qa(Y4, clamp4(w, -0.5, 0.5) + this.und * (water ? 0.7 + 0.5 * k : 1) * sin2(ph - k * 0.9) + act.twist * -0.1), qa(X_2, gal * 0.5 + act.curl * 0.16 + wv * 0.1 * sin2(ph + k * 1)));
         r.O[B[i].i] = [0, wv ? this.ht * 0.22 * max3(0, sin2(ph + k * 0.97)) : 0, 0];
       }
-      r.L[P.mid] = qm2(qa(Y5, this.und * 0.5 * sin2(ph)), qa(X_2, 0));
+      r.L[P.mid] = qm2(qa(Y4, this.und * 0.5 * sin2(ph)), qa(X_2, 0));
       const lead = clamp4(this.om * 0.055, -0.6, 0.6) * m2.bend;
       const f = n - 1 - mid;
       for (let i = mid + 1; i < n; i++) {
         const k = i - mid;
-        r.L[B[i].i] = qm2(qa(Y5, lead / f + this.und * (water ? 0.35 : 1) * sin2(ph + k * 0.9) + act.twist * 0.1), qa(X_2, -gal * 0.5 + act.arch * -0.2 / f * 2 + wv * 0.1 * sin2(ph - k * 1)));
+        r.L[B[i].i] = qm2(qa(Y4, lead / f + this.und * (water ? 0.35 : 1) * sin2(ph + k * 0.9) + act.twist * 0.1), qa(X_2, -gal * 0.5 + act.arch * -0.2 / f * 2 + wv * 0.1 * sin2(ph - k * 1)));
         r.O[B[i].i] = [0, wv ? this.ht * 0.22 * max3(0, sin2(ph - k * 0.97)) : 0, 0];
       }
       r.S[P.belly] = 1 + 0.045 * br + act.belly;
@@ -53908,7 +50738,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       const nod = moving ? m2.nod * lerp3(1, 0.3, this.run) : 0;
       this.nodk = damp3(this.nodk || 0, nod, 6, dt);
       const L = soul.look, yw = sp.hy.to(clamp4(L.hy + act.hy, -1.25, 1.25) * this.free, dt), pt = sp.hx.to(clamp4(-L.hp + act.hp, -0.85, 1.1) * lerp3(this.free, 1, 0.2) + this.lev - back.rx.x * 0.75 + (moving ? sin2(ph + 0.6) * 0.05 * (1 + this.vn) : 0), dt), rl = sp.hz.to(act.hr - back.rz.x * 0.7 + soul.tilt, dt);
-      r.L[hb] = qm2(qm2(qa(Y5, yw), qa(X_2, pt)), qa(Z_, rl));
+      r.L[hb] = qm2(qm2(qa(Y4, yw), qa(X_2, pt)), qa(Z_, rl));
       const saw = (this.c * 2 + 0.15) % 1 < 0.7 ? (this.c * 2 + 0.15) % 1 / 0.7 : 1 - ((this.c * 2 + 0.15) % 1 - 0.7) / 0.3;
       this.saw = damp3(this.saw ?? 0.5, saw, 40, dt);
       const st = m2.nod > 0.6 ? 0.85 : 0.35, u_ = damp3(this.hu || 0, -(this.bobv || 0) * st, 30, dt), x_ = damp3(this.hx || 0, -(this.swv || 0) * st, 30, dt);
@@ -53968,7 +50798,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         if (d2.belly) {
           const R = this.P.head.big;
           r.O[d2.b] = [d2.c * R * 0.5, -d2.a * R * 0.7, 0];
-        } else r.L[d2.b] = qm2(qa(d2.ear ? Z_ : Y5, d2.c), qa(X_2, d2.a));
+        } else r.L[d2.b] = qm2(qa(d2.ear ? Z_ : Y4, d2.c), qa(X_2, d2.a));
       }
     }
     /** arms and paddles: they swing against the legs, row in the water, and do what the act wants */
@@ -54009,7 +50839,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         l.sb = damp3(l.sb || 0, b6, 20, dt);
         l.sc = damp3(l.sc || 0, c3, 20, dt);
         l.se = damp3(l.se || 0, el, 18, dt);
-        r.swing(l, qm2(qa(Z_, sd2 * l.sb), qm2(qa(X_2, l.sa), qa(Y5, -sd2 * l.sc))), qa(X_2, l.se), pad ? qa(X_2, l.se * 0.6) : qa(X_2, 0.15 * sin2(this.t * 2.2 + sd2) * 0.5));
+        r.swing(l, qm2(qa(Z_, sd2 * l.sb), qm2(qa(X_2, l.sa), qa(Y4, -sd2 * l.sc))), qa(X_2, l.se), pad ? qa(X_2, l.se * 0.6) : qa(X_2, 0.15 * sin2(this.t * 2.2 + sd2) * 0.5));
       }
     }
     /** a paddle in the water: rows while it pushes, lies along the body while it glides, stands out to brake, and the one on the inside of a bend holds on to the water */
@@ -54027,7 +50857,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       l.pf = damp3(l.pf ?? 0, flap, 20, dt);
       l.pt = damp3(l.pt ?? 0, tw, 18, dt);
       const lag = clamp4((sweep - l.ps) * -1.1, -0.7, 0.7);
-      r.swing(l, qm2(qa(Y5, sd2 * l.ps), qm2(qa(Z_, sd2 * (l.pf + 0.15)), qa(X_2, l.pt * 0.5))), qm2(qa(Y5, sd2 * lag * 0.6), qa(X_2, l.pt * 0.2)), qa(Y5, sd2 * lag));
+      r.swing(l, qm2(qa(Y4, sd2 * l.ps), qm2(qa(Z_, sd2 * (l.pf + 0.15)), qa(X_2, l.pt * 0.5))), qm2(qa(Y4, sd2 * lag * 0.6), qa(X_2, l.pt * 0.2)), qa(Y4, sd2 * lag));
     }
     /** how far a part has grown, 0..1, without making the skin again */
     grow(part, g) {
@@ -54045,10 +50875,10 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     }
     /** where things are, for the world */
     name(L2) {
-      const { P, rig: r, places: q3 } = this, at2 = (b6, d2) => L2(add(r.X[b6], qv(r.Q[b6], mul(d2, r.S[b6])))), g = P.ground, hb = P.head.bone, rel = (b6, p) => sub([p[0], p[1] - g, p[2]], r.b0[b6]);
-      q3.mouth = at2(hb, rel(hb, P.mouth.tipO));
-      q3.nose = at2(hb, rel(hb, P.head.tip));
-      q3.back = at2(P.mid, [0, P.S.t[P.S.N >> 1], 0]);
+      const { P, rig: r, places: q3 } = this, at3 = (b6, d2) => L2(add(r.X[b6], qv(r.Q[b6], mul(d2, r.S[b6])))), g = P.ground, hb = P.head.bone, rel = (b6, p) => sub([p[0], p[1] - g, p[2]], r.b0[b6]);
+      q3.mouth = at3(hb, rel(hb, P.mouth.tipO));
+      q3.nose = at3(hb, rel(hb, P.head.tip));
+      q3.back = at3(P.mid, [0, P.S.t[P.S.N >> 1], 0]);
       q3.eye = P.eyes.length ? L2(P.eyes.length > 1 ? mix32(r.X[P.eyes[0].ball], r.X[P.eyes[1].ball], 0.5) : r.X[P.eyes[0].ball]) : q3.nose;
       q3.hold = q3.mouth;
       this.eyes = P.eyes.map((E) => L2(r.X[E.ball]));
@@ -54624,7 +51454,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
     }
     /** f(u, v) -> place; nu by nv squares. o: { b: bone or (u, v, p) => [[bone, w], ..], kind, C(u, v, p, n), M(u, v), turn: the other way round, ring: v closes on itself } */
     sheet(f, nu, nv, o = {}) {
-      const at2 = this.P.length / 3, e2 = 1e-3, W3 = nv + 1;
+      const at3 = this.P.length / 3, e2 = 1e-3, W3 = nv + 1;
       for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
         const u4 = i / nu, v = j / nv, p = f(u4, v), a6 = sub(f(min3(1, u4 + e2), v), f(max3(0, u4 - e2), v)), b6 = sub(f(u4, o.ring ? v + e2 : min3(1, v + e2)), f(u4, o.ring ? v - e2 : max3(0, v - e2)));
         let n = cross(a6, b6);
@@ -54637,7 +51467,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         this.put(p, n, typeof o.b === "function" ? o.b(u4, v, p) : [[o.b, 1]], o.C ? o.C(u4, v, p, n) : this.coat(p, n, o), [o.kind || 0, ...o.M ? o.M(u4, v, p) : [0, 0, 0]]);
       }
       for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
-        const a6 = at2 + i * W3 + j, b6 = a6 + 1, c3 = a6 + W3, d2 = c3 + 1;
+        const a6 = at3 + i * W3 + j, b6 = a6 + 1, c3 = a6 + W3, d2 = c3 + 1;
         o.turn ? this.I.push(a6, b6, c3, b6, d2, c3) : this.I.push(a6, c3, b6, b6, c3, d2);
       }
     }
@@ -54672,7 +51502,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
   function* hard(F, lv = 0) {
     const P = F.P, S3 = P.S, H2 = P.head, K2 = new Bag(F), q_ = [1, 0.6, 0.34][lv], n = (x) => max3(3, Math.round(x * q_)), M5 = P.M, m2 = P.mouth, big2 = H2.big;
     for (const E of P.eyes) {
-      const Z = E.ax, X = unit(cross([0, 1, 0], Z)), Y6 = cross(Z, X), r = E.r, small = r < big2 * 0.14 ? 0.6 : 1, at3 = (a6, b6, R) => {
+      const Z = E.ax, X = unit(cross([0, 1, 0], Z)), Y6 = cross(Z, X), r = E.r, small = r < big2 * 0.14 ? 0.6 : 1, at4 = (a6, b6, R) => {
         const s = sin2(a6), d2 = add(add(mul(X, s * cos2(b6)), Y6, s * sin2(b6)), Z, cos2(a6));
         return add(E.c, d2, R);
       };
@@ -54680,7 +51510,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       E.Y = Y6;
       K2.sheet((u4, v) => {
         const a6 = u4 ** 0.85 * PI2 * 0.8;
-        return at3(a6, v * TAU2, r * (1 + 0.042 * exp2(-((a6 / 0.62) ** 2))));
+        return at4(a6, v * TAU2, r * (1 + 0.042 * exp2(-((a6 / 0.62) ** 2))));
       }, n(20 * small), n(28 * small), { b: E.ball, kind: MAT.eye, ring: 1, C: (u4, v, p) => {
         const d2 = unit(sub(p, E.c));
         return [dot(d2, X) * 0.5 + 0.5, dot(d2, Y6) * 0.5 + 0.5, dot(d2, Z) * 0.5 + 0.5, 1];
@@ -54713,15 +51543,15 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       yield 0;
     }
     for (const t of P.tubes) {
-      const X = t.pts.map((p) => p[0]), Y6 = t.pts.map((p) => p[1]), Z = t.pts.map((p) => p[2]), m3 = t.pts.length - 1, at3 = (u4) => [cat(X, u4 * m3), cat(Y6, u4 * m3), cat(Z, u4 * m3)], rad = (u4) => {
+      const X = t.pts.map((p) => p[0]), Y6 = t.pts.map((p) => p[1]), Z = t.pts.map((p) => p[2]), m3 = t.pts.length - 1, at4 = (u4) => [cat(X, u4 * m3), cat(Y6, u4 * m3), cat(Z, u4 * m3)], rad = (u4) => {
         let k = 0;
         while (k < t.R.length - 2 && t.R[k + 1][0] < u4) k++;
         return t.r * lerp3(t.R[k][1], t.R[k + 1][1], ss2(u4, t.R[k][0], t.R[k + 1][0]));
       };
-      const T0 = unit(sub(at3(0.02), at3(0))), sidev = unit(cross(T0, [0.3, 0.2, 1]));
+      const T0 = unit(sub(at4(0.02), at4(0))), sidev = unit(cross(T0, [0.3, 0.2, 1]));
       K2.sheet((u4, v) => {
-        const T2 = unit(sub(at3(min3(1, u4 + 0.01)), at3(max3(0, u4 - 0.01)))), A = unit(sub(sidev, mul(T2, dot(sidev, T2)))), B = cross(T2, A), a6 = v * TAU2, r = u4 > 0.985 ? rad(u4) * sqrt2(max3(0, 1 - ((u4 - 0.985) / 0.015) ** 2)) : rad(u4);
-        return add(add(at3(u4), A, cos2(a6) * r), B, sin2(a6) * r);
+        const T2 = unit(sub(at4(min3(1, u4 + 0.01)), at4(max3(0, u4 - 0.01)))), A = unit(sub(sidev, mul(T2, dot(sidev, T2)))), B = cross(T2, A), a6 = v * TAU2, r = u4 > 0.985 ? rad(u4) * sqrt2(max3(0, 1 - ((u4 - 0.985) / 0.015) ** 2)) : rad(u4);
+        return add(add(at4(u4), A, cos2(a6) * r), B, sin2(a6) * r);
       }, n(26), n(10), { ring: 1, turn: 1, kind: MAT.skin, ao: 0, b: (u4) => {
         const q3 = u4 * 3 - 0, i = min3(2, Math.floor(q3)), f = ss2(q3 - i, 0.55, 1.45), j = min3(2, i + 1);
         return i === 0 && q3 < 0.25 ? [[t.bones[0], 1]] : [[t.bones[i], 1 - f * 0.5], [t.bones[j], f * 0.5]];
@@ -54736,14 +51566,14 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       }, n(6), n(8), { b: c3.b, kind: MAT.horn, ring: 1, turn: 1, M: (u4) => [u4, 0, 0], ao: lv ? 0 : 1 });
     }
     yield 0;
-    const at2 = (x, y, z) => add(add(add(m2.O, [1, 0, 0], x), m2.U, y), m2.T, z), ta = Math.tan(m2.a), kind = m2.kind;
+    const at3 = (x, y, z) => add(add(add(m2.O, [1, 0, 0], x), m2.U, y), m2.T, z), ta = Math.tan(m2.a), kind = m2.kind;
     if (kind === "jaw") {
       const t = m2.q.teeth ?? 1, w = m2.w * 0.19 * t, l = m2.D * 0.42 * t;
       const tooth = (x, w2, l2, up2, z) => {
         const y0 = up2 ? z * ta + m2.lip * 0.1 : -z * ta - m2.lip * 0.1, sg = up2 ? -1 : 1;
         K2.sheet((u4, v) => {
           const a6 = v * TAU2, k = u4 < 0.85 ? 1 : sqrt2(max3(0, 1 - ((u4 - 0.85) / 0.15) ** 2)), wx = w2 * lerp3(0.86, 1, ss2(u4, 0, 0.6)) * lerp3(0.55, 1, k), wz = w2 * 0.42 * lerp3(0.4, 1, k), sq = (p) => Math.sign(p) * abs3(p) ** 0.7;
-          return at2(x + sq(cos2(a6)) * wx * 0.5, y0 + sg * (u4 - 0.22) * l2, z + sq(sin2(a6)) * wz * 0.5 + l2 * 0.12 * u4);
+          return at3(x + sq(cos2(a6)) * wx * 0.5, y0 + sg * (u4 - 0.22) * l2, z + sq(sin2(a6)) * wz * 0.5 + l2 * 0.12 * u4);
         }, n(8), n(12), { b: up2 ? H2.bone : H2.jaw, kind: MAT.tooth, ring: 1, turn: up2 ? 0 : 1, C: (u4) => [0.9, 0.5, 0.1, lerp3(0.55, 1, ss2(u4, 0.1, 0.5))] });
       };
       if (t > 0.05) {
@@ -54761,7 +51591,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
         const sg = up2 ? 1 : -1, l = up2 ? L : L * 0.84, hh = up2 ? bh : bh * 0.62;
         K2.sheet((u4, v) => {
           const t = u4, a6 = v * TAU2, w = bw * (1 - t) ** 0.62 * lerp3(1, 0.8, t), h = hh * (1 - t) ** 0.7, x = cos2(a6) * w, y = max3(sin2(a6), -0.1) * h, z = z0 + (l + m2.D * 0.4) * t, hook = up2 ? -bh * 0.55 * t ** 3 : -bh * 0.1 * t * t, y0 = sg * max3(0, z * ta) * (1 - t * 0.15);
-          return at2(x, y0 + sg * y + hook + sg * h * 0.02, z - m2.D * 0 + abs3(cos2(a6)) * -m2.D * 0.1 * (1 - t));
+          return at3(x, y0 + sg * y + hook + sg * h * 0.02, z - m2.D * 0 + abs3(cos2(a6)) * -m2.D * 0.1 * (1 - t));
         }, n(12), n(20), { b: up2 ? H2.bone : H2.jaw, kind: MAT.horn, ring: 1, turn: up2 ? 1 : 0, M: (u4) => [u4 * 0.6, 0, 0], ao: 1 });
       };
       half(1);
@@ -54772,7 +51602,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       const w = m2.mw * 0.52, l = m2.D * 0.8;
       K2.sheet((u4, v) => {
         const a6 = v * TAU2, k = sqrt2(max3(0, 1 - max3(0, (u4 - 0.62) / 0.38) ** 2)), z = l * u4, yb = -max3(0, z) * ta;
-        return at2(cos2(a6) * w * k * lerp3(0.7, 1, ss2(u4, 0, 0.5)), yb + m2.lip * 0.2 + sin2(a6) * m2.lip * 0.62 * k - m2.lip * 0.35 * exp2(-((cos2(a6) * 2.2) ** 2)) * max3(0, sin2(a6)) * k, z);
+        return at3(cos2(a6) * w * k * lerp3(0.7, 1, ss2(u4, 0, 0.5)), yb + m2.lip * 0.2 + sin2(a6) * m2.lip * 0.62 * k - m2.lip * 0.35 * exp2(-((cos2(a6) * 2.2) ** 2)) * max3(0, sin2(a6)) * k, z);
       }, n(10), n(14), { b: H2.jaw, kind: MAT.tongue, ring: 1, turn: 1, C: (u4) => [0.9, 0.5, 0.3, lerp3(0.35, 0.95, u4)] });
     }
     yield 0;
@@ -54797,7 +51627,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
       const far = (ph, a6) => {
         const x = clamp4((ph - F0) / (F1 - F0)) * NI, y = abs3(a6) / A1 * NJ, i = min3(NI - 1, Math.floor(x)), row = (k) => cat(R[clamp4(k, 0, NI)], min3(NJ, y));
         return cat([row(i - 1), row(i), row(i + 1), row(i + 2)], 1 + x - i);
-      }, on3 = (ph, a6, g) => add(C2, dir(ph, a6), far(ph, a6) + g), flat_ = (s) => Math.sign(s) * sqrt2(abs3(s)), way = (f, ref) => {
+      }, on3 = (ph, a6, g) => add(C2, dir(ph, a6), far(ph, a6) + g), flat_ = (s) => Math.sign(s) * sqrt2(abs3(s)), way2 = (f, ref) => {
         const p = f(0.5, 0.25), a6 = sub(f(0.51, 0.25), p), b6 = sub(f(0.5, 0.26), p);
         return dot(cross(a6, b6), ref) < 0 ? 1 : 0;
       };
@@ -54807,7 +51637,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
           const ph = lerp3(-0.05, CUT, u4), a6 = v * TAU2, x = cos2(a6), e2 = sqrt2(sqrt2(max3(0, 1 - (2 * u4 - 1) ** 4))), a0 = seam(ph) + s * 8e-3, a1 = s * wide(ph) * lerp3(0.8, 1, e2);
           return on3(ph, lerp3(a0, a1, 0.5 - 0.5 * x), gap * lerp3(1, -4, ss2(u4, 0.62, 1)) + th * 0.5 * (1 + flat_(sin2(a6)) * e2));
         };
-        K2.sheet(f, n(16), n(22), { b: l.mask, kind: MAT.skin, ring: 1, turn: way(f, dir(-0.5, s * 0.4)), C: (u4, v, p, q3) => {
+        K2.sheet(f, n(16), n(22), { b: l.mask, kind: MAT.skin, ring: 1, turn: way2(f, dir(-0.5, s * 0.4)), C: (u4, v, p, q3) => {
           const c3 = K2.coat(p, q3, { ao: 0 }), x = 0.5 - 0.5 * cos2(v * TAU2), o = sin2(v * TAU2);
           c3[3] = o < -0.1 ? 0.45 : lerp3(0.42, 1, ss2(x, 0, 0.1)) * lerp3(0.6, 1, ss2(u4, 0, 0.1)) * lerp3(0.55, 1, ss2(1 - u4, 0, 0.07));
           return c3;
@@ -54822,7 +51652,7 @@ float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max
           K2.sheet(f, n(20), n(18), { b: (u4) => {
             const k = 0.42 * ss2(end ? u4 : 1 - u4, 0.72, 1);
             return [[b0_, 1 - k], [b1_, k]];
-          }, kind: 10, ring: 1, turn: way(f, Z2), C: (u4, v, p, q3) => {
+          }, kind: 10, ring: 1, turn: way2(f, Z2), C: (u4, v, p, q3) => {
             const c3 = K2.coat(p, q3, { ao: 0 });
             c3[2] = lerp3(0.55, 0.92, abs3(cos2(v * TAU2)));
             c3[3] = lerp3(0.8, 1, abs3(cos2(v * TAU2)));
@@ -55006,8 +51836,9 @@ void paint(inout Look L,vec3 o,vec3 no,vec3 n,vec3 v,vec4 C,vec4 M,float far){
     un.uKey = u3(V(-0.45, 0.75, 0.48));
     un.uLag = u3(V());
     un.uLay = u3(14);
-    un.uHand = u3(Array.from({ length: 4 }, () => new three_module_exports.Vector4()));
-    un.uPull = u3(Array.from({ length: 4 }, () => new three_module_exports.Vector4()));
+    un.uSlit = u3(new three_module_exports.Vector4(0, 0, 0, 0));
+    un.uHand = u3(Array.from({ length: 4 }, () => new three_module_exports.Vector4(0, 0, 0, 0)));
+    un.uPull = u3(Array.from({ length: 4 }, () => new three_module_exports.Vector4(0, 0, 0, 0)));
     const make = (fur) => mat({
       name: fur ? "coat" : "kin",
       u: un,
@@ -55022,8 +51853,8 @@ float h=(float(gl_InstanceID)+1.)/uLay,l=hairl(vC,vM)*uCoat.x;vM.x=9.;vM.z=h;P=(
 P=(modelMatrix*vec4(p,1.)).xyz;
 #endif
 `,
-      fh: `in vec3 vO,vNo;in vec4 vC,vM;uniform vec4 uSq;${decl.replace("uniform vec4 uFace;", "uniform vec4 uFace;")}${PAINT}`,
-      fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);float d=distance(uCam,vP)/uSq.w,fa=smoothstep(uSk.z*5.,uSk.z*13.,d);
+      fh: `in vec3 vO,vNo;in vec4 vC,vM;uniform vec4 uSq,uSlit;${decl.replace("uniform vec4 uFace;", "uniform vec4 uFace;")}${PAINT}`,
+      fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);float rim=0.;if(uSlit.y>0.){float q=(vO.z-uSlit.x)/uSlit.y,w=uSlit.z*sqrt(max(0.,1.-q*q))*(.93+.055*sin(vO.z*13.+2.*sin(vO.z*5.)+(vO.x>0.?0.:2.1))+.030*sin(vO.z*37.+(vO.x>0.?1.:4.))+.012*sin(vO.z*101.));if(vNo.y>0.){if(abs(vO.x)<w)discard;rim=smoothstep(w+.075,w+.012,abs(vO.x))*step(abs(q),1.03)*smoothstep(0.,.03,uSlit.z);}/* the wing case is built with its face inwards: its normal is right as it is */ if(!gl_FrontFacing&&floor(vM.x+.5)!=4.)n=-n;}float d=distance(uCam,vP)/uSq.w,fa=smoothstep(uSk.z*5.,uSk.z*13.,d);
 #ifdef LITE
 fa=1.;
 #endif
@@ -55031,7 +51862,8 @@ Look L;L.alb=vec3(.5);paint(L,vO,normalize(vNo),n,v,vC,vM,fa);
 #ifdef FUR
 if(L.a<.5)discard;
 #endif
-Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normalize(mix(n,L.n,.45));s.bleed=L.bleed;s.thru=L.thru;s.sheen=L.sheen;s.fuzz=L.fuzz;put(lit(s,vP,L.n,v,sunAt(vP,n))+L.lamp*uSunC*.55+L.emit,vP);`
+if(uSlit.y>0.&&floor(vM.x+.5)==4.){L.coat*=.25;L.rough=.6;}if(uSlit.w>0.){/* an empty skin: dry, thin, the light comes through it; torn edges are paler */ L.alb=mix(L.alb,vec3(.90,.82,.60),rim*.85);L.thru=mix(L.thru,vec3(.60,.44,.22),uSlit.w);L.coat*=1.-.8*uSlit.w;if(!gl_FrontFacing&&floor(vM.x+.5)!=4.){L.alb*=vec3(.62,.50,.34);L.ao*=.7;}}
+ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normalize(mix(n,L.n,.45));s.bleed=L.bleed;s.thru=L.thru;s.sheen=L.sheen;s.fuzz=L.fuzz;put(lit(s,vP,L.n,v,sunAt(vP,n))+L.lamp*uSunC*.55+L.emit,vP);`
     });
     return { m: make(0), u: un, coat: coat2 ? make(1) : null };
   }
@@ -55072,21 +51904,21 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
   }
 
   // src/kin/genome.js
-  var leg3 = (s, a6, len2, fat, o) => ({ k: "leg", s, a: a6, two: 1, len: len2, fat, ...o });
+  var leg = (s, a6, len2, fat, o) => ({ k: "leg", s, a: a6, two: 1, len: len2, fat, ...o });
   var eye = (s, a6, r, o) => ({ k: "eye", s, a: a6, two: 1, r, ...o });
   var SIX = {
     /* the first of all: a drop of the saucer's water with a face, two paddles and a tail */
     dot: { v: 1, name: "dot", seed: 11, back: [[0, 0.05, 0.1, 0.12], [0.26, 0.02, 0.23, 0.26], [0.28, 0, 0.36, 0.38], [0.26, -0.02, 0.36, 0.36]], sag: 0.1, cheek: 0.45, parts: [eye(0.8, 0.66, 0.17, { out: 0, ahead: 0.95, lid: 0.02 }), { k: "mouth", kind: "scraper", size: 0.22, grin: 0.7, low: 0.3, wide: 0.5 }, { k: "paddle", s: 0.52, a: 0.44, two: 1, len: 0.46, fat: 0.085, wide: 0.62 }, { k: "tail", s: 0.02, a: 0.6, len: 0.74, fat: 0.1, kind: "fin", wide: 0.22, up: 0.05, curl: 0.25 }], skin: { base: "#ff6a4d", belly: "#ffd9a8", mark: "#c81e5a", glow: "#ffb03a", eye: "#2b6fe0", pat: "spots", scale: 1, amount: 0.35, wet: 0.9, fuzz: 0 }, soul: { bold: 0.5, busy: 0.8, warm: 0.9, vain: 0.2, nerve: 0.5 } },
     /* two legs, a belly, no plan */
-    bib: { v: 1, name: "bib", seed: 21, back: [[0, 1.12, 0.34, 0.3], [0.55, 0.1, 0.74, 0.7], [0.62, -0.02, 0.7, 0.66], [0.58, -0.12, 0.5, 0.46], [0.42, -0.62, 0.56, 0.54], [0.34, -0.3, 0.5, 0.48], [0.22, -0.05, 0.34, 0.32]], sag: 0.22, cheek: 0.5, parts: [leg3(0.24, 0.4, 1.25, 0.25, { out: 0.1, foot: 1.7, toes: 3, claw: 0.1, toe: 0.46, knee: 1 }), { k: "arm", s: 0.56, a: 0.46, two: 1, len: 0.92, fat: 0.13, toes: 3, foot: 0.9, toe: 0.42, claw: 0, out: 0.5 }, eye(0.86, 0.68, 0.225, { ahead: 1.1, brow: 0.9, lid: 0.16 }), { k: "mouth", kind: "beak", size: 0.24, grin: 0.2, wide: 0.62, low: 0.12, long: 1.15 }, { k: "tail", s: 0.03, a: 0.62, len: 0.55, fat: 0.2, kind: "tuft", up: 0.5, curl: 0.8 }], gait: { waddle: 1.7, nod: 1.35, bounce: 0.9 }, skin: { base: "#ffb51f", belly: "#fff0c4", mark: "#1c4fd6", glow: "#ff5a3c", eye: "#7a3b12", pat: "saddle", scale: 1, amount: 0.6, wet: 0.1, fuzz: 0.5, coat: "down" }, soul: { bold: 0.6, busy: 0.6, warm: 0.8, vain: 0.7, nerve: 0.3 } },
+    bib: { v: 1, name: "bib", seed: 21, back: [[0, 1.12, 0.34, 0.3], [0.55, 0.1, 0.74, 0.7], [0.62, -0.02, 0.7, 0.66], [0.58, -0.12, 0.5, 0.46], [0.42, -0.62, 0.56, 0.54], [0.34, -0.3, 0.5, 0.48], [0.22, -0.05, 0.34, 0.32]], sag: 0.22, cheek: 0.5, parts: [leg(0.24, 0.4, 1.25, 0.25, { out: 0.1, foot: 1.7, toes: 3, claw: 0.1, toe: 0.46, knee: 1 }), { k: "arm", s: 0.56, a: 0.46, two: 1, len: 0.92, fat: 0.13, toes: 3, foot: 0.9, toe: 0.42, claw: 0, out: 0.5 }, eye(0.86, 0.68, 0.225, { ahead: 1.1, brow: 0.9, lid: 0.16 }), { k: "mouth", kind: "beak", size: 0.24, grin: 0.2, wide: 0.62, low: 0.12, long: 1.15 }, { k: "tail", s: 0.03, a: 0.62, len: 0.55, fat: 0.2, kind: "tuft", up: 0.5, curl: 0.8 }], gait: { waddle: 1.7, nod: 1.35, bounce: 0.9 }, skin: { base: "#ffb51f", belly: "#fff0c4", mark: "#1c4fd6", glow: "#ff5a3c", eye: "#7a3b12", pat: "saddle", scale: 1, amount: 0.6, wet: 0.1, fuzz: 0.5, coat: "down" }, soul: { bold: 0.6, busy: 0.6, warm: 0.8, vain: 0.7, nerve: 0.3 } },
     /* four legs, a seed jaw, all shoulders */
-    plum: { v: 1, name: "plum", seed: 31, back: [[0, 0.12, 0.4, 0.4], [0.6, 0.02, 0.66, 0.66], [0.66, -0.02, 0.62, 0.62], [0.56, 0.1, 0.6, 0.6], [0.5, -0.1, 0.62, 0.6], [0.44, -0.18, 0.5, 0.46], [0.2, -0.05, 0.34, 0.32]], nose: "button", sag: 0.2, cheek: 0.9, parts: [leg3(0.62, 0.34, 1.15, 0.24, { out: 0.22, foot: 1.3, toes: 4, claw: 0.14 }), leg3(0.2, 0.38, 1.2, 0.3, { out: 0.22, foot: 1.45, toes: 4, claw: 0.14 }), eye(0.83, 0.66, 0.15, { ahead: 0.95, brow: 0.3, lid: 0.06 }), { k: "mouth", kind: "jaw", size: 0.3, grin: 0.6, low: 0.42, wide: 0.78 }, { k: "ear", s: 0.72, a: 0.8, two: 1, len: 0.8, wide: 1, back: -0.2 }, { k: "tail", s: 0.02, a: 0.6, len: 1.1, fat: 0.15, kind: "whip", up: 0.3, curl: 1 }], skin: { base: "#b8325e", belly: "#ffd9bd", mark: "#5c1f4e", glow: "#ff9a52", eye: "#2a120c", pat: "mottle", scale: 1, amount: 0.32, wet: 0.1, fuzz: 0.8, coat: "fur", muzzle: 1 }, soul: { bold: 0.8, busy: 0.7, warm: 0.7, vain: 0.3, nerve: 0.2 } },
+    plum: { v: 1, name: "plum", seed: 31, back: [[0, 0.12, 0.4, 0.4], [0.6, 0.02, 0.66, 0.66], [0.66, -0.02, 0.62, 0.62], [0.56, 0.1, 0.6, 0.6], [0.5, -0.1, 0.62, 0.6], [0.44, -0.18, 0.5, 0.46], [0.2, -0.05, 0.34, 0.32]], nose: "button", sag: 0.2, cheek: 0.9, parts: [leg(0.62, 0.34, 1.15, 0.24, { out: 0.22, foot: 1.3, toes: 4, claw: 0.14 }), leg(0.2, 0.38, 1.2, 0.3, { out: 0.22, foot: 1.45, toes: 4, claw: 0.14 }), eye(0.83, 0.66, 0.15, { ahead: 0.95, brow: 0.3, lid: 0.06 }), { k: "mouth", kind: "jaw", size: 0.3, grin: 0.6, low: 0.42, wide: 0.78 }, { k: "ear", s: 0.72, a: 0.8, two: 1, len: 0.8, wide: 1, back: -0.2 }, { k: "tail", s: 0.02, a: 0.6, len: 1.1, fat: 0.15, kind: "whip", up: 0.3, curl: 1 }], skin: { base: "#b8325e", belly: "#ffd9bd", mark: "#5c1f4e", glow: "#ff9a52", eye: "#2a120c", pat: "mottle", scale: 1, amount: 0.32, wet: 0.1, fuzz: 0.8, coat: "fur", muzzle: 1 }, soul: { bold: 0.8, busy: 0.7, warm: 0.7, vain: 0.3, nerve: 0.2 } },
     /* six legs, a painted case, somebody small inside who hopes for the best */
-    button: { v: 1, name: "button", seed: 41, back: [[0, 0.02, 0.52, 0.36], [0.55, 0, 0.84, 0.56], [0.62, -0.04, 0.82, 0.56], [0.5, -0.06, 0.6, 0.42], [0.38, -0.08, 0.46, 0.38], [0.3, -0.12, 0.4, 0.34]], sag: 0.05, cheek: 0.3, parts: [leg3(0.66, 0.3, 0.95, 0.105, { out: 0.75, toes: 1, foot: 0.7 }), leg3(0.46, 0.3, 1, 0.105, { out: 0.8, toes: 1, foot: 0.7 }), leg3(0.24, 0.3, 1.1, 0.11, { out: 0.75, toes: 1, foot: 0.7 }), eye(0.88, 0.66, 0.125, { ahead: 1, out: -0.012, brow: 0.2, lid: 0.12 }), { k: "mouth", kind: "scraper", size: 0.2, grin: 0.5, wide: 0.45 }, { k: "feeler", s: 0.86, a: 0.86, two: 1, len: 0.95, fat: 0.036, kind: "club" }, { k: "shell", kind: "case", from: 0.03, to: 0.7, cover: 0.5, up: 0.3, s: 0.4 }], skin: { base: "#ff7a3c", belly: "#ffd7a0", mark: "#ffd23a", glow: "#fff1c0", eye: "#20140e", shell: "#1f55e0", pat: "spots", scale: 1, amount: 0.5, wet: 0.25, fuzz: 0 }, soul: { bold: 0.2, busy: 0.7, warm: 0.7, vain: 0.5, nerve: 0.8 } },
+    button: { v: 1, name: "button", seed: 41, back: [[0, 0.02, 0.52, 0.36], [0.55, 0, 0.84, 0.56], [0.62, -0.04, 0.82, 0.56], [0.5, -0.06, 0.6, 0.42], [0.38, -0.08, 0.46, 0.38], [0.3, -0.12, 0.4, 0.34]], sag: 0.05, cheek: 0.3, parts: [leg(0.66, 0.3, 0.95, 0.105, { out: 0.75, toes: 1, foot: 0.7 }), leg(0.46, 0.3, 1, 0.105, { out: 0.8, toes: 1, foot: 0.7 }), leg(0.24, 0.3, 1.1, 0.11, { out: 0.75, toes: 1, foot: 0.7 }), eye(0.88, 0.66, 0.125, { ahead: 1, out: -0.012, brow: 0.2, lid: 0.12 }), { k: "mouth", kind: "scraper", size: 0.2, grin: 0.5, wide: 0.45 }, { k: "feeler", s: 0.86, a: 0.86, two: 1, len: 0.95, fat: 0.036, kind: "club" }, { k: "shell", kind: "case", from: 0.03, to: 0.7, cover: 0.5, up: 0.3, s: 0.4 }], skin: { base: "#ff7a3c", belly: "#ffd7a0", mark: "#ffd23a", glow: "#fff1c0", eye: "#20140e", shell: "#1f55e0", pat: "spots", scale: 1, amount: 0.5, wet: 0.25, fuzz: 0 }, soul: { bold: 0.2, busy: 0.7, warm: 0.7, vain: 0.5, nerve: 0.8 } },
     /* a long one with many short feet. It is always the front that has the ideas */
-    noodle: { v: 1, name: "noodle", seed: 51, back: [[0, 0.06, 0.3, 0.3], [0.62, 0, 0.42, 0.42], [0.7, 0.02, 0.44, 0.44], [0.7, 0.06, 0.44, 0.44], [0.66, 0.22, 0.44, 0.44], [0.6, 0.12, 0.46, 0.46], [0.52, -0.42, 0.54, 0.52], [0.36, -0.22, 0.5, 0.46]], sag: 0.06, cheek: 0.7, parts: [0.7, 0.6, 0.5, 0.4, 0.3, 0.18].map((s, i) => leg3(s, 0.26, 0.42, 0.135, { out: 0.15, toes: 0, kind: "proleg", rake: 0 })).concat([eye(0.88, 0.74, 0.215, { ahead: 0.95, out: 0.02, brow: 0.35 }), { k: "mouth", kind: "scraper", size: 0.26, grin: 0.9, wide: 0.6, low: 0.26 }, { k: "feeler", s: 0.86, a: 0.84, two: 1, len: 0.62, fat: 0.055, kind: "knob" }, { k: "horn", s: 0.06, a: 0.92, two: 0, len: 0.62, fat: 0.13 }]), skin: { base: "#19b8a6", belly: "#fff3c2", mark: "#ff4f6e", glow: "#ffd23a", eye: "#2a1410", pat: "bands", scale: 1, amount: 0.6, wet: 0.1, fuzz: 0.5, coat: "velvet" }, soul: { bold: 0.4, busy: 0.3, warm: 1, vain: 0.3, nerve: 0.4 } },
+    noodle: { v: 1, name: "noodle", seed: 51, back: [[0, 0.06, 0.3, 0.3], [0.62, 0, 0.42, 0.42], [0.7, 0.02, 0.44, 0.44], [0.7, 0.06, 0.44, 0.44], [0.66, 0.22, 0.44, 0.44], [0.6, 0.12, 0.46, 0.46], [0.52, -0.42, 0.54, 0.52], [0.36, -0.22, 0.5, 0.46]], sag: 0.06, cheek: 0.7, parts: [0.7, 0.6, 0.5, 0.4, 0.3, 0.18].map((s, i) => leg(s, 0.26, 0.42, 0.135, { out: 0.15, toes: 0, kind: "proleg", rake: 0 })).concat([eye(0.88, 0.74, 0.215, { ahead: 0.95, out: 0.02, brow: 0.35 }), { k: "mouth", kind: "scraper", size: 0.26, grin: 0.9, wide: 0.6, low: 0.26 }, { k: "feeler", s: 0.86, a: 0.84, two: 1, len: 0.62, fat: 0.055, kind: "knob" }, { k: "horn", s: 0.06, a: 0.92, two: 0, len: 0.62, fat: 0.13 }]), skin: { base: "#19b8a6", belly: "#fff3c2", mark: "#ff4f6e", glow: "#ffd23a", eye: "#2a1410", pat: "bands", scale: 1, amount: 0.6, wet: 0.1, fuzz: 0.5, coat: "velvet" }, soul: { bold: 0.4, busy: 0.3, warm: 1, vain: 0.3, nerve: 0.4 } },
     /* four long legs, a long tongue, its head in the flowers and its thoughts as well */
-    stilts: { v: 1, name: "stilts", seed: 61, back: [[0, 0.3, 0.26, 0.26], [0.42, 0.12, 0.52, 0.5], [0.46, 0.1, 0.46, 0.44], [0.42, 0.3, 0.27, 0.27], [0.46, -0.12, 0.22, 0.22], [0.42, -0.55, 0.38, 0.36], [0.32, -0.34, 0.33, 0.29], [0.24, -0.06, 0.22, 0.19]], sag: 0.16, cheek: 0.2, parts: [leg3(0.44, 0.36, 2.5, 0.15, { shape: [1.7, 0.62, 0.6, 0.34, 0.32], out: 0.12, foot: 1.15, toes: 2, claw: 0.22, sole: 0.7, thigh: 0.46, rake: 0.3, toe: 0.5 }), leg3(0.16, 0.38, 2.6, 0.165, { shape: [1.95, 0.64, 0.6, 0.34, 0.32], out: 0.14, foot: 1.15, toes: 2, claw: 0.22, sole: 0.7, thigh: 0.46, rake: -0.35, toe: 0.5 }), eye(0.85, 0.66, 0.195, { out: -0.01, ahead: 0.9, brow: 0.7, lid: -0.16, lean: -0.16 }), { k: "mouth", kind: "tongue", size: 0.17, grin: 0.55, wide: 0.42, low: 0.42 }, { k: "ear", s: 0.76, a: 0.7, two: 1, len: 0.62, wide: 0.5, back: -0.45, up: -0.25 }, { k: "tail", s: 0.03, a: 0.65, len: 0.7, fat: 0.08, kind: "bulb", up: 0.6, curl: 0.9 }], skin: { base: "#2f5be8", belly: "#ffd6ea", mark: "#ff3f9a", glow: "#ffd23a", eye: "#3a1450", pat: "lines", scale: 1, amount: 0.5, wet: 0.15, fuzz: 0.2, coat: "fur", hair: 0.55, nose: "#231436", muzzle: 0.5 }, soul: { bold: 0.3, busy: 0.4, warm: 0.6, vain: 0.8, nerve: 0.9 } }
+    stilts: { v: 1, name: "stilts", seed: 61, back: [[0, 0.3, 0.26, 0.26], [0.42, 0.12, 0.52, 0.5], [0.46, 0.1, 0.46, 0.44], [0.42, 0.3, 0.27, 0.27], [0.46, -0.12, 0.22, 0.22], [0.42, -0.55, 0.38, 0.36], [0.32, -0.34, 0.33, 0.29], [0.24, -0.06, 0.22, 0.19]], sag: 0.16, cheek: 0.2, parts: [leg(0.44, 0.36, 2.5, 0.15, { shape: [1.7, 0.62, 0.6, 0.34, 0.32], out: 0.12, foot: 1.15, toes: 2, claw: 0.22, sole: 0.7, thigh: 0.46, rake: 0.3, toe: 0.5 }), leg(0.16, 0.38, 2.6, 0.165, { shape: [1.95, 0.64, 0.6, 0.34, 0.32], out: 0.14, foot: 1.15, toes: 2, claw: 0.22, sole: 0.7, thigh: 0.46, rake: -0.35, toe: 0.5 }), eye(0.85, 0.66, 0.195, { out: -0.01, ahead: 0.9, brow: 0.7, lid: -0.16, lean: -0.16 }), { k: "mouth", kind: "tongue", size: 0.17, grin: 0.55, wide: 0.42, low: 0.42 }, { k: "ear", s: 0.76, a: 0.7, two: 1, len: 0.62, wide: 0.5, back: -0.45, up: -0.25 }, { k: "tail", s: 0.03, a: 0.65, len: 0.7, fat: 0.08, kind: "bulb", up: 0.6, curl: 0.9 }], skin: { base: "#2f5be8", belly: "#ffd6ea", mark: "#ff3f9a", glow: "#ffd23a", eye: "#3a1450", pat: "lines", scale: 1, amount: 0.5, wet: 0.15, fuzz: 0.2, coat: "fur", hair: 0.55, nose: "#231436", muzzle: 0.5 }, soul: { bold: 0.3, busy: 0.4, warm: 0.6, vain: 0.8, nerve: 0.9 } }
   };
   var clone = (g) => JSON.parse(JSON.stringify(g));
   var V6 = () => ({ bold: 0.5, busy: 0.5, warm: 0.7, vain: 0.4, nerve: 0.4 });
@@ -55391,8 +52223,12 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
       }
     }
   };
-  function work(ms = 3) {
+  function work(ms = 3, first2 = null) {
     const t = performance.now();
+    if (first2) {
+      const i = JOBS.findIndex((j) => j.b === first2 && j.i === 0);
+      if (i > 0) JOBS.unshift(JOBS.splice(i, 1)[0]);
+    }
     while (JOBS.length && performance.now() - t < ms) {
       const j = JOBS[0], r = j.it.next();
       if (r.done) {
@@ -55492,28 +52328,28 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
       if (this.load) {
         const m2 = this.load;
         if (m2.parent !== this.g) this.g.add(m2);
-        const at2 = b6.places.hold, l = qv(qc2(b6.q), [at2[0] - b6.p[0], at2[1] - b6.p[1], at2[2] - b6.p[2]]);
+        const at3 = b6.places.hold, l = qv(qc2(b6.q), [at3[0] - b6.p[0], at3[1] - b6.p[1], at3[2] - b6.p[2]]);
         m2.position.set(...l);
       }
       return this;
     }
-    act(n, k = 1, at2) {
-      return this.b.soul.act(n, k, at2 ? [at2.x / this.scale, at2.y / this.scale, at2.z / this.scale] : null);
+    act(n, k = 1, at3) {
+      return this.b.soul.act(n, k, at3 ? [at3.x / this.scale, at3.y / this.scale, at3.z / this.scale] : null);
     }
-    look(at2) {
+    look(at3) {
       const o = this.b.soul;
-      if (!at2) {
+      if (!at3) {
         o.at = null;
         return;
       }
-      if (at2.eye) at2 = at2.eye;
+      if (at3.eye) at3 = at3.eye;
       const s = this.scale;
       o.at = { get x() {
-        return at2.x / s;
+        return at3.x / s;
       }, get y() {
-        return at2.y / s;
+        return at3.y / s;
       }, get z() {
-        return at2.z / s;
+        return at3.z / s;
       } };
     }
     mood(o) {
@@ -55602,6 +52438,3734 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
   var { max: max4 } = Math;
   var L_ = V();
 
+  // src/hatch.js
+  var HOLD = 2.9;
+  var FREE = 15.6 + HOLD;
+  var TELL = 16.6 + HOLD;
+  var GOES = 28.6 + HOLD;
+  var FEET = 3.1;
+  var HULL = -0.15;
+  var past = (t) => t < 6.5 ? t : max(6.5, t - HOLD);
+  var Hatch = class {
+    /** old: the skin he has worn so far. W: the winged one. c, e: middle and turn of the stem */
+    constructor(old, W3, c3, e2) {
+      this.old = old;
+      this.W = W3;
+      this.g = W3.k;
+      const q3 = new three_module_exports.Quaternion().setFromEuler(e2), ax = this.ax = V(0, 1, 0).applyQuaternion(q3), n = this.n = V(0, 0, 1).applyQuaternion(q3);
+      this.c = c3;
+      if (n.x * c3.x + n.z * c3.z > 0) n.negate();
+      this.sd = V().crossVectors(ax, n).normalize();
+      old.len = 3.6;
+      old.b.grip = [0.7, 0.1, 1];
+      old.b.soul.kept = null;
+      old.b.soul.lip = null;
+      old.on = "wall";
+      old.look(null);
+      old.mood({ hunger: 0, sleepy: 0, wonder: 0, joy: 0, shy: 0, fear: 0 });
+      this.lay(old, this.at(HULL), 0);
+      for (let i = 0; i < 50; i++) old.step(1 / 60, { go: 0, h: () => -99, water: null });
+      const keep = (k, L) => Object.entries(L).map(([id, [r, a6]]) => {
+        const v = k.s.u[id].value;
+        return { v, a: v.clone(), b: v.clone().lerp(v.isVector4 ? new three_module_exports.Vector4(...r, v.w) : V(...r), a6) };
+      });
+      this.dry = keep(old, { uBase: [[0.4, 0.275, 0.12], 0.85], uBelly: [[0.5, 0.4, 0.23], 0.85], uMark: [[0.36, 0.24, 0.1], 0.75], uGlowC: [[0.8, 0.66, 0.36], 0.8], uShell: [[0.52, 0.38, 0.18], 0.85] });
+      this.soft = keep(this.g, { uBase: [[0.43, 0.38, 0.2], 0.86], uBelly: [[0.52, 0.47, 0.32], 0.8], uMark: [[0.62, 0.5, 0.26], 0.85] });
+      this.g.g.visible = false;
+      this.pose(0);
+      for (let i = 0; i < 20; i++) this.g.step(1 / 60, { go: 0, h: () => -99, water: null });
+    }
+    /** on the stem: u along it from its middle, o out from it */
+    at(u4, o = 0.09) {
+      return this.c.clone().addScaledVector(this.ax, u4).addScaledVector(this.n, o);
+    }
+    /** laid along the stem with the back outward, and th leaned out of it, backwards */
+    lay(k, p, th) {
+      const F = this.ax.clone().multiplyScalar(cos(th)).addScaledVector(this.n, sin(th)), U2 = this.n.clone().multiplyScalar(cos(th)).addScaledVector(this.ax, -sin(th)), a6 = F.clone().addScaledVector(U2, -F.y / U2.y);
+      k.up.copy(U2);
+      k.yaw = atan2(a6.x, a6.z);
+      k.p.copy(p);
+      k.v.set(0, 0, 0);
+      this.F = F;
+      this.U = U2;
+    }
+    pose(t) {
+      const g = this.g;
+      const a6 = 0.5 * ss(t, 3, 3.9) + 0.5 * ss(t, 4.4, 5.4), b6 = ss(t, 6.9, 8.2), sway = 0.035 * sin(t * 1.3) * ss(t, 8, 9.5) * (1 - 0.6 * ss(t, 12, 13));
+      g.len = lerp2(3.25, 4.3, ss(t, 7.6, 11));
+      const k = g.len / 4.3, th = lerp2(1.27 * a6, -0.3 + sway, b6), up2 = this.at(lerp2(HULL - 0.35, HULL + 1.75, a6), lerp2(-0.08, 0.3, a6));
+      this.lay(g, up2, th);
+      if (b6 > 0) {
+        const hang = this.at(3.72).addScaledVector(this.F, -FEET * k);
+        g.p.lerp(hang, b6);
+        g.p.addScaledVector(this.n, 0.55 * sin(PI * b6));
+      }
+      g.on = t < 7.5 ? "air" : "wall";
+      g.b.tuck = 1 - ss(t, 6.8, 7.3);
+      g.b.grip = t < 7.5 ? null : [0.42, 0.42, 0.8];
+    }
+    step(T_, dt, G2) {
+      const t = past(T_), hold = T_ > 6 && t <= 6.5, h = T_ - 6;
+      const { old, g, W: W3 } = this, cam = G2.gfx.cam.position, so = old.b.soul, s = g.b.soul, once = (id, at3, f) => {
+        if (t > at3 && !(this.did ||= {})[id]) {
+          this.did[id] = 1;
+          f();
+        }
+      };
+      {
+        const e2 = -1.3 * ss(t, 1.5, 2.2);
+        so.one = [e2, e2];
+        if (t < 1.5) old.look(cam);
+        else old.look(null);
+        const d2 = ss(t, 2, 5);
+        for (const c3 of this.dry) c3.v.copy(c3.a).lerp(c3.b, d2);
+        const w = ss(t, 2.6, 3.7) * lerp2(1, 0.8, ss(t, 7, 8));
+        (this.slit ||= new three_module_exports.Vector4()).set(2.12, 0.8 * ss(t, 2.5, 3.6) + 1e-3, 0.36 * w, d2);
+        old.s.u.uSlit?.value.copy(this.slit);
+        once("dbl", -1, () => {
+          old.s.m.side = three_module_exports.DoubleSide;
+        });
+        const rock = 0.05 * sin(t * 9) * (ss(t, 2.4, 2.8) * (1 - ss(t, 3.7, 4)) + ss(t, 4.4, 4.7) * (1 - ss(t, 5.2, 5.5)) + 0.8 * ss(t, 7, 7.3) * (1 - ss(t, 8, 8.4)));
+        if (t < 9) {
+          this.lay(old, this.at(HULL), rock * 0.5);
+          old.step(dt, { go: 0, h: () => -99, water: null });
+        }
+      }
+      once("crack", 2.6, () => G2.say?.("crack", g.p, 0.6));
+      once("push", 4.5, () => G2.say?.("unfold", g.p));
+      once("out", 7.2, () => G2.say?.("unfold", g.p));
+      once("drip", 8.4, () => G2.say?.("surface", g.p, 0.8));
+      if (t > 8.8 && t < 12) G2.say?.("unfold", g.p);
+      once("wide", 14.2, () => G2.say?.("unfold", g.p));
+      g.g.visible = t > 2.55;
+      this.pose(t);
+      {
+        const e2 = -1.3 * (1 - ss(t, 5.7, 6.2));
+        s.one = t < 6.4 ? [e2, e2] : null;
+        const c3 = ss(t, 8, 12.6);
+        for (const q3 of this.soft) q3.v.copy(q3.b).lerp(q3.a, c3);
+      }
+      const tip = (sd2) => {
+        const w = W3.W[sd2 > 0 ? 0 : 1].o;
+        w.updateWorldMatrix(true, false);
+        return V(0.55 * sd2, 0, 0).applyMatrix4(w.matrixWorld);
+      };
+      W3.wet = 1 - ss(t, 10.6, 12.6);
+      W3.open = 0.1 + 0.9 * ss(t, 8.6, 11.8) + 0.015 * sin(t * 5) * W3.wet;
+      W3.up = 1 - ss(t, 14, 15.2);
+      const shiver = t > 15.3 ? max(0, sin((t - 15.3) * 2.4 - 0.6)) ** 2 : 0;
+      W3.beat = 0.4 * shiver;
+      W3.ready = ss(t, 15.2, 16);
+      W3.size = lerp2(0.3, 1, ss(t, 3.6, 7.6));
+      W3.root.visible = t > 3.2;
+      s.stiff = hold ? 1 : 0;
+      s.over = ss(t, 5.6, 6.2) * (1 - ss(t, 7, 7.8));
+      g.look(hold && h > 0.9 ? h < 1.6 ? V(cam.x + this.sd.x * 5, cam.y, cam.z + this.sd.z * 5) : h < 2.3 ? V(cam.x - this.sd.x * 6, cam.y - 1, cam.z - this.sd.z * 6) : h < 2.75 ? V(g.p.x + this.n.x * 5, 0, g.p.z + this.n.z * 5) : cam : t < 8.7 ? cam : t < 9.9 ? tip(1) : t < 11.1 ? tip(-1) : t < 11.8 ? cam : t < 13.8 ? (
+        /* once more to the one he was */
+        this.old.eye
+      ) : t < 14.9 ? tip(1) : t < 17.4 || t % 4.2 < 1.6 ? cam : V(g.p.x + this.n.x * 4, g.p.y + 9, g.p.z + this.n.z * 4));
+      g.mood({ wonder: 0.7 * ss(t, 6, 7) * (1 - ss(t, 13.8, 14.6)), joy: 0.6 * ss(t, 14, 15.2), hunger: 0 });
+      g.step(dt, { go: 0, h: () => -99, water: null });
+      W3.step(dt);
+    }
+    /** the picture, from inside the bowl and low over the water, so that one is before his face when he hangs head down. Further away as he gets bigger, and right behind him when the wings open to both sides */
+    eye(T_, tall) {
+      const t = past(T_), back = ss(t, 11.9, 12.7) * (1 - ss(t, 13.7, 14.6)), n = V(this.n.x, 0, this.n.z).normalize(), s = V(this.sd.x, 0, this.sd.z).normalize(), k = this.g.len / 4.3, up2 = ss(t, 6.8, 9), a6 = lerp2(lerp2(lerp2(-0.75, -0.3, ss(t, 2.8, 5.2)), -0.85, up2), -0.2, ss(t, 13.6, 15.8)), d2 = lerp2(lerp2(lerp2(5.4, 4.7, ss(t, 2.6, 5)), 6.4, up2), 7.8, ss(t, 9.6, 12.6)) * (tall ? 1.45 : 1) * (1 - 0.24 * back), he = this.g.p.clone().addScaledVector(this.F, 2.5 * k).addScaledVector(this.U, 0.8 * k), to = this.at(HULL + 1.8, 0.9).lerp(he, 0.86 * ss(t, 2.8, 5));
+      to.lerp(this.at(2.75, 1.4), up2);
+      to.lerp(this.old.eye, 0.48 * back);
+      const at3 = to.clone().addScaledVector(n, d2 * cos(a6)).addScaledVector(s, d2 * sin(a6));
+      at3.y = to.y + lerp2(lerp2(1.3, 0.25, ss(t, 2.8, 5)), 0.17 * d2, up2);
+      const hang = ss(t, 3, 5.2) * (1 - ss(t, 6.9, 8.4)) * (tall ? 0.2 : 0.66), rt = to.clone().sub(at3).cross(V(0, 1, 0)).normalize();
+      at3.addScaledVector(rt, -hang);
+      to.addScaledVector(rt, -hang);
+      return { at: at3.toArray(), to: to.toArray(), fov: 44, foc: d2 * 0.92, ap: 0.05, clear: 2.4 };
+    }
+  };
+
+  // src/glider.js
+  var leg2 = (s, len2, fat, o) => ({ k: "leg", s, a: 0.22, two: 1, len: len2, fat, out: 0.58, toes: 2, foot: 0.6, claw: 0.12, ...o });
+  var GLIDER = { v: 1, name: "glider", seed: 81, lid: 0.88, back: [[0, 0.05, 0.1, 0.1], [0.4, 0.03, 0.165, 0.165], [0.44, 0.02, 0.185, 0.185], [0.46, 0, 0.18, 0.19], [0.46, -0.02, 0.175, 0.2], [0.42, -0.04, 0.22, 0.25], [0.36, 0.1, 0.42, 0.52], [0.42, 0.04, 0.5, 0.62], [0.34, -0.12, 0.4, 0.48], [0.24, -0.1, 0.22, 0.22], [0.24, -0.02, 0.5, 0.46], [0.22, -0.05, 0.4, 0.36]], sag: 0.02, cheek: 0.25, parts: [leg2(0.8, 1.15, 0.072, { rake: 1.15 }), leg2(0.74, 1.25, 0.075, { rake: 0.8 }), leg2(0.68, 1.45, 0.078, { rake: 0.35 }), { k: "horn", s: 4e-3, a: 0.6, two: 1, len: 0.36, fat: 0.05, lean: -2.6, bend: 0.35 }, { k: "eye", s: 0.93, a: 0.62, two: 1, r: 0.3, ahead: 0.72, out: 0.05, lean: -0.04 }, { k: "mouth", kind: "scraper", size: 0.2, grin: 0.85, low: 0.23, wide: 0.74 }], skin: { base: "#dd7f0c", belly: "#efbd58", mark: "#7d2208", glow: "#ffd23f", eye: "#e08a1a", horn: "#4a2010", pat: "plain", rings: [10, 0.6], scale: 1, amount: 0.34, wet: 0.35, fuzz: 0 }, soul: { bold: 0.8, busy: 0.4, warm: 0.5, vain: 0.2, nerve: 0.1 } };
+  var leaf = (hind2) => {
+    const nu = 46, nv = 18, P = [], A = [], I = [];
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const u4 = i / nu, v = j / nv, tip = Math.sqrt(max(0, 1 - max(0, (u4 - 0.7) / 0.3) ** 2.4)), c3 = hind2 ? 0.34 * (0.5 + 0.5 * ss(u4, 0, 0.13)) * (1 - 0.36 * ss(u4, 0.25, 1)) * tip : 0.225 * (0.28 + 0.72 * ss(u4, 0, 0.45)) * tip, f = 0.02 + 0.035 * sin(PI * u4) - 0.05 * (1 - tip);
+      P.push(u4, 0, f - c3 * v);
+      A.push(u4, v, hind2, c3);
+    }
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const a6 = i * (nv + 1) + j, b6 = a6 + nv + 1;
+      I.push(a6, b6, a6 + 1, a6 + 1, b6, b6 + 1);
+    }
+    const g = new three_module_exports.BufferGeometry();
+    g.setAttribute("position", new three_module_exports.Float32BufferAttribute(P, 3));
+    g.setAttribute("aV", new three_module_exports.Float32BufferAttribute(A, 4));
+    g.setIndex(I);
+    return g;
+  };
+  var film = (u4) => mat({ name: "wing", shadow: false, blend: true, side: three_module_exports.DoubleSide, u: u4, vh: "in vec3 position;in vec4 aV;out vec4 vQ;out vec3 vF;uniform float uOpen,uBend,uDamp;", vs: "float o=uOpen,cr=max(uDamp,1.-o);vec3 q=position;q.x*=mix(.26,1.,o);q.z*=mix(.42,1.,o);float a1=aV.x*13.+aV.y*4.+aV.z,a2=aV.y*14.-aV.x*6.+1.,a3=aV.x*27.+aV.y*10.,rt=smoothstep(0.,.15,aV.x);/* wet silk: long soft folds, and a small one across */ q.y+=cr*(.046*sin(a1)+.024*sin(a2)+.009*sin(a3))*rt+uBend*aV.x*aV.x;P=(modelMatrix*vec4(q,1.)).xyz;vec3 nn=vec3(-uBend*2.*aV.x-cr*rt*(.62*cos(a1)-.16*cos(a2)+.22*cos(a3)),1.,.30*sin(aV.y*38.)*(1.-cr)+cr*rt*(.34*cos(a1)+.72*cos(a2)));N=normalize(mat3(modelMatrix)*nn);vF=normalize(mat3(modelMatrix)*vec3(-uBend*2.*aV.x,1.,0.));vQ=aV;", fh: `in vec4 vQ;in vec3 vF;uniform float uDamp,uBeat,uReady,uFlash,uNoWing;uniform vec3 uFace;
+vec2 h2(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
+vec2 net(vec2 p){vec2 i=floor(p),f=p-i;float a=9.,b=9.;vec2 A=vec2(9.),B=vec2(8.);for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),r=g+h2(i+g)*.72+.14-f;float d=dot(r,r);if(d<a){b=a;B=A;a=d;A=r;}else if(d<b){b=d;B=r;}}return vec2(sqrt(a),dot(.5*(A+B),normalize(B-A)));}/* .y: how far to the border of the cell */
+float ln(float d,float w,float aa){return smoothstep(w+aa,max(0.,w-aa*.6),abs(d))*min(1.,w/max(aa*.6,1e-4));}`, fs: `vec3 v=normalize(uCam-vP);/* seen from the edge, or beating: its folds and lines run into one another */ float lie=max(smoothstep(.74,.30,abs(dot(normalize(vF),v))),.9*uBeat)*(1.-uDamp);vec3 n=normalize(mix(normalize(vN),normalize(vF),lie));if(dot(n,v)<0.)n=-n;float nv_=max(dot(n,v),0.),u=vQ.x,w=vQ.y,hd=vQ.z,c_=vQ.w;float z=w*c_;/* z: how far behind the front edge, in lengths of a wing */
+float ax=fwidth(u),az=fwidth(z)+1e-5,ve=0.;ve=max(ve,ln(z-.003,.0040,az));ve=max(ve,ln(z-mix(.020,.012,u),.0017,az)*step(u,.52));ve=max(ve,ln(z-mix(.040,.030,u),.0030,az));ve=max(ve,ln(w-(.36+.10*u),.0022/max(c_,.03),az/max(c_,.03))*step(.04,u));ve=max(ve,ln(w-(.56-.05*sin(u*5.)),.0019/max(c_,.03),az/max(c_,.03))*step(.10,u));ve=max(ve,ln(w-(.78+.05*sin(u*4.+1.)),.0016/max(c_,.03),az/max(c_,.03))*step(.16,u));
+ float front=step(z,mix(.040,.030,u));float ru=u*mix(27.,30.,hd);ve=max(ve,ln(fract(ru)-.5,.034,ax*28.)*front*(1.-.75*lie));ve=max(ve,ln(u-.52,.0030,ax)*step(z,mix(.040,.030,u)));/* the notch in the middle */
+ vec2 q=vec2(u*mix(24.,22.,hd)*(1.+.35*w),w*mix(6.5,10.,hd)*(.75+.5*w));vec2 k=net(q);float aq=length(fwidth(q))*.8,ed=ln(k.y,.026,aq),/* seen from the edge, or beating: no net any more, only an even sheen */ far=max(smoothstep(.13,.42,aq),lie);ve*=1.-.80*far*(1.-front);ve=max(ve,mix(ed*.86,.10,far)*(1.-front));ve=max(ve,smoothstep(.975,.99,w)*.8);
+ /* the window near the tip, and honey at the root */float st=step(.80,u)*step(u,.885)*step(z,.030)*step(.004,z);float ho=exp(-u*mix(16.,7.,hd))*mix(.5,1.,hd);
+ vec3 rf=reflect(-v,n),sk=envAt(normalize(rf+vec3(0.,.05,0.)),.10);float fr=.045+.955*pow(1.-nv_,5.);float sh=sunQuick(vP);vec3 thin=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+nv_*1.7+u*.9+w*.6+k.x*.25*(1.-far)));/* seen from the edge the colours run together into one pale sheen, and one still looks through: no striped straws */ float eg=smoothstep(.04,.42,nv_);thin=mix(vec3(.42),thin,.2+.8*eg);
+ vec3 c=sk*(.62+1.0*thin);float a=clamp(fr*.95+.15+.09*(1.-uDamp)*(1.-uBeat)+.10*uBeat,0.,mix(.34,.80,eg));/* open and at rest they are not lines only: the sky lies on them, in colours */ c+=thin*uSkyC*.30*(1.-uDamp)*eg;vec3 ns=normalize(vF);if(dot(ns,v)<0.)ns=-ns;ns=normalize(mix(n,ns,.82*(1.-uDamp)));/* the flash of the sun goes over the whole wing as one soft band, not along every fold */ float s=max(dot(reflect(-v,ns),uSunD),0.);vec3 sp=uSunC*sh*(pow(s,70.)*.07+pow(max(dot(rf,uSunD),0.),900.)*1.2*(1.-smoothstep(.02,.10,length(fwidth(n)))));/* ready to go: a gleam runs from the root out to the tip, again and again, slowly */ {float gw=(u+.10*w-fract(uT*.238)*2.3+.45)*6.5;sp+=(uSunC*(.35+.65*sh)*.055+uSkyC*.10)*exp(-gw*gw)*uReady;}/* the hand has moved: the tips catch the sun for a moment */ sp+=(uSunC*.17+uSkyC*.10)*(.45+thin)*smoothstep(.50,.98,u)*uFlash;c=(c*a+sp)/max(a,.02);a=clamp(a+dot(sp,vec3(.25)),0.,.95);c=mix(c,(uSkyC*.35+uSunC*sh*.30)*vec3(1.,.66,.16),ho*.8);a=max(a,ho*.55);
+ vec3 vc=(uSkyC*.30+uSunC*sh*(.18+.5*max(dot(n,uSunD),0.)))*vec3(.085,.040,.022)+sk*fr*.15;c=mix(c,vc,ve);a=mix(a,.94,ve);vec3 sc_=(uSkyC*.3+uSunC*sh*.42)*vec3(.80,.20,.035);c=mix(c,sc_,st);a=mix(a,.96,st);/* not dry yet: milky, and the light goes through it as through wet paper */ vec3 mk=(uSkyC*.62+uSunC*sh*(.10+.42*abs(dot(n,uSunD))))*vec3(.86,.84,.56);float ed_=pow(1.-nv_,1.6);c=mix(c,mix(mk,mk*vec3(.46,.33,.17),ve*.85)+sk*fr*.7+sp*.6,uDamp*.92);a=mix(a,mix(.40+.42*ed_,.86,ve),uDamp);/* no wing lies over his face when he looks at us: where it would, it is only a breath */ {vec3 fd=uFace-uCam,fq=vP-uCam;float fl=length(fd);fd/=fl;float al=dot(fq,fd);a*=1.-.86*uNoWing*(1.-smoothstep(.45,1.05,length(fq-fd*al)))*step(al,fl);}put(c,vP);oC.a=a;` });
+  var F_;
+  var H_;
+  var Glider = class {
+    constructor(G2, k) {
+      this.G = G2;
+      this.k = k;
+      this.open = 0;
+      this.up = 1;
+      this.beat = 0;
+      this.t = 0;
+      k.len = 4.3;
+      k.near = true;
+      k.breed.want(k.b.P, 0);
+      this.u = { uOpen: { value: 0 }, uBend: { value: 0 }, uDamp: { value: 0 }, uBeat: { value: 0 }, uReady: { value: 0 }, uFlash: { value: 0 }, uNoWing: { value: 0 }, uFace: { value: new three_module_exports.Vector3() } };
+      const m2 = film(this.u), P = k.b.P, near3 = (p) => {
+        let b6 = 0, d2 = 1e9;
+        for (const q3 of P.back) {
+          const l = len(sub(k.b.rig.b0[q3.i], p));
+          if (l < d2) {
+            d2 = l;
+            b6 = q3.i;
+          }
+        }
+        return b6;
+      };
+      this.root = new three_module_exports.Group();
+      this.W = [[0, 1], [0, -1], [1, 1], [1, -1]].map(([hind2, sd2]) => {
+        const at3 = place(P.S, hind2 ? 0.665 : 0.735, 0.8, 0.12).p, p = [Math.abs(at3[0]) * sd2, at3[1] - P.ground, at3[2]], b6 = near3(p), o = new three_module_exports.Object3D(), w = new three_module_exports.Mesh(hind2 ? H_ ||= leaf(1) : F_ ||= leaf(0), m2);
+        w.scale.set(sd2, 1, 1).multiplyScalar(P.long * (hind2 ? 0.8 : 0.84));
+        w.frustumCulled = false;
+        o.add(w);
+        this.root.add(o);
+        return { hind: hind2, sd: sd2, b: b6, d: sub(p, k.b.rig.b0[b6]), o };
+      });
+      this.root.visible = false;
+      G2.gfx.glass.add(this.root);
+    }
+    /** after its body has taken its step */
+    step(dt) {
+      const { k, root } = this, r = k.b.rig, t = this.t += dt, o = this.open;
+      root.visible = k.g.visible && !!k.g.parent;
+      root.position.copy(k.p);
+      root.quaternion.set(...k.b.q);
+      root.scale.setScalar(k.scale);
+      this.u.uOpen.value = ss(o, 0, 1);
+      this.u.uDamp.value = this.wet ?? 0;
+      this.u.uBeat.value = this.beat;
+      this.u.uReady.value = this.ready || 0;
+      this.u.uFlash.value = this.flash || 0;
+      this.u.uNoWing.value = this.clear || 0;
+      this.u.uFace.value.copy(k.eye);
+      const f = t * 2 * PI * lerp2(9.5, 12, this.beat), hum = 0.012 * sin(t * 61) * (o > 0.95 ? 1 : 0);
+      this.u.uBend.value = 0.05 * (1 - this.up) + this.beat * 0.1 * cos(f);
+      for (const w of this.W) {
+        const ph = f + (w.hind ? 1.5 : 0), b6 = this.beat * 0.78 * sin(ph), lift = lerp2(w.hind ? 0.1 : 0.17, 1.38 - 0.1 * w.hind, this.up) + b6 + hum, sweep = lerp2(w.hind ? 0.16 : -0.1, 1.02, max(this.up * 0.9, 1 - o)), pitch = -0.3 * this.beat * cos(ph) - 0.05, q3 = add(r.X[w.b], qv(r.Q[w.b], w.d));
+        w.o.position.set(q3[0], q3[1], q3[2]);
+        w.o.scale.setScalar(this.size ?? 1);
+        w.o.quaternion.set(...r.Q[w.b]);
+        w.o.rotateY(w.sd * sweep);
+        w.o.rotateZ(w.sd * lift);
+        w.o.rotateX(pitch);
+      }
+    }
+  };
+
+  // src/flight.js
+  var TURN = 16.4;
+  var WAY = [[0, 8.9, 6, 13.4], [0.8, 8.2, 8.6, 13], [1.7, 4.8, 10.4, 9.8], [2.9, -2, 13, 3], [4.5, -4, 18, -9], [6.1, 7, 24.5, -17], [7.5, 28, 31, -12], [8.9, 60, 37, -6], [10.3, 95, 42, -10], [11.7, 130, 44.5, -30], [13.1, 167, 45, -37], [14.5, 201, 44, -40], [15.8, 219, 42, -41], [17.4, 221.5, 39.8, -41.4], [40, 221.5, 39.6, -41.4]];
+  var EYE = [[0, -0.92, 0.39, 8.8, 0.2, 0, 44], [0.8, -0.97, 0.22, 7.4, 0.1, 0, 45], [1.7, -0.9, -0.35, 6.2, 0.2, 0, 47], [2.9, -0.6, -0.8, 5.6, 0.5, 0, 50], [4.5, -0.06, -1, 6, 1.3, 0.06, 53], [6.1, -0.04, -1, 6.6, 1.8, 0.28, 54], [7.5, -0.06, -1, 8, 2.1, 0.58, 54], [8.9, -0.18, -1, 9.6, 1.1, 0.82, 54], [10.3, -0.3, -0.96, 11, 0.1, 1, 54], [11.7, -0.31, -0.95, 11, -0.7, 1, 54], [13.1, -0.31, -0.95, 10.6, -1.3, 1, 54], [14.5, -0.32, -0.95, 9.8, -1.5, 1, 54], [15.8, -0.33, -0.95, 8.8, -1.4, 1, 54], [17.4, -0.22, -0.97, 7.6, -1, 1, 54], [40, -0.22, -0.97, 7.6, -0.9, 1, 54]];
+  var at = (K2, t) => {
+    let i = 0;
+    while (i < K2.length - 2 && t > K2[i + 1][0]) i++;
+    const a6 = K2[i], b6 = K2[i + 1], p = K2[i - 1], q3 = K2[i + 2], h = b6[0] - a6[0], s = clamp2((t - a6[0]) / h), s2 = s * s, s3 = s2 * s, r = [];
+    for (let k = 1; k < a6.length; k++) {
+      const m0 = p ? (b6[k] - p[k]) / (b6[0] - p[0]) : (b6[k] - a6[k]) / h * 0.4, m1 = q3 ? (q3[k] - a6[k]) / (q3[0] - a6[0]) : 0;
+      r.push((2 * s3 - 3 * s2 + 1) * a6[k] + (s3 - 2 * s2 + s) * h * m0 + (-2 * s3 + 3 * s2) * b6[k] + (s3 - s2) * h * m1);
+    }
+    return r;
+  };
+  var way = (t) => V(...at(WAY, t));
+  var HEAD2 = 2.9;
+  var TALL = 1.25;
+  function sight(t, tall, c0, l0, f0 = 44) {
+    const p = way(t), [x, z, d2, h, w, fov2] = at(EYE, t), l = Math.hypot(x, z), D = d2 * (tall ? 1.35 : 1), c3 = V(p.x + x / l * D, p.y + h, p.z + z / l * D), far = V(0.03 + 0.142 * ss(t, 7, 13), lerp2(-0.16, 0.123, ss(t, 6, 12)), 1).normalize().multiplyScalar(D).add(c3), to = p.clone().lerp(far, w), k = c0 ? 1 - ss(t, 0, 1.9) : 0;
+    if (k > 0) {
+      c3.lerp(c0, k);
+      to.lerp(l0, 1 - ss(t, 0, 0.75));
+    }
+    return { at: c3.toArray(), to: to.toArray(), fov: lerp2(fov2, f0, k), foc: c3.distanceTo(p), ap: 0.05, clear: 2 };
+  }
+
+  // src/shore.js
+  var hind = { k: "leg", s: 0.16, a: 0.34, two: 1, len: 1, fat: 0.115, out: 1, rake: -0.3, thigh: 0.5, toes: 4, pads: 1, foot: 1.7, spread: 1.15, muscle: 1.15, shape: [1.12, 0.66, 0.6, 0.56, 0.36] };
+  var arm = { k: "leg", s: 0.6, a: 0.3, two: 1, len: 0.62, fat: 0.085, out: 0.74, rake: 0.5, toes: 4, pads: 1, foot: 1.35, spread: 1.1, shape: [1, 0.74, 0.66, 0.66, 0.46] };
+  var froglet = (g) => ({ ...g, parts: [...g.parts, hind, arm] });
+  var X0 = 0.9;
+  var W2 = () => U.uWet.value.w;
+  var ROAD = (() => {
+    const P = [];
+    for (let z = -5.6; z > -16.25; z -= 0.25) P.push([z, deep(X0, z)]);
+    P.push([-16.72, 1.95], [-16.92, 2.35], [-17.06, 2.8], [-17.18, 3.3], [-17.28, 3.75], [-17.46, 4.08], [-17.72, 4.25], [-18, 4.31], [-18.12, 4.31]);
+    const L = [0];
+    for (let i = 1; i < P.length; i++) L.push(L[i - 1] + hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    return { P, L, len: L.at(-1) };
+  })();
+  var on2 = (s) => {
+    const { P, L } = ROAD;
+    s = clamp2(s, 0, ROAD.len - 1e-4);
+    let i = 1;
+    while (L[i] < s) i++;
+    const u4 = (s - L[i - 1]) / (L[i] - L[i - 1]);
+    return [lerp2(P[i - 1][0], P[i][0], u4), lerp2(P[i - 1][1], P[i][1], u4)];
+  };
+  var at2 = (z) => {
+    let s = 0;
+    while (s < ROAD.len && on2(s)[0] > z) s += 0.05;
+    return s;
+  };
+  var GROWS = [["leg1L", 0.55, 1, -1], ["leg1R", 1.7, -1, -1], ["leg0R", 3, -1, 0.5], ["leg0L", 4.1, 1, 0.5]].map(([p, e2, sd2, bk]) => ({ p, e: e2, sd: sd2, bk }));
+  var FULL = 5;
+  var UNDER = [at2(-5.2), at2(-6.15)];
+  var EDGE = at2(-6.35);
+  var TAIL = [at2(-8.6), at2(-11.6)];
+  var WHERE = at2(-12.2);
+  var CLAY = at2(-16.3);
+  var TOP = ROAD.len - 0.05;
+  var lin = (h) => {
+    const n = parseInt(h.slice(1), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => (v / 255) ** 2.2);
+  };
+  var Shore = class {
+    constructor(P) {
+      this.P = P;
+      const G2 = this.G = P.G, k = G2.hero.k, F = this.F = P.frog0?.src === k ? P.frog0 : G2.frog(k.genome);
+      F.near = true;
+      F.breed.want(F.b.P, 0);
+      this.g = { leg1L: 0, leg1R: 0, leg0R: 0, leg0L: 0, tail: 1 };
+      this.v = {};
+      for (const p in this.g) F.grow(p === "tail" ? "tail" : p, max(1e-3, this.g[p]));
+      this.t = this.s = this.speed = this.wait = this.idle = 0;
+      this.calls = 0;
+      this.c = null;
+      this.ph = "under";
+      this.e = 0;
+      this.air = -0.5;
+      this.twist = 0;
+    }
+    /** nobody sees the change: the one with the legs in it takes the place of the one without */
+    begin() {
+      const { G: G2, F } = this, h = G2.hero, k = h.k;
+      this.old = k;
+      F.len = k.len;
+      F.p.copy(h.p);
+      F.v.copy(h.v);
+      F.yaw = h.yaw;
+      F.red = k.red || 0;
+      for (const n of ["one", "skew", "late", "rest"]) F.b.soul[n] = k.b.soul[n];
+      this.one = k.b.soul.one;
+      F.on = "water";
+      G2.gfx.scene.add(F.g);
+      k.g.removeFromParent();
+      h.on = "land";
+      h.v.set(0, 0, 0);
+      G2.guide.to(null);
+      G2.words.clear(true);
+      G2.input.any = false;
+      this.from = F.p.clone();
+      this.low = (F.b.P.low - F.b.P.ground) * F.scale;
+      for (let i = 0; i < 2; i++) F.step(1 / 60, { go: 0, h: deep, water: W2() });
+    }
+    /** the picture: it follows by itself, and never jumps but in the dark */
+    look(at3, to, dt, k = 1.7, now2 = 0) {
+      const c3 = this.c ||= (now2 = 1, { at: V(), to: V() });
+      if (now2) {
+        c3.at.copy(at3);
+        c3.to.copy(to);
+      } else {
+        const f = 1 - Math.exp(-dt * k);
+        c3.at.lerp(at3, f);
+        c3.to.lerp(to, f);
+      }
+      const y = (G2) => max(c3.at.y, deep(c3.at.x, c3.at.z) + 0.5);
+      {
+        const r = hypot(c3.at.x, c3.at.z), m2 = c3.at.y < 4.9 ? 15.7 : 99;
+        if (r > m2) {
+          c3.at.x *= m2 / r;
+          c3.at.z *= m2 / r;
+        }
+      }
+      return { at: [c3.at.x, y(), c3.at.z], to: [c3.to.x, c3.to.y, c3.to.z], fov: this.fov || 46, foc: c3.at.distanceTo(this.F.p), ap: this.ap ?? 0.07, clear: 2 };
+    }
+    step(dt) {
+      const { G: G2, P, F, g } = this, I = G2.input, soul = F.b.soul, len2 = F.len, D = this.D = (G2.gfx.cam.aspect < 1 ? 1.4 : 1) * clamp2(len2 / 1.5, 0.62, 1.1);
+      this.t += dt;
+      if (!this.old) this.begin();
+      P.scene = 1;
+      const cam = G2.gfx.cam.position, push = I.mag > 0.15 || I.hit.act || I.act ? 1 : 0;
+      this.idle = push ? 0 : this.idle + dt;
+      if (this.wait > 0) this.wait -= dt;
+      for (const q3 of GROWS) {
+        const id = "n_" + q3.p;
+        if (this.e > q3.e && !this[id]) {
+          this[id] = 1;
+          this.v[q3.p] = 3.4;
+          this.wait = q3 === GROWS[0] ? 2.4 : 1.35;
+          this.see_ = { q: q3, t: 0, long: this.wait };
+          G2.say?.("bubble", F.p, 1);
+          F.act("startle", 0.35);
+        }
+        if (this[id]) {
+          this.v[q3.p] += ((1 - g[q3.p]) * 90 - this.v[q3.p] * 9.5) * dt;
+          g[q3.p] = clamp2(g[q3.p] + this.v[q3.p] * dt, 1e-3, 1.25);
+          F.grow(q3.p, g[q3.p]);
+        }
+      }
+      {
+        const w = lerp2(1, 0.55, ss(this.e, 3, FULL)) * (1 - ss(this.s, TAIL[0], TAIL[1])), arms = max(g.leg0L, g.leg0R);
+        if (Math.abs(w - g.tail) > 4e-3) {
+          g.tail = max(1e-3, w);
+          F.grow("tail", g.tail);
+        }
+        if (arms > 0.01 && arms !== this.fins) {
+          this.fins = arms;
+          F.grow("paddles", max(1e-3, 1 - 1.4 * arms));
+        }
+      }
+      if (this.see_) {
+        const q3 = this.see_, e2 = q3.t += dt, y = F.yaw, S3 = q3.q.sd, B = q3.q.bk;
+        F.look(e2 < q3.long * 0.62 ? V(F.p.x + (cos(y) * S3 * 1 + sin(y) * B * 0.9) * len2, F.p.y - 0.25 * len2, F.p.z + (-sin(y) * S3 * 1 + cos(y) * B * 0.9) * len2) : cam);
+        F.mood({ wonder: 0.8 * (1 - ss(e2, q3.long * 0.6, q3.long)), joy: 0.7 * ss(e2, q3.long * 0.55, q3.long * 0.8) });
+        if (e2 > q3.long + 0.5) {
+          this.see_ = null;
+          F.look(null);
+          F.mood({ joy: 0.3, wonder: 0 });
+        }
+      }
+      return this[this.ph](dt, push, I, soul, cam);
+    }
+    /** under water: every push brings something */
+    under(dt, push) {
+      const { G: G2, P, F } = this, step2 = this.idle > 3.2 && this.idle % 3.2 < 0.5 ? 0.5 : 0;
+      this.speed = damp2(this.speed, this.wait > 0.15 ? 0 : push || step2, 6, dt);
+      this.e += this.speed * dt;
+      this.s = lerp2(UNDER[0], UNDER[1], clamp2(this.e / FULL));
+      this.speed *= 0.999;
+      this.place(dt);
+      const p = F.p;
+      G2.eye.cut(() => this.look(V(p.x + 3 * (G2.gfx.cam.aspect < 1 ? 1.4 : 1), min(p.y + 0.35, W2() - 0.45), p.z - 0.9), V(p.x, p.y + 0.12, p.z + 0.1), dt, 1.6), this.cut_ ? 0 : 1.4);
+      this.cut_ = 1;
+      if (this.idle > 4.5 && this.wait <= 0) P.how("crawl", -1, { y: 0.82 });
+      else if (push) G2.words.clear();
+      if (this.e >= FULL && !this.see_) {
+        this.ph = "evening";
+        this.pt = 0;
+        G2.words.clear(true);
+      }
+    }
+    /** some weeks, in one blink */
+    evening(dt) {
+      const { G: G2, F, P } = this, o = G2.gfx.o, t = this.pt += dt;
+      this.speed = 0;
+      this.place(dt);
+      if (t < 1) {
+        o.fade = ss(t, 0.1, 0.9);
+        return;
+      }
+      work(9, F.breed);
+      if (!this.eve) {
+        this.eve = 1;
+        G2.gfx.hour(HOURS.dusk);
+        P.home?.set(-4, -1.2, 6);
+        (P.cousins || []).forEach((c3, i) => c3.k.p.set(-6 + 2.3 * i, -1.3 - 0.3 * (i % 3), 4.5 + 1.4 * (i % 3)));
+        if (G2.sound) {
+          G2.sound.night = 1;
+          G2.sound.deaf = 1;
+        }
+        this.s = EDGE;
+        this.air = -0.6;
+        this.g.leg1L = this.g.leg1R = this.g.leg0L = this.g.leg0R = 1;
+        this.c = null;
+        this.py = void 0;
+        F.look(null);
+        F.mood({ wonder: 0, joy: 0, sleepy: 0 });
+      }
+      if (t > 1.7) {
+        this.ph = "first";
+        this.pt = 0;
+      }
+    }
+    /** nobody has to press anything. The water lies still in the red light. Two eyes come out of it, blink the water away, and look: so that is what is up here. Then the whole head, and the yard is loud all at once */
+    first(dt, push, I, soul, cam) {
+      const { G: G2, F } = this, o = G2.gfx.o, t = this.pt += dt, len2 = F.len, D = this.D;
+      o.fade = 1 - ss(t, 0, 1.5);
+      this.speed = 0;
+      this.air = -0.6 + 0.78 * ss(t, 1.9, 2.7) + 0.02 * sin(t * 1.6) + 0.13 * ss(t, 5.2, 6.3);
+      this.place(dt);
+      if (t > 1.95 && !this.wave) {
+        this.wave = 1;
+        ring(F.eye.x, F.eye.z, 0.8);
+      }
+      if (t > 2.25 && !this.out) {
+        this.out = 1;
+        ring(F.p.x, F.p.z, 0.55);
+        G2.say?.("surface", F.eye, 1.6);
+      }
+      if (t > 3.05 && !this.wv2) {
+        this.wv2 = 1;
+        ring(F.p.x, F.p.z, 0.25);
+      }
+      if (t > 5.45 && !this.loud) {
+        this.loud = 1;
+        ring(F.p.x, F.p.z, 0.9);
+        if (G2.sound) G2.sound.deaf = 0;
+        G2.say?.("splash", F.p, 0.35);
+      }
+      {
+        const b6 = t < 2.6 ? 0.9 : t > 3 && t < 3.13 || t > 3.32 && t < 3.44 ? 1.3 : 0;
+        soul.one = b6 ? [-b6, -b6] : this.one;
+      }
+      const p = F.p;
+      F.look(t < 3.7 ? cam : t < 4.5 ? V(p.x - 6, p.y + 2, p.z - 5) : t < 5.3 ? V(p.x + 6, p.y + 2.4, p.z - 5) : t < 7.6 ? V(p.x - 1.5, p.y + 7, p.z - 6) : cam);
+      F.mood({ wonder: ss(t, 3, 3.8) * (1 - ss(t, 7.4, 8)), joy: 0.7 * ss(t, 7.6, 8.2) });
+      this.fov = 40;
+      G2.eye.cut(() => this.look(V(X0 + 1.75 * D, W2() + lerp2(0.3, 0.62, ss(t, 4.8, 7)), on2(EDGE)[0] - 1.85 * D), V(X0, W2() + lerp2(0.16, 0.38, ss(t, 4.8, 7)), on2(EDGE)[0]), dt, 1.4), 0);
+      if (t > 8.6) {
+        this.ph = "crawl";
+        this.idle = 1.6;
+        F.look(null);
+        soul.one = this.one;
+        F.mood({ wonder: 0.1, joy: 0.3 });
+      }
+    }
+    /** up the sand and up the clay. Any push goes on; there is only one way out */
+    crawl(dt, push) {
+      const { G: G2, P, F } = this, clay = this.s > CLAY, step2 = this.idle > 3.2 && this.idle % 3.2 < 0.5 ? 0.5 : 0;
+      this.fov = damp2(this.fov || 46, 46, 1.5, dt);
+      this.speed = damp2(this.speed, (push || step2) * (clay ? 1.25 * (0.75 + 0.45 * sin(this.t * 7)) : 2.1), 5, dt);
+      this.s = min(TOP, this.s + this.speed * dt);
+      this.place(dt);
+      if (this.s >= WHERE && !this.asked) {
+        this.asked = 1;
+        this.ph = "where";
+        this.pt = 0;
+      }
+      if (this.s >= TOP - 0.02) {
+        this.ph = "rim";
+        this.rt = 0;
+      }
+      const p = F.p, w = ss(this.s, WHERE - 0.2, CLAY - 0.9), D = this.D;
+      G2.eye.cut(() => this.look(V(p.x + lerp2(2.4, 3.3, w) * D, p.y + lerp2(0.95, 0.9, w), lerp2(p.z - 3.5 * D, p.z + 4.4 * D, w)), V(p.x, p.y + lerp2(0.42, 1.35, ss(this.s, CLAY - 1.2, CLAY + 0.4)), p.z + lerp2(-0.2, -0.5, w)), dt, lerp2(1.6, 3, w)), 0);
+      if (this.idle > 4.5) P.how("crawl", -1, { y: 0.82 });
+      else if (push) G2.words.clear();
+    }
+    /** it turns round to its tail, as every day. There is none. It looks at us */
+    where(dt, push, I, soul, cam) {
+      const { F, G: G2 } = this, t = this.pt += dt, p = F.p, D = this.D;
+      this.speed = 0;
+      this.twist = 0.55 * ss(t, 0.1, 0.6) * (1 - ss(t, 1.5, 2));
+      this.place(dt);
+      F.look(t < 1.45 ? V(p.x + 0.7 * F.len, p.y - 0.1, p.z + 1.5 * F.len) : cam);
+      F.mood({ wonder: t < 1.45 ? 0.8 : 0, shy: t > 1.45 ? 0.5 : 0 });
+      G2.eye.cut(() => this.look(V(p.x + 2.7 * D, p.y + 0.8, p.z - 2.7 * D), V(p.x, p.y + 0.4, p.z), dt, 1.8), 0);
+      if (t > 3) {
+        this.twist = 0;
+        F.look(null);
+        F.mood({ shy: 0, joy: 0.3 });
+        this.ph = "crawl";
+        this.idle = 1.6;
+      }
+    }
+    /** where the body is on the way, and which way is up for it */
+    place(dt) {
+      const { F, g } = this, s = this.s, a6 = on2(s - 0.45), b6 = on2(s + 0.45), p = on2(s), L = hypot(b6[0] - a6[0], b6[1] - a6[1]) || 1, n = V(0, -(b6[0] - a6[0]) / L, (b6[1] - a6[1]) / L), legs = clamp2(max(g.leg1L, g.leg1R) * 0.6 + max(g.leg0L, g.leg0R) * 0.4), eh = this.eh = damp2(this.eh ?? 0.7 * F.len, F.eye.y - F.p.y, 3, dt), line = W2() + this.air * F.len - eh, wet = this.eve ? !this.ashore && line > p[1] + 0.02 : p[1] + 0.2 < W2(), k = 1 - Math.exp(-dt * 7);
+      if (this.eve && !wet) this.ashore = 1;
+      F.on = wet ? "water" : s > CLAY - 0.3 && s < TOP - 0.4 ? "wall" : "ground";
+      F.up.lerp(wet ? V(0, 1, 0) : n, k).normalize();
+      const y = PI + (1 - legs) * 0.16 * sin(this.t * 9) * min(1, this.speed) + (F.on === "wall" ? 0.1 * sin(this.t * 3.4) * min(1, this.speed) : 0) + this.twist;
+      F.yaw += Math.atan2(sin(y - F.yaw), cos(y - F.yaw)) * (1 - Math.exp(-dt * 5));
+      const q3 = V(X0, p[1], p[0]).addScaledVector(n, wet ? this.eve ? 0 : 0.35 * F.len : -this.low * (1 - legs) * 0.92), m2 = ss(this.t, 0, 1.3);
+      if (m2 < 1) q3.lerpVectors(this.from, q3, m2);
+      if (this.eve && wet) q3.y = line;
+      this.py = this.py === void 0 || !this.eve ? q3.y : damp2(this.py, q3.y, 9, dt);
+      if (this.eve && F.on !== "wall") q3.y = this.py;
+      F.p.copy(q3);
+      F.v.set(0, (b6[1] - a6[1]) / L * this.speed, (b6[0] - a6[0]) / L * this.speed);
+      F.b.grip = null;
+      F.step(dt, { go: this.speed > 0.15 ? this.speed : 0, h: F.on === "wall" ? () => -99 : deep, water: wet ? W2() : null });
+    }
+    /** the throat: a skin bubble as big as the head */
+    sac(k) {
+      const { G: G2, F } = this, m2 = this.sac_ ||= (() => {
+        const c3 = lin(F.genome.skin.belly), g = lump(9, { fine: 10, rough: 0, round: 1, kind: 3, gloss: 0.7, col: () => c3 }), q3 = new three_module_exports.Mesh(g, skin());
+        q3.visible = false;
+        G2.gfx.add(q3, [0]);
+        return q3;
+      })();
+      m2.visible = k > 0.03;
+      if (!m2.visible) return;
+      const y = F.yaw, r = 0.3 * F.len * k;
+      m2.position.set(F.mouth.x - sin(y) * 0.1 * F.len + sin(y) * r * 0.35, F.mouth.y - 0.05 * F.len - r * 0.72, F.mouth.z - cos(y) * 0.1 * F.len + cos(y) * r * 0.35);
+      m2.scale.set(r * 1.12, r * 0.94, r);
+      m2.updateMatrixWorld();
+    }
+    /** it calls. Nothing. And then, from somewhere in the yard, somebody */
+    rim(dt) {
+      const { G: G2, F, P } = this, I = G2.input, soul = F.b.soul, t = this.rt += dt, D = this.D, p = F.p;
+      F.on = "ground";
+      F.up.lerp(V(0, 1, 0), 1 - Math.exp(-dt * 6)).normalize();
+      F.p.lerp(V(X0, 4.31, -18.02), 1 - Math.exp(-dt * 5));
+      F.v.set(0, 0, 0);
+      {
+        const w = 0.28, e3 = Math.atan2(sin(w - F.yaw), cos(w - F.yaw));
+        F.yaw += clamp2(e3, -1, 1) * min(1, dt * 2.6);
+      }
+      F.step(dt, { go: 0, turn: 0, h: () => 4.31, water: null });
+      this.ct = (this.ct ?? -1) - dt;
+      const can = t > 1.8 && this.ct < 0 && !(this.hear > 0);
+      if (can && I.hit.act && this.calls < 3) {
+        this.calls++;
+        this.ct = 1.6;
+        this.puff = 1;
+        G2.say?.("call", F.mouth);
+        F.act("trill");
+        this.hear = this.calls === 1 ? 3.4 : 1.9;
+        this.last = t;
+        G2.words.clear();
+        F.look(null);
+      }
+      {
+        const c3 = this.puff > 0 ? (this.puff -= dt / 1.05, ss(this.puff, 0, 0.25) * ss(1 - this.puff, 0, 0.12)) : 0;
+        this.pf = damp2(this.pf || 0, c3, 16, dt);
+        this.sac(this.pf * (1 + 0.05 * sin(t * 125)));
+      }
+      if (this.hear > 0 && (this.hear -= dt) <= 0) {
+        const n = this.calls, S3 = [[-9, 1, 7], [10, 0, 5], [2, 2, 12]];
+        for (let i = 0; i < n; i++) (this.q ||= []).push({ t: i * 1.05, at: V(p.x + S3[i][0], p.y + S3[i][1], p.z + S3[i][2]) });
+        this.heard = 0;
+      }
+      for (const q3 of this.q || []) if ((q3.t -= dt) <= 0 && !q3.done) {
+        q3.done = 1;
+        this.heard = t;
+        this.answers = (this.answers || 0) + 1;
+        G2.say?.("answer", q3.at, this.calls === 1 ? 0.75 : 1.1);
+        F.look(q3.at);
+        F.mood({ wonder: 1, joy: 0.2 });
+        if (this.calls === 1) F.act("startle", 0.5);
+      }
+      if (this.heard && t - this.heard > 1.1) F.mood({ wonder: 0.1, joy: 0.9 });
+      if (this.heard && t - this.heard > 2.2 && this.calls < 3) {
+        F.look(G2.gfx.cam.position);
+        this.heard = 0;
+      }
+      if (can && t - (this.last || 0) > 3.2 && this.calls < 3) P.how("call", -1, { y: 0.82 });
+      const done = this.calls >= 3 && this.q?.every((q3) => q3.done) || t > 60;
+      if (done) this.et = (this.et || 0) + dt;
+      const e2 = ss(this.et || 0, 0.6, 7), a6 = V(p.x + 1.9 * D, p.y + 0.75, p.z + 2.4 * D), b6 = V(p.x - 0.9, p.y + 1.25, p.z - 3.2 * D), s_ = this.answers ? 1 : 0;
+      this.sw = damp2(this.sw || 0, s_, 0.8, dt);
+      const A = a6.clone().lerp(b6, this.sw), mid = Math.sin(this.sw * PI);
+      A.x += 2.6 * mid;
+      A.y += 0.8 * mid;
+      A.lerp(V(p.x + 2, p.y + 4.2, p.z - 7.5 * D), e2);
+      const To = V(p.x, p.y + 0.55, p.z).lerp(V(p.x + 1.2, p.y - 0.4, p.z + 9), this.sw).lerp(V(p.x + 2.9, p.y - 1.1, p.z + 12.5), e2);
+      this.fov = lerp2(46, 54, e2);
+      this.ap = lerp2(0.07, 0.03, e2);
+      G2.eye.cut(() => this.look(A, To, dt, 2.2), 0);
+      if (this.et > 8.5) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
+      if ((this.et || 0) < 9.5) {
+        if (this.et > 0) I.any = false;
+      } else if (I.any) this.leave();
+    }
+    leave() {
+      const { G: G2, F, P } = this;
+      F.g.removeFromParent();
+      if (this.sac_) this.sac_.visible = false;
+      if (this.eve) {
+        G2.gfx.hour(G2.hour);
+        if (G2.sound) G2.sound.night = G2.sound.deaf = 0;
+      }
+      this.over = 1;
+      P.free();
+    }
+    see(e2) {
+      this.F.see(e2);
+    }
+  };
+
+  // src/eye.js
+  var q = V();
+  var up = V(0, 1, 0);
+  var m = new three_module_exports.Matrix4();
+  var qa2 = new three_module_exports.Quaternion();
+  var Eye = class {
+    constructor(G2) {
+      this.G = G2;
+      this.c = G2.gfx.cam;
+      this.yaw = 0;
+      this.pitch = 0.18;
+      this.t = V();
+      this.free = 0;
+      this.shake = 0;
+      this.fov = 58;
+      this.shot = null;
+      this.mix = 0;
+      this.ease = 1;
+      this.st = 0;
+      this.fp = V();
+      this.fq = new three_module_exports.Quaternion();
+      this.d = 3;
+      this.P = V();
+      this.foc = 4;
+      this.how = { far: 2.9, plus: 0.7, pitch: 0.13, fov: 58, ap: 0.2 };
+    }
+    /** a picture of its own: { at, to, fov, foc, ap } or a function (seconds) that gives one; null lets go. ease: seconds to get there */
+    cut(s, ease = 0) {
+      this.fp.copy(this.c.position);
+      this.fq.copy(this.c.quaternion);
+      (this.fl ||= V()).set(0, 0, -max(1, this.foc || 3)).applyQuaternion(this.fq).add(this.fp);
+      if (this.G.hero) (this.hp ||= V()).copy(this.G.hero.p);
+      this.ff = this.fov;
+      this.fo = this.foc;
+      this.fa = this.G.gfx.o.ap;
+      this.mix = ease ? 1 : 0;
+      this.ease = ease || 1;
+      this.shot = s;
+      this.st = 0;
+      this.now = !ease;
+    }
+    snap(yaw) {
+      const h = this.G.hero;
+      if (yaw !== void 0) this.yaw = yaw;
+      this.t.copy(h.p);
+      this.now = 1;
+    }
+    bump(a6) {
+      this.shake = min(1.5, max(this.shake, a6));
+    }
+    /** which way 'forward' is for the stick */
+    get fwd() {
+      return V(sin(this.yaw) * cos(this.pitch), -sin(this.pitch), cos(this.yaw) * cos(this.pitch));
+    }
+    step(dt) {
+      const G2 = this.G, I = G2.input, h = G2.hero, c3 = this.c, H2 = this.how;
+      this.st += dt;
+      let P = this.P, L = q, fov2, foc, ap;
+      const s = typeof this.shot === "function" ? this.shot(this.st, dt) : this.shot;
+      if (s) {
+        P.set(...s.at.isVector3 ? s.at.toArray() : s.at);
+        L.set(...s.to.isVector3 ? s.to.toArray() : s.to);
+        fov2 = s.fov || 50;
+        foc = s.foc || P.distanceTo(L);
+        ap = s.ap ?? 0.4;
+        {
+          const u4 = U.uClear.value, k = this.now ? 1 : 1 - exp(-dt * 3.2), z = s.clear || 0;
+          u4.set(lerp2(u4.x, z, k), lerp2(u4.y, z, k), 0, 0);
+          if (s.mid) {
+            const e2 = this.mid_ ||= U.uHero.value.clone();
+            e2.set(lerp2(e2.x, s.mid.x, k), lerp2(e2.y, s.mid.y, k), lerp2(e2.z, s.mid.z, k), 1);
+            U.uHero.value.copy(e2);
+          } else this.mid_ = null;
+        }
+        if (h) this.t.copy(h.p);
+      } else {
+        const wet = h.on === "water" || h.on === "floor", len2 = h.len;
+        this.yaw -= I.lx;
+        this.pitch = clamp2(this.pitch + I.ly, -1, 1.15);
+        if (abs(I.lx) + abs(I.ly) > 5e-4) this.free = 1.6;
+        else this.free -= dt;
+        const sp = hypot(h.v.x, h.v.z), B = wet ? this.goal : null;
+        let to = 0, l = 0, dx = 0, dy = 0, dz = 0;
+        if (B) {
+          dx = B.p.x - h.p.x;
+          dy = B.p.y - h.p.y;
+          dz = B.p.z - h.p.z;
+          l = hypot(dx, dz) || 0.01;
+          to = sp > 0.3 ? (h.v.x * dx + h.v.z * dz) / (sp * l) : 0;
+        }
+        const still = I.mag < 0.1;
+        this.stray = still || to > 0.2 ? 0 : (this.stray || 0) + dt;
+        this.rests = still ? (this.rests || 0) + dt : 0;
+        if (this.free < 0 && sp > 0.8 * len2 && !(B && (still || to > 0.2 || this.stray > 3.5))) {
+          const a6 = atan2(h.v.x, h.v.z), e2 = wrap(a6 - this.yaw);
+          this.yaw += e2 * (1 - exp(-dt * (abs(e2) > 2.3 ? 0.25 : 1.5) * min(1, sp / (5 * len2))));
+        }
+        if (this.free < 0) this.pitch = damp2(this.pitch, B ? 0.07 - 0.42 * atan2(dy, max(l, 1.2)) : H2.pitch - (wet ? clamp2(h.v.y / 14, -0.3, 0.3) : 0), 0.9, dt);
+        const o_ = this.o_ ||= V();
+        if (B) {
+          const a6 = atan2(dx, dz);
+          if (this.B0 !== B || (this.sw -= dt) < 0) {
+            const fresh = this.B0 !== B;
+            this.B0 = B;
+            this.sw = 0.6;
+            const mid = atan2(-h.p.x, -h.p.z), open2 = min(1, hypot(h.p.x, h.p.z) / 6), good = (s2) => {
+              const y = a6 + s2 * 0.6, x = h.p.x - sin(y) * 2.2, z = h.p.z - cos(y) * 2.2, Y6 = h.p.y + 0.35;
+              let g2 = 0.55 * open2 * cos(y - mid) - 1.6 * max(0, G2.floor(x, z) + 0.9 - Y6) - max(0, hypot(x, z) - 14.8) - 0.22 * (abs(s2) - 1) + (s2 === this.sd && !fresh ? 0.35 : 0) + 0.12 * cos(y - this.yaw);
+              for (const q3 of G2.pool?.solid || []) g2 -= 1.5 * max(0, q3.r * 1.3 + 0.8 - hypot(x - q3.p.x, Y6 - q3.p.y, z - q3.p.z));
+              return g2;
+            };
+            let m3 = -99, sd2 = 1;
+            for (const s2 of [1, -1, 2.2, -2.2, 3.6, -3.6]) {
+              const g2 = good(s2);
+              if (g2 > m3) {
+                m3 = g2;
+                sd2 = s2;
+              }
+            }
+            this.sd = sd2;
+          }
+          const near3 = 1 - ss(l, 1.6, 4.4), e2 = clamp2(wrap((B.yaw !== void 0 && l < 3.4 ? B.yaw : a6 + this.sd * lerp2(abs(this.sd) > 1 ? 0.5 : 0.24, still ? 0.7 : 0.42, near3)) - this.yaw), -1.3, 1.3), hold = abs(e2) > 0.8 ? 1 : ss(l, 0.8, 1.5), k2 = hold * (still ? 1.6 * ss(this.rests, 0.15, 0.9) : to > 0.2 ? 0.9 : this.stray > 3.5 ? 0.6 : 0), q_ = to > 0.2 || still ? 1.5 * ss(abs(e2), 0.55, 1.1) : 0;
+          this.yv = damp2(this.yv || 0, this.free < 0 ? e2 * (k2 + q_) : 0, 7, dt);
+          this.yaw += this.yv * dt;
+          const m2 = min(h.on === "floor" ? 0.16 : 0.4, 1.15 / l), g = 1 - exp(-dt * 2.6);
+          o_.x += (dx * m2 - o_.x) * g;
+          o_.y += (clamp2(dy, -1.6, 1.6) * m2 + 0.12 - o_.y) * g;
+          o_.z += (dz * m2 - o_.z) * g;
+        } else {
+          o_.multiplyScalar(exp(-dt * 2.5));
+          this.yv = 0;
+        }
+        const lead = 0.1;
+        this.t.x = damp2(this.t.x, h.p.x + h.v.x * lead, 13, dt);
+        this.t.y = damp2(this.t.y, h.p.y + (h.on === "water" ? 0.12 * len2 : h.size.h * 0.75), 8, dt);
+        this.t.z = damp2(this.t.z, h.p.z + h.v.z * lead, 13, dt);
+        if (this.now) this.t.copy(h.p);
+        let want = (H2.plus + H2.far * len2 + (B ? 0.35 * ss(l, 2, 5) + (B.yaw !== void 0 ? 0.9 : 0) : 0)) * (1 + I.wheel * 0.4) * (1 + 0.12 * ss(sp, 4 * len2, 14 * len2));
+        if (c3.aspect < 1) want *= 1.25;
+        this.d = this.now ? want : damp2(this.d, want, 2.6, dt);
+        const f = this.fwd;
+        L.copy(this.t).add(o_);
+        L.y += this.up_ = this.now ? H2.up || 0 : damp2(this.up_ || 0, H2.up || 0, 2, dt);
+        P.copy(L).addScaledVector(f, -this.d);
+        const W3 = U.uWet.value;
+        if (wet) {
+          const rx = P.x - this.t.x, ry = P.y - this.t.y, rz = P.z - this.t.z, l2 = hypot(rx, ry, rz) || 1;
+          let near3 = l2;
+          for (const s2 of G2.pool?.solid || []) {
+            const cx = s2.p.x - this.t.x, cy = s2.p.y - this.t.y, cz = s2.p.z - this.t.z, b6 = (cx * rx + cy * ry + cz * rz) / l2, r2 = (s2.r + 0.55) ** 2, m2 = cx * cx + cy * cy + cz * cz - b6 * b6;
+            if (b6 > 0 && m2 < r2) near3 = min(near3, max(0.9 * len2 + 0.5, b6 - Math.sqrt(r2 - m2)));
+          }
+          this.nk = this.now ? near3 / l2 : min(near3 / l2, damp2(this.nk ?? 1, near3 / l2, 3, dt));
+          P.set(this.t.x + rx * this.nk, this.t.y + ry * this.nk, this.t.z + rz * this.nk);
+          {
+            let k2 = 1;
+            for (; k2 > 0.3; k2 -= 0.1) {
+              const x = lerp2(this.t.x, P.x, k2), z = lerp2(this.t.z, P.z, k2), f2 = G2.floor(x, z) + 0.32;
+              if (f2 < W3.w - 1 && f2 < max(this.t.y, G2.floor(this.t.x, this.t.z) + 0.5) + 0.25 + 0.42 * this.d * k2) break;
+            }
+            this.bk = this.now ? k2 : k2 < (this.bk ?? 1) ? damp2(this.bk ?? 1, k2, 9, dt) : damp2(this.bk, k2, 1.6, dt);
+            P.x = lerp2(this.t.x, P.x, this.bk);
+            P.z = lerp2(this.t.z, P.z, this.bk);
+          }
+          for (const s2 of G2.pool?.solid || []) {
+            const ex = P.x - s2.p.x, ey = P.y - s2.p.y, ez = P.z - s2.p.z, m2 = hypot(ex, ey, ez) || 1, n = s2.r * 1.3 + 0.45;
+            if (m2 < n) {
+              P.x += ex / m2 * (n - m2);
+              P.y += abs(ey) / m2 * (n - m2);
+              P.z += ez / m2 * (n - m2);
+            }
+          }
+          const r = hypot(P.x, P.z), R = 16 - 0.75 * max(0, 0.8 - P.y);
+          if (r > R) {
+            P.x *= R / r;
+            P.z *= R / r;
+          }
+          const fl = G2.floor(P.x, P.z) + 0.32, top = W3.w - min(2.1, (W3.w - fl) * 0.42);
+          P.y = clamp2(P.y, fl, max(fl, top));
+        } else {
+          const fl = G2.ground(P.x, P.z) + 0.5;
+          if (P.y < fl) P.y = fl;
+        }
+        if (this.y0 !== void 0 && !this.now) P.y = lerp2(this.y0, P.y, 1 - exp(-dt * 10));
+        this.y0 = P.y;
+        fov2 = H2.fov + 7 * ss(sp, 6 * len2, 18 * len2);
+        foc = P.distanceTo(h.p);
+        ap = H2.ap;
+        const k = wet ? 1.25 : 2.2;
+        U.uClear.value.set(k + 0.5 * len2, 0.3 + 0.55 * len2, 0, 0);
+      }
+      if (c3.aspect < 1) fov2 *= lerp2(1.12, 1.34, clamp2((1 - c3.aspect) / 0.54));
+      if (!s) this.fov = this.now ? fov2 : damp2(this.fov, fov2, 5, dt);
+      else this.fov = fov2;
+      m.lookAt(P, L, up);
+      qa2.setFromRotationMatrix(m);
+      this.foc = foc;
+      let A = ap;
+      if (this.mix > 0) {
+        if (h?.on === "floor" && !s) {
+          const e2 = V().copy(h.p).sub(this.hp);
+          this.fp.add(e2);
+          this.fl.add(e2);
+          this.hp.copy(h.p);
+        }
+        this.mix = max(0, this.mix - dt / this.ease);
+        const k = ss(1 - this.mix, 0, 1);
+        c3.position.lerpVectors(this.fp, P, k);
+        if (h?.on === "floor") {
+          const O = h.p, Y6 = O.y + 0.8, L2 = V().lerpVectors(this.fl, L, k), ax = this.fp.x - O.x, az = this.fp.z - O.z, bx = P.x - O.x, bz = P.z - O.z, ra = hypot(ax, az), rb = hypot(bx, bz);
+          if (ra < 6 && rb < 6 && ra > 0.4 && rb > 0.4) {
+            const t0 = atan2(ax, az), d2 = wrap(atan2(bx, bz) - t0), t = t0 + d2 * k, r = lerp2(ra, rb, k);
+            if (abs(d2) > 0.6) {
+              c3.position.x = O.x + r * sin(t);
+              c3.position.z = O.z + r * cos(t);
+              c3.position.y = max(c3.position.y, G2.floor(c3.position.x, c3.position.z) + 0.4, Y6 - 0.4) + 1.1 * sin(Math.PI * k) * ss(abs(d2), 1.4, 2.6);
+            }
+          }
+          m.lookAt(c3.position, L2, up);
+          c3.quaternion.setFromRotationMatrix(m);
+        } else c3.quaternion.slerpQuaternions(this.fq, qa2, k);
+        this.fov = lerp2(this.ff, this.fov, k);
+        this.foc = lerp2(this.fo, foc, k);
+        A = lerp2(this.fa, ap, k);
+      } else {
+        c3.position.copy(P);
+        c3.quaternion.copy(qa2);
+      }
+      if (this.shake > 1e-3) {
+        const t = G2.t * 31, a6 = this.shake * 0.03 * (G2.set.shake ?? 1);
+        c3.rotateX(a6 * (sin(t * 1.3) + 0.6 * sin(t * 2.7 + 1)));
+        c3.rotateY(a6 * (sin(t * 1.1 + 2) + 0.6 * sin(t * 2.3)));
+        this.shake *= exp(-4.5 * dt);
+      }
+      c3.fov = this.fov;
+      c3.near = clamp2(this.foc * 0.03, 0.03, 1.2);
+      c3.updateProjectionMatrix();
+      G2.gfx.o.foc = this.foc;
+      G2.gfx.o.ap = A;
+      this.now = 0;
+    }
+  };
+
+  // src/pool.js
+  var M = new three_module_exports.Matrix4();
+  var Q = new three_module_exports.Quaternion();
+  var S = V();
+  var q2 = V();
+  var Y5 = V(0, 1, 0);
+  var GLASS = [V(0.04, 8e-3, 85e-4), V(5e-3, 0.15, 0.245)];
+  var CLEAR2 = [V(0.085, 0.015, 0.018), V(8e-3, 0.19, 0.215)];
+  var SOUP = [V(0.15, 0.04, 0.105), V(0.06, 0.225, 0.075)];
+  var globe = () => mat({ name: "globe", vh: "in vec3 position;in mat4 instanceMatrix;in vec4 aI;out vec3 vO,vL;out vec2 vK;", vs: "mat4 M=modelMatrix*instanceMatrix;vO=position;P=(M*vec4(position,1.)).xyz;vL=transpose(mat3(M))*(uCam-P);N=normalize(mat3(M)*position);vK=aI.xy;", fh: "in vec3 vO,vL;in vec2 vK;", fs: `float kI=vK.x,lI=vK.y;vec3 v=normalize(uCam-vP),n=normalize(vN),o=normalize(vO);float nv=max(dot(n,v),0.);
+  /* the points sit in a net on the ball */ vec3 a=abs(o);vec2 u=a.x>a.y&&a.x>a.z?o.yz/a.x:a.y>a.z?o.xz/a.y:o.xy/a.z;u*=5.;vec2 i=floor(u),f=fract(u);float d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),c=g+h22(i+g+kI*7.)*.6+.2-f;d=min(d,dot(c,c));}float pt=smoothstep(.060,.022,d);
+  /* daughters: darker balls one sees through the skin */ float in_=0.;vec3 w=normalize(vL);for(int k=0;k<5;k++){float t=float(k)*2.4+kI*6.;vec3 c=vec3(cos(t)*.42,sin(t*1.7)*.36,sin(t)*.42);vec3 x=o-c;float b=dot(x,w),D=dot(x,x)-b*b;in_=max(in_,smoothstep(.085,.045,D));}
+  float ke;{float b=dot(o,w),D=dot(o,o)-b*b;ke=smoothstep(.30,.05,D);}vec3 al=mix(vec3(.98,.60,.09),vec3(.62,.23,.02),max(pt*.8,in_*.45*nv));al=mix(al,vec3(1.,.34,.04),ke*.75);al*=mix(vec3(.20,.34,.17),vec3(1.),lI);Stuff s=stuff(al,.25,1.);s.thru=mix(vec3(.10,.26,.08),vec3(1.,.62,.12),lI)*(1.-.5*in_);s.bleed=vec3(.55,.35,.10)*lI;s.coat=.7;s.coatR=.10;float sh=sunAt(vP,n);vec3 c=lit(s,vP,n,v,sh);c+=vec3(.95,.52,.08)*(pow(1.-nv,2.2)*(.35+sh)+ke*.30)*mix(.10,1.,lI);put(c,vP);` });
+  var Pool = class {
+    constructor(G2, sau) {
+      this.G = G2;
+      this.sau = sau;
+      const R = this.R = rng(71);
+      this.soup = 0.12;
+      this.want = 0.12;
+      this.level = this.lv = POT.water;
+      this.food = [];
+      const N4 = this.N = 54, g = new three_module_exports.SphereGeometry(1, 26, 18), A = new Float32Array(N4 * 4);
+      for (let i = 0; i < N4; i++) {
+        A[i * 4] = i * 0.618 % 1;
+        this.food.push(this.fresh({ i, kind: "food", good: 1.2, p: V(), v: V(), r: 0.2, k: 0 }, 1));
+      }
+      this.gm = new three_module_exports.InstancedMesh(g, globe(), N4);
+      this.fA = A;
+      g.setAttribute("aI", new three_module_exports.InstancedBufferAttribute(A, 4));
+      this.gm.frustumCulled = false;
+      G2.gfx.add(this.gm, [0]);
+      this.solid = [{ p: V(8.5, deep(8.5, -7) + 0.4, -7), r: 1.75 }, { p: V(-3.5, deep(-3.5, -3.5), -3.5), r: 0.6 }, { p: V(12, deep(12, 6) + 0.2, 6), r: 1.1 }];
+      this.bells = sau.bellAt.map((q3, i) => ({ i, p: q3.p.clone(), s: 1, v: 0, to: 1, rest: 0, M: null, h: 1.75 }));
+      for (const b6 of this.bells) {
+        b6.M = new three_module_exports.Matrix4();
+        sau.bells.getMatrixAt(b6.i, b6.M);
+        b6.h = 1.7 * hypot(b6.M.elements[4], b6.M.elements[5], b6.M.elements[6]);
+      }
+      this.bub = [];
+      const L = [];
+      for (let i = 0; i < 150; i++) {
+        const x = rnd(-12, 12), z = rnd(-12, 12), b6 = { p: V(x, -99, z), v: V(), r: 0.05, on: 0, t: 0 };
+        if (i < 70 && hypot(x, z) < 15) this.sit(b6);
+        this.bub.push(b6);
+        L.push({ p: b6.p, r: b6.r });
+      }
+      this.bm = drops(G2, L, 1);
+      this.nest(G2);
+    }
+    sit(b6) {
+      let x, z, n = 0;
+      do {
+        const a6 = this.R() * TAU, r = 14.5 * Math.sqrt(this.R());
+        x = cos(a6) * r;
+        z = sin(a6) * r;
+      } while (deep(x, z) > -0.4 && ++n < 30);
+      b6.p.set(x, deep(x, z) + 0.45 + 0.8 * this.R(), z);
+      b6.r = 0.035 + 0.11 * this.R() ** 2.5;
+      b6.on = 1;
+      b6.g = 0;
+    }
+    fresh(f, first2) {
+      const R = this.R;
+      let x, z, n = 0;
+      do {
+        const a6 = R() * TAU, r = first2 ? 2.5 + 12.5 * Math.sqrt(R()) : 6 + 9 * R();
+        x = cos(a6) * r;
+        z = sin(a6) * r;
+      } while (deep(x, z) > -0.4 && ++n < 30);
+      f.p.set(x, lerp2(deep(x, z) + 0.5, this.level - 0.45, R() ** 0.8), z);
+      f.v.set(0, 0, 0);
+      f.R = 0.13 + 0.15 * R() ** 1.6;
+      f.k = first2 ? 1 : 0;
+      f.gone = 0;
+      f.way = void 0;
+      f.w = 0;
+      f.a = R() * TAU;
+      f.q = new three_module_exports.Quaternion();
+      return f;
+    }
+    /** globes hung along a way, to be found one after the other */
+    lay(L) {
+      this.done = 0;
+      this.dim = 0;
+      for (const f of this.food) if (f.way !== void 0) f.way = void 0;
+      L.forEach((c3, i) => {
+        const f = this.food[this.N - 1 - i];
+        Object.assign(f, { way: i, home: V(c3[0], max(c3[1], deep(c3[0], c3[2]) + 0.8), c3[2]), R: 0.29, k: this.G.play ? 0 : 1, gone: 0, wait: 0, eaten: null, c: 1 });
+        f.p.copy(f.home);
+        f.v.set(0, 0, 0);
+      });
+    }
+    /** the first of them that is still there */
+    next(after = -1) {
+      let m2 = null;
+      for (const f of this.food) if (f.way !== void 0 && f.way > after && !f.gone && (!m2 || f.way < m2.way)) m2 = f;
+      return m2;
+    }
+    /** a bubble that finds its way: from here to there, in a slow bow */
+    drift(p, to, l) {
+      const b6 = this.bub.find((b7, i) => i >= 70 && !b7.on && b7.p.y < -50);
+      if (!b6) return;
+      b6.on = 3;
+      b6.t = 0;
+      b6.r = rnd(0.022, 0.046);
+      b6.p.copy(p);
+      b6.a = p.clone();
+      b6.to = to;
+      b6.s = 1.5 / max(1, l);
+      b6.w = rnd(TAU);
+    }
+    /** breath and foam */
+    puff(p, d2, L, n = 7) {
+      for (let i = 0; i < n; i++) {
+        const b6 = this.bub.find((b7) => !b7.on && b7.p.y < -50) || this.bub[70 + (Math.random() * 80 | 0)];
+        b6.on = 2;
+        b6.t = 0;
+        b6.r = rnd(0.018, 0.055) * (0.6 + L * 0.6);
+        b6.p.copy(p).addScaledVector(d2, -0.35 * L).add(q2.set(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).multiplyScalar(0.12 * L));
+        b6.v.copy(d2).multiplyScalar(-rnd(0.5, 3)).add(q2.set(rnd(-1, 1), rnd(-0.5, 1), rnd(-1, 1)).multiplyScalar(0.8));
+      }
+    }
+    dust() {
+    }
+    ate(t, at3) {
+      this.puff(t.p, q2.set(0, 1, 0), 1, 5);
+      if (t.way !== void 0) {
+        this.done++;
+      }
+      t.eaten = { at: at3, s: 0 };
+    }
+    /** the great mushroom feels for you: a golden thread grows out of the sand where an egg may lie, comes over the weed and stops before your nose. Wherever one is, it is in the picture, and it lights the way back to where it came from */
+    nest(G2) {
+      const N4 = this.at = V(NEST.x, 0, NEST.z), K2 = this.K = 120, S3 = 7;
+      N4.y = deep(N4.x, N4.z);
+      this.way = Array.from({ length: K2 }, () => N4.clone());
+      this.tip = N4.clone();
+      this.side = 1;
+      const g = this.tg = new three_module_exports.BufferGeometry(), I = [], A = new Float32Array(K2 * S3 * 4);
+      for (let k = 0; k < K2; k++) for (let i = 0; i < S3; i++) {
+        A[(k * S3 + i) * 4 + 1] = k / (K2 - 1);
+        if (k < K2 - 1 && i < S3 - 1) {
+          const a6 = k * S3 + i;
+          I.push(a6, a6 + 1, a6 + S3, a6 + 1, a6 + S3 + 1, a6 + S3);
+        }
+      }
+      g.setAttribute("position", new three_module_exports.BufferAttribute(new Float32Array(K2 * S3 * 3), 3));
+      g.setAttribute("normal", new three_module_exports.BufferAttribute(new Float32Array(K2 * S3 * 3), 3));
+      g.setAttribute("aU", new three_module_exports.BufferAttribute(A, 4));
+      g.setIndex(I);
+      this.glow = (u4) => {
+        this.nm.visible = u4 > 0.01;
+        this.nu.value = u4;
+      };
+      const nu = this.nu = { value: 0 }, k_ = "out float vT;uniform float uK;";
+      this.nm = new three_module_exports.Mesh(g, mat({ name: "thread", side: three_module_exports.DoubleSide, u: { uK: nu }, vh: "in vec3 position,normal;in vec4 aU;" + k_, vs: "/* as wide as a straw in the picture, however far off; at its end a bud that feels about */ float e_=1.-aU.y,w_=clamp(length(uCam-position)*.0042,.014,.085)*(1.+1.9*smoothstep(.030,.012,e_))*smoothstep(0.,.010,e_);P=position+normal*w_*min(1.,uK*3.);N=normal;vT=aU.y;", fh: "in float vT;uniform float uK;", fs: "vec3 v=normalize(uCam-vP),n=normalize(vN);if(length(uCam-vP)<.9)discard;if(dot(n,v)<0.)n=-n;Stuff s=stuff(vec3(1.,.60,.12),.35,1.);s.bleed=vec3(.5,.3,.1);vec3 c=lit(s,vP,n,v,sunAt(vP,n));/* light runs along it to where it came from */ float r=pow(max(sin((vT*7.+uT*.75)*6.2832),0.),6.),b=smoothstep(.030,.010,1.-vT);c+=vec3(1.9,1.0,.16)*(.55+r*2.6+b*1.6)*min(1.,uK*2.);put(c,vP);" }));
+      this.nm.visible = false;
+      this.nm.frustumCulled = false;
+      G2.gfx.add(this.nm, []);
+    }
+    /** where it runs: from the ring down the sand, over the weed, and round to the front of whoever is looked for */
+    feel(dt) {
+      const G2 = this.G, h = G2.hero, N4 = this.at, K2 = this.K, S3 = 7, W3 = this.way, y = G2.eye.yaw, fx = sin(y), fz = cos(y), L = hypot(N4.x - h.p.x, N4.z + 3.6 - h.p.z) || 1, tx = (N4.x - h.p.x) / L, tz = (N4.z + 3.6 - h.p.z) / L, ahead = tx * fx + tz * fz, rx = -fz, rz = fx, s = tx * rx + tz * rz;
+      if (abs(s) > 0.25) this.side = Math.sign(s);
+      const back = clamp2((0.75 - ahead) / 1.5), n = 0.62 + 0.72 * h.len, t = G2.t, Z = this.Z ||= Array.from({ length: K2 }, () => V());
+      q2.set(h.p.x + fx * 0.3 + rx * this.side * n, h.p.y + 0.1 + 0.16 * h.len + 0.07 * sin(t * 2.1), h.p.z + fz * 0.3 + rz * this.side * n);
+      this.tip.lerp(q2, 1 - exp(-dt * 3.4));
+      const T_ = this.tip, g = ss(this.nu.value, 0, 1), far = min(L * 0.4, 5), ax = N4.x + 0.4, az = N4.z + 3.3, bx = ax - tx * far, bz = az - tz * far, cx = T_.x + fx * lerp2(far, 2.3, back) + rx * this.side * 2.3 * back, cz = T_.z + fz * lerp2(far, 2.3, back) + rz * this.side * 2.3 * back;
+      for (let k = 0; k < K2; k++) {
+        const u4 = k / (K2 - 1) * g;
+        let x, z, yy;
+        if (u4 < 0.16) {
+          const v = u4 / 0.16;
+          x = lerp2(N4.x + 1.1, ax, v) + 0.5 * sin(v * 5);
+          z = lerp2(N4.z + 0.9, az, v);
+          yy = deep(x, z) + 0.07;
+        } else {
+          const v = (u4 - 0.16) / 0.84, w = 1 - v, a7 = w * w * w, b7 = 3 * w * w * v, c4 = 3 * w * v * v, d2 = v * v * v;
+          x = a7 * ax + b7 * bx + c4 * cx + d2 * T_.x;
+          z = a7 * az + b7 * bz + c4 * cz + d2 * T_.z;
+          const e2 = ss(v, 0.55, 1), wr = 0.16 * sin(v * 17 - t * 1.6) * sin(v * PI);
+          x += wr;
+          z -= wr * 0.7;
+          const r = hypot(x, z);
+          if (r > 15.2) {
+            x *= 15.2 / r;
+            z *= 15.2 / r;
+          }
+          const fl = deep(x, z);
+          yy = lerp2(fl + lerp2(0.07, 1.45, ss(v, 0, 0.3)) + 0.12 * sin(v * 13 + t), T_.y, e2);
+          if (v > 0.1) yy = min(yy, max(this.level - 0.35, fl + 0.07));
+          yy = max(yy, fl + 0.07);
+        }
+        Z[k].set(x, yy, z);
+      }
+      for (let j = 0; j < 14; j++) for (let k = 1; k < K2 - 1; k++) {
+        const a7 = Z[k - 1], b7 = Z[k + 1], c4 = Z[k];
+        c4.x += ((a7.x + b7.x) / 2 - c4.x) * 0.6;
+        c4.y += ((a7.y + b7.y) / 2 - c4.y) * 0.6;
+        c4.z += ((a7.z + b7.z) / 2 - c4.z) * 0.6;
+      }
+      for (let k = 0; k < K2; k++) {
+        const c4 = Z[k];
+        c4.y = max(c4.y, deep(c4.x, c4.z) + 0.05);
+        W3[k].lerp(c4, 1 - exp(-dt * 7));
+      }
+      const P = this.tg.attributes.position, M_2 = this.tg.attributes.normal, a6 = V(), b6 = V(), c3 = V();
+      for (let k = 0; k < K2; k++) {
+        a6.copy(W3[min(K2 - 1, k + 1)]).sub(W3[max(0, k - 1)]);
+        if (a6.lengthSq() < 1e-9) a6.set(0, 0, 1);
+        a6.normalize();
+        b6.crossVectors(a6, Y5).normalize();
+        c3.crossVectors(b6, a6);
+        for (let i = 0; i < S3; i++) {
+          const w = i / (S3 - 1) * TAU, o = k * S3 + i, cx_ = cos(w), sx = sin(w);
+          M_2.setXYZ(o, b6.x * cx_ + c3.x * sx, b6.y * cx_ + c3.y * sx, b6.z * cx_ + c3.z * sx);
+          P.setXYZ(o, W3[k].x, W3[k].y, W3[k].z);
+        }
+      }
+      P.needsUpdate = M_2.needsUpdate = true;
+    }
+    /** what hangs between the eye and the one it follows makes itself small: nothing may sit on the lens */
+    clear(p, r) {
+      const G2 = this.G;
+      if (G2.eye?.shot) return 1;
+      const c3 = G2.gfx.cam.position, h = G2.hero.p, dx = h.x - c3.x, dy = h.y - c3.y, dz = h.z - c3.z, l2 = dx * dx + dy * dy + dz * dz || 1, x = p.x - c3.x, y = p.y - c3.y, z = p.z - c3.z, t = clamp2((x * dx + y * dy + z * dz) / l2, 0, 1);
+      if (t > 0.86) return 1;
+      const m2 = r + 0.34 * (1 - t) + 0.3 * G2.hero.len * t + 0.1;
+      return ss(hypot(x - dx * t, y - dy * t, z - dz * t), m2 * 0.75, m2 * 1.35);
+    }
+    /** things worth looking at */
+    list() {
+      return this.L_ ||= [...this.food, ...this.bells.map((b6) => b6.see = { p: b6.p.clone().setY(b6.p.y + b6.h * 0.8), r: 0.35, kind: "bell", good: 0.35, does: () => this.snap(b6) })];
+    }
+    snap(b6, by) {
+      if (b6.rest > 0) return;
+      b6.rest = 1.5;
+      b6.to = 0.22;
+      b6.v = -9;
+      b6.t = 0;
+      this.G.say?.("snap", b6.p);
+    }
+    step(dt) {
+      const G2 = this.G, h = G2.hero, t = G2.t;
+      this.soup = damp2(this.soup, this.want, 0.5, dt);
+      this.level += clamp2(this.lv - this.level, -0.045 * dt, 0.3 * dt);
+      const W3 = U.uWet.value;
+      W3.w = this.level;
+      const s = ss(this.soup, 0.1, 1), gl = 1 - ss(this.soup, 5e-3, 0.1);
+      if (this.nm.visible) this.feel(dt);
+      U.uWatA.value.lerpVectors(CLEAR2[0], GLASS[0], gl).lerp(SOUP[0], s);
+      {
+        const a6 = q2.lerpVectors(CLEAR2[1], GLASS[1], gl), b6 = SOUP[1];
+        Object.assign(U.uWatC.value, { r: lerp2(a6.x, b6.x, s), g: lerp2(a6.y, b6.y, s), b: lerp2(a6.z, b6.z, s) });
+      }
+      for (const m2 of this.sau.weed) m2.position.y = this.level - POT.water;
+      for (const f of this.food) {
+        if (f.eaten) {
+          const e2 = f.eaten;
+          e2.s += dt * 7;
+          f.p.lerp(e2.at || (h.k.mouth.lengthSq() ? h.k.mouth : h.p), min(1, e2.s));
+          if (e2.s >= 1) {
+            f.eaten = null;
+            f.wait = 5 + 8 * this.R() * (1.3 - this.soup);
+            f.k = 0;
+            f.p.y = -99;
+          }
+        } else if (f.wait > 0) {
+          f.wait -= dt;
+          if (f.wait <= 0) this.fresh(f);
+        } else {
+          f.k = min(1, f.k + dt * 0.5);
+          f.a += dt * 0.13;
+          const d2 = q2.copy(f.p).sub(h.p), l = d2.length();
+          f.v.multiplyScalar(exp(-dt * 1.3));
+          f.v.x += (cos(f.a) * 0.35 + sin(t * 0.5 + f.i) * 0.2) * dt;
+          f.v.z += (sin(f.a) * 0.35 + cos(t * 0.43 + f.i) * 0.2) * dt;
+          f.v.y += (0.16 * sin(t * 0.37 + f.i * 1.7) - 0.3 * max(0, f.p.y - this.level + 0.5 + f.R)) * dt;
+          if (f.way !== void 0) {
+            f.v.multiplyScalar(exp(-dt * 2.4));
+            f.v.x += (f.home.x - f.p.x) * 8 * dt;
+            f.v.y += (min(f.home.y, max(this.level - 2.1, -2)) - f.p.y) * 8 * dt;
+            f.v.z += (f.home.z - f.p.z) * 8 * dt;
+            if (l < f.R + 0.34 * h.len) f.v.addScaledVector(d2, dt * 18 / (l || 1));
+          } else if (this.dim && f !== G2.guide?.goal?.f && l < 2.4) f.v.addScaledVector(d2, dt * 1.5 / l);
+          else if (l < 1.5 && h.v.lengthSq() > 9) f.v.addScaledVector(d2, dt * 1.6 / l);
+          if (this.free_) {
+            if (!G2.eye.shot) this.free_ = null;
+            else for (const s2 of this.free_) {
+              const A = s2.at, B = s2.mid, m2 = s2.m, e2 = (ax, ay, az, bx, by, bz, r2) => {
+                const X = bx - ax, Y6 = by - ay, Z = bz - az, u4 = clamp2(((f.p.x - ax) * X + (f.p.y - ay) * Y6 + (f.p.z - az) * Z) / (X * X + Y6 * Y6 + Z * Z || 1), 0, 1), dx = f.p.x - ax - X * u4, dy = f.p.y - ay - Y6 * u4, dz = f.p.z - az - Z * u4, n = hypot(dx, dy, dz) || 0.01;
+                if (n < r2) {
+                  const w = dt * 34 * (r2 - n) / n;
+                  f.v.x += dx * w;
+                  f.v.y += dy * w;
+                  f.v.z += dz * w;
+                }
+              };
+              e2(A[0], A[1], A[2], B.x, B.y, B.z, 0.5 + f.R);
+              e2(m2.x - s2.F.x * 1.6, m2.y + 0.2, m2.z - s2.F.z * 1.6, m2.x + s2.F.x * 2.6, m2.y + 0.2, m2.z + s2.F.z * 2.6, 0.95 + f.R);
+            }
+          }
+          f.p.addScaledVector(f.v, dt);
+          const fl = deep(f.p.x, f.p.z) + f.R + 0.12;
+          if (f.p.y < fl) {
+            f.p.y = fl;
+            f.v.y = abs(f.v.y) * 0.4;
+          }
+          if (f.p.y > this.level - f.R * 0.8) f.p.y = this.level - f.R * 0.8;
+          const r = hypot(f.p.x, f.p.z);
+          if (r > 15.4) {
+            f.p.x *= 15.4 / r;
+            f.p.z *= 15.4 / r;
+            f.a += PI;
+          }
+          Q.setFromAxisAngle(q2.set(f.v.z, 0.3, -f.v.x).normalize(), dt * (0.5 + f.v.length() * 3));
+          f.q.premultiply(Q);
+          if (h.on === "water" && !["rise", "soar", "end"].includes(G2.play?.stage) && l < f.R + 0.3 * h.len && !h.lunge && f.k > 0.6 && (h.snaps || f.way !== 0)) {
+            h.k.act("gulp", 1, f.p);
+            h.eat(f);
+          }
+        }
+        f.r = f.R * f.k;
+        const z = f.eaten ? 1 - f.eaten.s * 0.6 : 1;
+        f.c = f.eaten ? f.c ?? 1 : damp2(f.c ?? 1, G2.play?.clutch && f.p.distanceTo(G2.play.clutch.S) < 4.6 ? 0 : f === h.gaze || f === G2.guide?.goal?.f || f === h.lunge?.t ? 1 : this.clear(f.p, f.r), 9, dt);
+        {
+          const o = G2.guide?.goal?.f, n = f.way !== void 0 && o?.way !== void 0 ? f.way - o.way : 9, on3 = f === o;
+          f.lit = damp2(f.lit ?? 1, on3 ? 1.25 : !this.dim ? 1 : n === 1 ? 0.42 : n === 2 ? 0.2 : 0, 3.5, dt);
+          f.good = on3 ? 3 : f.lit < 0.15 ? 0.7 : 1.2;
+          const w = on3 && !f.eaten ? 1 - ss(f.p.distanceTo(h.p), 0.9, 2.1) : 0, j = w * 0.075 * sin(t * 41), e2 = max(f.r * z * f.c * (0.88 + 0.12 * f.lit), 1e-4);
+          S.set(e2 * (1 + j), e2 * (1 - j), e2 * (1 + j));
+          this.fA[f.i * 4 + 1] = f.lit;
+          this.gm.setMatrixAt(f.i, M.compose(q2.set(f.p.x + w * 0.012 * sin(t * 53), f.p.y + w * 0.014 * sin(t * 47 + 1), f.p.z), f.q, S));
+        }
+      }
+      this.gm.geometry.attributes.aI.needsUpdate = true;
+      this.gm.instanceMatrix.needsUpdate = true;
+      for (const b6 of this.bells) {
+        b6.rest -= dt;
+        if (b6.to < 1 && b6.rest < 0.75) b6.to = 1;
+        const k = b6.to < 1 ? 420 : 95, D = b6.to < 1 ? 30 : 6.5;
+        for (let i = 0; i < 2; i++) {
+          b6.v += ((b6.to - b6.s) * k - b6.v * D) * dt / 2;
+          b6.s += b6.v * dt / 2;
+        }
+        b6.s = clamp2(b6.s, 0.12, 1.5);
+        M.copy(b6.M).scale(S.set(1 + (1 - b6.s) * 0.35, b6.s, 1 + (1 - b6.s) * 0.35));
+        this.sau.bells.setMatrixAt(b6.i, M);
+        this.sau.bells.instanceMatrix.needsUpdate = true;
+        const top = b6.p.y + b6.h * b6.s;
+        if (b6.see) b6.see.p.y = top - 0.2;
+        if (h.on !== "water") continue;
+        const dx = h.p.x - b6.p.x, dz = h.p.z - b6.p.z, l = hypot(dx, dz);
+        if (l < 1 + 0.3 * h.len && h.p.y < top + 0.35 && h.p.y > b6.p.y) {
+          if (b6.rest <= 0) this.snap(b6);
+          if (b6.to === 1 && b6.v > 1.2 && !b6.sent) {
+            b6.sent = 1;
+            h.v.set(dx / (l + 0.1) * 5, 7 + 3 * b6.v, dz / (l + 0.1) * 5);
+            h.k.act("laugh");
+            G2.say?.("boing", h.p);
+            G2.input.rumble(0.5, 110);
+            this.puff(h.p, Y5, h.len, 9);
+            G2.eye.bump(0.25);
+          }
+        }
+        if (b6.rest <= 0) b6.sent = 0;
+      }
+      this.bub.forEach((b6, i) => {
+        if (b6.on === 1 && b6.p.y > this.level - b6.r) {
+          b6.on = 0;
+          b6.t = 3;
+          b6.p.y = -99;
+        }
+        if (b6.on === 1) {
+          const l = b6.p.distanceTo(h.p);
+          if (l < 0.28 * h.len + b6.r + 0.05) {
+            b6.on = 2;
+            b6.t = 0;
+            b6.v.set(rnd(-0.4, 0.4), 1, rnd(-0.4, 0.4));
+            G2.say?.("pop", b6.p, 0.4);
+          }
+          b6.g = min(1, (b6.g || 0) + dt);
+        } else if (b6.on === 2) {
+          b6.t += dt;
+          b6.v.multiplyScalar(exp(-dt * 2.4));
+          b6.v.y += (5 + 22 * b6.r) * dt;
+          b6.v.x += sin(b6.t * 9 + i) * 2.4 * dt;
+          b6.v.z += cos(b6.t * 8 + i) * 2.4 * dt;
+          b6.p.addScaledVector(b6.v, dt);
+          if (b6.p.y > this.level - b6.r) {
+            if (i < 70) {
+              b6.on = 0;
+              b6.t = 4 + 9 * this.R();
+            } else b6.on = 0;
+            b6.p.y = -99;
+          }
+        } else if (b6.on === 3) {
+          b6.t += dt * b6.s;
+          const u4 = min(1, b6.t);
+          b6.p.lerpVectors(b6.a, b6.to, u4);
+          b6.p.y += 0.28 * sin(u4 * PI) + 0.03 * sin(b6.t * 9 + b6.w);
+          b6.p.x += 0.1 * sin(b6.t * 5 + b6.w) * (1 - u4);
+          b6.p.z += 0.1 * cos(b6.t * 6 + b6.w) * (1 - u4);
+          if (u4 >= 0.94) {
+            b6.on = 0;
+            b6.p.y = -99;
+          }
+        } else if (i < 70) {
+          b6.t -= dt;
+          if (b6.t <= 0) this.sit(b6);
+        }
+        const r = b6.on ? b6.r * (b6.on === 1 ? 0.2 + 0.8 * (b6.g || 0) : 1) * (b6.c = damp2(b6.c ?? 1, this.clear(b6.p, b6.r), 12, dt)) + 1e-4 : 1e-4;
+        S.setScalar(r);
+        this.bm.setMatrixAt(i, M.compose(b6.p, Q.identity(), S));
+      });
+      this.bm.instanceMatrix.needsUpdate = true;
+    }
+  };
+
+  // src/standin.js
+  var StandIn = class {
+    constructor(G2) {
+      this.G = G2;
+      this.p = V();
+      this.v = V();
+      this.yaw = 0;
+      this.up = V(0, 1, 0);
+      this.on = "water";
+      this.g = new three_module_exports.Group();
+      this.mouth = V();
+      this.nose = V();
+      this.back = V();
+      this.eye = V();
+      this.feet = [];
+      this.size = { h: 0.5, l: 1, r: 0.25 };
+      this.thin = this.wet = this.dirt = this.glow = 0;
+      this.t = 0;
+      this.busy = null;
+      this.hit = false;
+      this.len = 0.55;
+      this.tail = 0;
+      const add3 = (H2, m2 = skin({ ONE: 1 })) => {
+        const k = new three_module_exports.Mesh(H2.geo(), m2);
+        this.g.add(k);
+        return k;
+      };
+      const B = new Heap();
+      B.ball(V(0, 0, 0.12), 0.27, { wx: 1, wy: 0.92, sides: 20, rings: 14, col: (t) => t < 0.4 ? [1, 0.66, 0.36] : [1, 0.26, 0.035], kind: KIND.stem, rough: 0.3 });
+      this.body = add3(B);
+      const E = new Heap();
+      for (const s of [-1, 1]) {
+        E.ball(V(s * 0.16, 0.12, 0.28), 0.105, { sides: 14, rings: 10, col: [0.95, 0.95, 0.92], kind: KIND.cone, rough: 0.15 });
+        E.ball(V(s * 0.185, 0.125, 0.345), 0.055, { sides: 12, rings: 8, col: [0.01, 0.02, 0.05], kind: KIND.cone, rough: 0.1 });
+      }
+      this.eyes = add3(E);
+      this.T = [];
+      for (let i = 0; i < 6; i++) {
+        const H2 = new Heap();
+        H2.ball(V(), lerp2(0.15, 0.06, i / 5), { wx: 0.7, col: [1, 0.3, 0.05], kind: KIND.stem, rough: 0.3 });
+        this.T.push(add3(H2));
+      }
+    }
+    act(n, s = 1, at3) {
+      this.busy = n;
+      this.bt = { gulp: 0.42, startle: 0.4, laugh: 0.9, land: 0.2 }[n] || 0.4;
+      this.b0 = this.bt;
+      return this.bt;
+    }
+    look(at3) {
+      this.at = at3;
+    }
+    mood() {
+    }
+    carry() {
+    }
+    grow(p, k) {
+      if (p === "tail") this.tail = k;
+    }
+    see() {
+    }
+    free() {
+      this.g.removeFromParent();
+    }
+    step(dt, w = {}) {
+      this.t += dt;
+      const sp = this.v.length(), beat = this.t * (5 + sp * 1.6), pitch = Math.asin(clamp2(this.v.y / (sp + 2), -0.8, 0.8));
+      if (this.bt > 0) {
+        this.bt -= dt;
+        this.hit = this.bt <= this.b0 * 0.5 && this.bt + dt > this.b0 * 0.5;
+        if (this.bt <= 0) this.busy = null;
+      } else this.hit = false;
+      const g = this.g, L = this.len, k = this.busy === "gulp" ? 1 + 0.25 * sin(this.bt / this.b0 * 3.14) : 1;
+      g.position.copy(this.p);
+      g.rotation.set(-pitch, this.yaw, clamp2((w.turn || 0) * -0.5, -0.6, 0.6), "YXZ");
+      g.scale.set(L * k, L * k, L * (2 - k));
+      this.T.forEach((m2, i) => {
+        const a6 = (i + 1) / 6;
+        m2.position.set(sin(beat - i * 0.7) * a6 * 0.16 * clamp2(0.4 + sp * 0.15, 0, 1.4), 0, -0.12 - i * 0.1 * (1 + this.tail));
+      });
+      g.updateMatrixWorld();
+      this.mouth.set(0, -0.04, 0.42).applyMatrix4(g.matrixWorld);
+      this.nose.copy(this.mouth);
+      this.eye.set(0, 0.12, 0.3).applyMatrix4(g.matrixWorld);
+      this.back.set(0, 0.3, 0).applyMatrix4(g.matrixWorld);
+      this.size.r = 0.27 * L;
+      this.size.l = L;
+    }
+  };
+
+  // src/web.js
+  var place2 = (o = {}) => ({ day: 0, loose: 0.12, humus: 0.35, litter: 0.1, water: { level: 1, algae: 0.55, clear: 0.4 }, plants: { moss: 0.3, clover: 0.02, violet: 0.02, columbine: 0.01 }, seeds: { moss: 0, clover: 0.05, violet: 0.06, columbine: 0.03 }, kinds: [], pol: {}, news: [], ...o });
+  var T = (o) => ({ size: 0.3, speed: 0.4, swim: 0, jump: 0.3, climb: 0.2, dig: 0, crack: 0, reach: 0.2, carry: 0.1, armour: 0.1, hunt: 0, glide: 0, ...o, eats: { algae: 0, grass: 0, seed: 0, nectar: 0, rot: 0, meat: 0, ...o.eats } });
+  var BODIES = {
+    speck: T({ size: 0.1, swim: 0.8, eats: { algae: 1 } }),
+    // the tail: grazes the water clear, as water fleas and tadpoles do
+    digger: T({ size: 0.3, dig: 0.9, armour: 0.2, eats: { rot: 0.8, seed: 0.15 } }),
+    // claws: loosens and mixes, as earthworms and ants do
+    sipper: T({ size: 0.2, reach: 2.4, carry: 0.9, speed: 0.6, eats: { nectar: 1 } }),
+    // long tongue and bristles: what bumblebees do for clover and violet, and hummingbirds for columbine
+    carrier: T({ size: 0.28, crack: 0.8, carry: 0.6, eats: { seed: 0.9, rot: 0.1 } }),
+    // cheeks and seed jaw: eats some, forgets some
+    grazer: T({ size: 0.4, armour: 0.45, speed: 0.25, eats: { grass: 1 } }),
+    // shears: mows, and what falls out behind feeds the ground
+    hunter: T({ size: 0.45, speed: 0.85, hunt: 0.9, eats: { meat: 1 } })
+    // springs in the legs, teeth that apologise
+  };
+
+  // src/words.js
+  var N3 = 3800;
+  var M2 = new three_module_exports.Matrix4();
+  var Q2 = new three_module_exports.Quaternion();
+  var S2 = V();
+  var a3 = V();
+  var b3 = V();
+  var dots = (text, step2 = 0.05) => {
+    try {
+      const c3 = document.createElement("canvas"), g = c3.getContext("2d"), h = 96, F = `900 ${h}px Beads, ui-rounded, "Arial Rounded MT Bold", sans-serif`;
+      g.font = F;
+      const w = Math.ceil(g.measureText(text).width) + 40;
+      if (!(w > 40)) return null;
+      c3.width = w;
+      c3.height = h * 1.5;
+      g.font = F;
+      g.textBaseline = "middle";
+      g.fillStyle = "#fff";
+      g.fillText(text, 20, h * 0.75);
+      const D = g.getImageData(0, 0, w, c3.height).data, L = [], s = step2 * h;
+      for (let j = 0, y = s / 2; y < c3.height; y += s * 0.87, j++) for (let x = s / 2 + (j & 1) * s / 2; x < w; x += s) if (D[((y | 0) * w + (x | 0)) * 4 + 3] > 120) L.push([(x - w / 2) / h, -(y - h * 0.75) / h]);
+      return { L, w: w / h };
+    } catch {
+      return null;
+    }
+  };
+  var READY = typeof document === "undefined" || !document.fonts?.load;
+  if (!READY) Promise.race([document.fonts.load("900 96px Beads"), new Promise((r) => setTimeout(r, 2e3))]).catch(() => 0).then(() => READY = true);
+  var Words = class {
+    constructor(G2) {
+      this.G = G2;
+      this.R = rng(9);
+      this.B = Array.from({ length: N3 }, () => ({ p: V(), v: V(), k: 0, to: 0, x: 0, y: 0, r: 1, pop: 0, w: 0 }));
+      const m2 = mat({ name: "beads of air", shadow: false, vh: "in vec3 position;in mat4 instanceMatrix;", vs: "mat4 M=modelMatrix*instanceMatrix;P=(M*vec4(position,1.)).xyz;N=normalize(mat3(M)*position);", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);float nv=max(dot(n,v),0.);/* silver, as air is under water: bright above, the green of the water below, a point of sun */ vec3 c=mix(vec3(.42,.66,.64),vec3(1.45,1.52,1.42),smoothstep(-.75,.25,n.y));c=mix(c,vec3(1.5,1.6,1.5),pow(1.-nv,3.)*.6);c+=vec3(3.)*smoothstep(.93,.97,dot(reflect(-v,n),normalize(vec3(-.4,.8,.45))));put(c,vP);` });
+      m2.depthFunc = three_module_exports.AlwaysDepth;
+      m2.transparent = true;
+      const d2 = mat({ name: "shade of the beads", shadow: false, blend: 1, vh: "in vec3 position;in mat4 instanceMatrix;out vec2 vQ;", vs: "vec3 c=(modelMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz;float r=length(instanceMatrix[0].xyz);vec3 f=normalize(uCam-c),x=normalize(cross(vec3(0.,1.,0.),f)),y=cross(f,x);vQ=position.xy;P=c+(x*position.x+y*position.y)*r*6.2;N=f;", fh: "in vec2 vQ;", fs: "float a=max(0.,1.-dot(vQ,vQ));put(vec3(.002,.030,.036),vP);oC.a=a*a*.20;" });
+      d2.depthFunc = three_module_exports.AlwaysDepth;
+      d2.depthWrite = false;
+      this.d = new three_module_exports.InstancedMesh(new three_module_exports.PlaneGeometry(2, 2), d2, N3);
+      this.m = new three_module_exports.InstancedMesh(new three_module_exports.IcosahedronGeometry(1, 1), m2, N3);
+      this.d.instanceMatrix = this.m.instanceMatrix;
+      this.d.frustumCulled = false;
+      this.d.renderOrder = 79;
+      this.d.visible = false;
+      this.d.userData.dry = 1;
+      G2.gfx.glass.add(this.d);
+      this.m.frustumCulled = false;
+      this.m.renderOrder = 80;
+      this.m.visible = false;
+      this.m.userData.dry = 1;
+      G2.gfx.glass.add(this.m);
+      this.text = "";
+      this.live = 0;
+    }
+    /** lines: one to three; size: how much of the picture's width the longest may take; y: -1 bottom .. 1 top */
+    say(lines, o = {}) {
+      lines = [].concat(lines);
+      const key = lines.join("|");
+      if (key === this.text) {
+        this.leave = 0;
+        this.next = null;
+        return;
+      }
+      if (!READY) return;
+      if (this.text && this.young() && !o.whole) {
+        this.leave = 1;
+        this.next = [lines, o];
+        return;
+      }
+      this.clear(true);
+      this.text = key;
+      this.age = 0;
+      this.next = null;
+      if (!o.whole && this.G.gfx.cam.aspect < 1) lines = lines.flatMap((l) => {
+        if (l.length < 19) return [l];
+        const m2 = l.length / 2, i2 = [...l.matchAll(/ +/g)].map((x) => x.index).sort((a6, b6) => Math.abs(a6 - m2) - Math.abs(b6 - m2))[0];
+        return i2 ? [l.slice(0, i2).trim(), l.slice(i2).trim()] : [l];
+      });
+      this.o = { size: 0.66, y: 0.56, most: 0.07, ...o };
+      this.hold = 0;
+      const D = lines.map((l) => dots(l, o.step)).filter(Boolean);
+      this.W = Math.max(...D.map((d2) => d2.w), 1);
+      let i = 0;
+      D.forEach((d2, j) => {
+        const dy = ((D.length - 1) / 2 - j) * 1.25;
+        for (const [x, y] of d2.L) {
+          while (i < N3 && this.B[i].to) i++;
+          if (i >= N3) return;
+          const q3 = this.B[i++];
+          q3.x = x;
+          q3.y = y + dy;
+          q3.to = 1;
+          q3.k = 0;
+          q3.pop = 0;
+          q3.w = -(0.1 + 0.34 * (x / d2.w + 0.5) + 0.2 * this.R());
+          q3.r = 0.8 + 0.35 * this.R();
+          q3.sx = (this.R() - 0.5) * 1.6;
+          q3.fresh = 1;
+        }
+      });
+      this.live = 1;
+      if (o.y === void 0 && !o.whole && this.G.gfx.pCalm) {
+        const mine = this.o;
+        this.hold = 0.4;
+        this.G.gfx.ask = (b6) => {
+          if (this.o !== mine || !this.hold) return;
+          this.hold = 0;
+          if (b6) this.calm(b6, D.length);
+        };
+      }
+    }
+    /** the sentence looks for calm water: where little goes on behind it, and nobody's face is */
+    calm(b6, n) {
+      const G2 = this.G, c3 = G2.gfx.cam, o = this.o, tall = c3.aspect < 1, th = Math.tan(c3.fov * Math.PI / 360), w = min(min(0.92, o.size * (tall ? 1.7 : 1)), o.most * this.W / c3.aspect) + 0.02, h = o.most * (1.25 * n + 0.1), F = [G2.hero?.k?.eye, G2.hero?.p, G2.guide?.goal?.p, G2.hunter?.here && G2.hunter.k.eye].filter((q3) => q3?.isVector3).map((q3) => q3.clone().project(c3)).filter((q3) => q3.z < 1);
+      let best = 1e9;
+      const X = max(0, 0.95 - w);
+      for (let y = 0.72; y > 0.05; y -= 0.06) for (let i = -4; i <= 4; i++) {
+        const x = tall && X < 0.05 ? 0 : i / 4 * min(X, 0.5);
+        if (tall && X < 0.05 && i) continue;
+        const x0 = clamp2(Math.floor((x - w + 1) * 24), 0, 47), x1 = clamp2(Math.ceil((x + w + 1) * 24), 1, 48), y0 = clamp2(Math.floor((y - h + 1) * 13.5), 0, 26), y1 = clamp2(Math.ceil((y + h + 1) * 13.5), 1, 27);
+        let m2 = 0, s = 0, t = 0, k = 0;
+        for (let v = y0; v < y1; v++) for (let u4 = x0; u4 < x1; u4++) {
+          const q3 = (v * 48 + u4) * 4, e2 = b6[q3 + 1] / 255;
+          m2 += b6[q3] / 255;
+          s += e2;
+          t = max(t, e2);
+          k++;
+        }
+        let z = s / k + 0.25 * t + 0.35 * m2 / k + 0.1 * abs(x) + 0.16 * abs(y - 0.56);
+        for (const f of F) if (abs(f.x - x) < w + 0.06 && abs(f.y - y) < h + 0.1) z += 1;
+        if (z < best) {
+          best = z;
+          o.x = x;
+          o.y = y;
+        }
+      }
+    }
+    /** a sentence stands whole and still for two seconds before it may go. The title and the lines of the pause go at once */
+    young() {
+      return !this.o?.whole && !this.o?.quick && this.age < 3.2;
+    }
+    clear(now2) {
+      if (!this.text) {
+        this.next = null;
+        return;
+      }
+      if (!now2 && this.young()) {
+        this.leave = 1;
+        this.next = null;
+        return;
+      }
+      this.leave = 0;
+      this.text = "";
+      for (const q3 of this.B) if (q3.to) {
+        q3.to = 0;
+        q3.pop = 0.15 + 0.55 * this.R();
+        q3.v.set((this.R() - 0.5) * 0.8, 1 + this.R(), (this.R() - 0.5) * 0.8);
+      }
+    }
+    step(dt) {
+      this.age = (this.age || 0) + dt;
+      if (this.hold > 0) {
+        this.hold -= dt;
+        this.age = 0;
+        dt = 0;
+      }
+      if (!this.live && !this.leave) return;
+      if (this.leave && !this.young()) {
+        const n2 = this.next;
+        this.next = null;
+        this.clear(true);
+        if (n2) this.say(...n2);
+      }
+      const c3 = this.G.gfx.cam, d2 = this.G.eye?.foc || 3, th = Math.tan(c3.fov * Math.PI / 360) * d2, o = this.o, narrow = c3.aspect < 1 ? 1.7 : 1, h = min(2 * th * c3.aspect * min(0.92, o.size * narrow) / this.W, 2 * th * o.most * (narrow > 1 ? 1 : 1)), t = this.G.t;
+      let n = 0;
+      const R = a3.set(1, 0, 0).applyQuaternion(c3.quaternion).clone(), U2 = b3.set(0, 1, 0).applyQuaternion(c3.quaternion).clone(), F = V(0, 0, -1).applyQuaternion(c3.quaternion), O = c3.position.clone().addScaledVector(F, d2).addScaledVector(U2, o.y * th).addScaledVector(R, c3.aspect < 1 ? 0 : (o.x || 0) * th * c3.aspect);
+      this.B.forEach((q3, i) => {
+        let r = 0;
+        if (q3.to) {
+          q3.w += dt;
+          const k = q3.k = ss(q3.w, 0, 0.55), z = 1 - k, x = (q3.x + q3.sx * z + 0.012 * sin(t * 2 + q3.x * 3)) * h, y = (q3.y - 3.2 * z * z + 0.035 * sin(t * 1.6 + q3.x * 1.9)) * h;
+          q3.p.copy(O).addScaledVector(R, x).addScaledVector(U2, y);
+          r = q3.w > 0 ? 0.034 * h * q3.r * (0.4 + 0.6 * k) : 0;
+          n++;
+        } else if (q3.pop > 0) {
+          q3.pop -= dt;
+          q3.p.addScaledVector(q3.v, dt * h * 2.2);
+          r = 0.034 * h * q3.r * clamp2(q3.pop * 5);
+          n++;
+        }
+        S2.setScalar(max(r, 1e-5));
+        this.m.setMatrixAt(i, M2.compose(q3.p, Q2, S2));
+      });
+      this.m.instanceMatrix.needsUpdate = true;
+      this.m.visible = this.d.visible = n > 0 && !this.G.nowords;
+      if (!n) this.live = 0;
+    }
+  };
+
+  // src/faces.js
+  var ss3 = (x, a6, b6) => {
+    const t = Math.max(0, Math.min(1, (x - a6) / (b6 - a6)));
+    return t * t * (3 - 2 * t);
+  };
+  var bump2 = (t, a6, b6, c3, d2) => ss3(t, a6, b6) * (1 - ss3(t, c3, d2));
+  var BORN = [22, 45, 54, 14, 36, 56, 13];
+  var kid = (i, drift2, g0) => {
+    const g = drift2(g0, BORN[i], 0.13);
+    Object.assign(g.skin, FACES[i].skin);
+    return g;
+  };
+  var FACES = [
+    /* one lid sticks. It looks at you with the other as if nothing were the matter, and works at it */
+    { skin: { base: "#ffc31c", belly: "#fff3c8", mark: "#e8741a", glow: "#ffe07a" }, yaw: 0.55, trait: { late: 0 }, wake(t, s, k, at3) {
+      const f = ss3(t, 2.15, 2.22), tug = bump2(t, 0.95, 1.05, 1.15, 1.3) + bump2(t, 1.45, 1.55, 1.7, 1.85);
+      s.late = 0;
+      s.one = [-1.1 * (1 - f) + 0.16 * tug + 0.24 * bump2(t, 2.2, 2.26, 2.6, 3.1), -0.16 * tug];
+      s.skew = -0.9 * tug;
+      k.mood({ sleepy: 0, wonder: 0.7 * bump2(t, 0.6, 0.9, 2.4, 2.9), joy: 0.55 * ss3(t, 2.5, 3) });
+      if (at3(0)) k.act("wake");
+      if (at3(3.1)) k.act("grin");
+    } },
+    /* has been awake for a long time. It watches through its lashes, and shuts them tight when one comes */
+    { skin: { base: "#ff5a9e", belly: "#ffe3d8", mark: "#b0185e", glow: "#ffb0d0" }, yaw: -0.3, awake: 1, trait: { one: [0, -0.1] }, sleep(t, s, k, cam) {
+      const w = bump2(t % 7, 1.2, 1.6, 3.9, 4);
+      s.one = [-1.2, -1.2 + 0.62 * w];
+      s.skew = 0.4 * w;
+      k.look(cam);
+    }, wake(t, s, k, at3) {
+      const peep = ss3(t, 1.35, 1.6), out = ss3(t, 2.35, 2.45);
+      s.one = [-1.2 * (1 - out), -1.2 + 0.66 * peep + 0.54 * out];
+      s.skew = 1.5 * ss3(t, 0.5, 1.3) * (1 - 0.8 * out);
+      k.mood({ sleepy: 0, joy: 0.8 * out });
+      if (at3(2.5)) k.act("laugh", 0.6);
+    } },
+    /* wakes as if it had all day. Then it smiles, a hair higher on one side */
+    { skin: { base: "#93cc34", belly: "#fbf3c4", mark: "#2f7d2a", glow: "#d8f07a" }, yaw: -0.75, trait: { skew: 1.7 }, wake(t, s, k, at3) {
+      const o = 0.55 * ss3(t, 0.2, 1.6) + 0.45 * ss3(t, 1.9, 2.5);
+      s.one = [-0.55 * (1 - o), -0.55 * (1 - o)];
+      s.skew = 2 * ss3(t, 2, 2.7);
+      k.mood({ sleepy: 0, joy: 0.3 * ss3(t, 1.9, 2.6) });
+      if (at3(0)) k.act("wake");
+    } },
+    /* wide awake at one blow. Where is it? Left, right. Oh. You */
+    { skin: { base: "#fbecd0", belly: "#fffaf0", mark: "#d9482e", glow: "#ffe6b0", amount: 0.62 }, yaw: 0.95, trait: { rest: 0.88 }, wake(t, s, k, at3, cam, c3) {
+      const f = bump2(t, 0, 0.08, 1.7, 2.3);
+      s.one = [0.3 * f, 0.3 * f];
+      k.mood({ sleepy: 0, wonder: f, joy: 0.5 * ss3(t, 2, 2.5) });
+      if (at3(0)) {
+        s.kept = null;
+        k.act("startle");
+      }
+      if (at3(2.4)) k.act("nod");
+      const y = t < 0.7 ? -1 : t < 1.35 ? 1 : 0;
+      k.look(y ? { x: k.p.x + c3.x - c3.z * 2 * y, y: k.p.y + 0.1, z: k.p.z + c3.z + c3.x * 2 * y } : cam);
+    } },
+    /* lies with its back to everybody. First only the eyes come round, then the rest of it */
+    { skin: { base: "#8d3fa6", belly: "#f6d9e6", mark: "#4a1670", glow: "#d79af0" }, yaw: 2.35, turn: 1.7, trait: { late: 1 }, wake(t, s, k, at3) {
+      s.one = [-0.22 * (1 - ss3(t, 2, 2.6)), -0.22 * (1 - ss3(t, 2, 2.6))];
+      k.mood({ sleepy: 0, joy: 0.35 * ss3(t, 2.4, 3) });
+      if (at3(0)) k.act("wake");
+      if (at3(3)) k.act("greet");
+    } },
+    /* wakes, looks at you, is glad, and goes to sleep in the middle of it. It was not asleep */
+    { skin: { base: "#4f8fe8", belly: "#fff1cc", mark: "#1f3fa8", glow: "#9fd4ff", eye: "#b5541c" }, yaw: -1.05, trait: { rest: 0.68 }, wake(t, s, k, at3) {
+      const u4 = t < 5.5 ? t : 2.4 + (t - 5.5) % 6.5, n = ss3(u4, 1.5, 2.9) * (1 - ss3(u4, 3, 3.06)), j = bump2(u4, 3, 3.06, 3.4, 3.9);
+      s.one = [-0.95 * n + 0.28 * j, -0.88 * n + 0.28 * j];
+      k.mood({ sleepy: 0.9 * n, wonder: 0.7 * j, joy: 0.45 * (1 - n) });
+      if (at3(0)) k.act("wake");
+      if (at3(4.1)) k.act("nod");
+    } },
+    /* does nothing at all. Opens its eyes and looks, and lays its head a little to one side */
+    { skin: { base: "#ff7337", belly: "#ffe2b4", mark: "#c81e3a", glow: "#ffb03a" }, yaw: 0.22, trait: {}, wake(t, s, k, at3) {
+      s.ti = t > 1.5 ? 0.42 : 0;
+      s.ot = Math.max(s.ot, 0.2);
+      k.mood({ sleepy: 0, wonder: 0.3 * ss3(t, 1.4, 2.2), joy: 0.22 * ss3(t, 1.8, 2.6) });
+      if (at3(0)) k.act("wake");
+    } }
+  ];
+
+  // src/clutch.js
+  var ARC = [4, 0, 2, 6, 1, 3, 5];
+  var SEAT = ARC.reduce((L, i, n) => {
+    const a6 = (n - 3) * 0.43 + 0.035 * sin(n * 5), r = 2.15 + 0.07 * sin(n * 9);
+    L[i] = [r * sin(a6), r * cos(a6) - 1.35];
+    return L;
+  }, []);
+  var jelly = () => mat({ name: "jelly", shadow: false, vh: "in vec3 position,normal;in mat4 instanceMatrix;in vec4 aI;out vec4 vQ;out vec4 vI;", vs: "mat4 M=modelMatrix*instanceMatrix;vec3 q=position*(1.+.025*sin(uT*2.1+aI.y*9.+position.y*3.));P=(M*vec4(q,1.)).xyz;N=normalize(transpose(inverse(mat3(M)))*normal);vec3 c=(M*vec4(0,0,0,1)).xyz;vec4 k=projectionMatrix*(viewMatrix*vec4(c,1.));vQ=vec4(k.xy/k.w*.5+.5,length(M[0].xyz)*projectionMatrix[1][1]/k.w*.5,0.);vI=aI;", fh: "in vec4 vQ,vI;uniform sampler2D uBack;", fs: `vec3 v=normalize(uCam-vP),n=normalize(vN);vec2 u=gl_FragCoord.xy*uRes.zw,as=vec2(uRes.y/uRes.x,1.),d=(u-vQ.xy)/as/max(vQ.z,1e-4);float r2=dot(d,d);
+ /* it holds what is in it a little larger, as a round jar does */ vec2 w=vQ.xy+d*vQ.z*as*mix(.80,1.06,smoothstep(.35,1.,r2));vec3 back=textureLod(uBack,u,0.).rgb,c=textureLod(uBack,clamp(w,.003,.997),1.0*(1.-vI.x)).rgb;/* what lies beyond the edge of the picture nobody has seen: there one looks straight through */ vec2 ew=min(min(w,1.-w),min(u,1.-u)*1.6);c=mix(back,c,smoothstep(.004,.075,min(ew.x,ew.y)));float sh=sunAt(vP,n);
+ /* two skins of jelly, one inside the other, lit through from the sun */ float rim=smoothstep(.50,1.,r2),in_=smoothstep(.60,.68,r2)*smoothstep(.80,.72,r2);vec3 lit_=mix(vec3(.30,.62,.52),vec3(.95,1.05,.78),smoothstep(-.6,.7,dot(-n,uSunD)*.6+n.y*.5))*(.35+.65*sh);/* who wakes is seen clearly, the others through sleep */ float so=1.-vI.x*.72;c=c*mix(1.04,1.,vI.x)+lit_*(rim*.42+in_*.18*so+.03*so)*mix(.55,1.,so);vec3 rf=reflect(-v,n);float s=max(dot(rf,uSunD),0.);c+=uSunC*pow(s,1400.)*1.6*sh+vec3(.7,.85,.78)*smoothstep(.085,.035,length((d-vec2(-.50,.56))*vec2(1.,1.5)))*.55;
+ /* awake: warm from inside */ c+=vec3(1.,.66,.20)*vI.x*.30*rim;put(c,vP);if(vI.z>0.)oC.rgb=mix(oC.rgb,back,vI.z);` });
+  var Clutch = class {
+    /** S: where on the sand { x, y, z, yaw: which way one looks at it }, kids: seven sleepers, len: how long each is */
+    constructor(G2, S3, kids) {
+      this.G = G2;
+      this.S = S3;
+      this.t = 0;
+      const from = S3.yaw + Math.PI;
+      this.sel = -1;
+      this.eggs = kids.map((k, i) => {
+        const q3 = this.at(SEAT[i][0], 0, SEAT[i][1]), x = q3.x, z = q3.z, R = 0.43 + 0.03 * sin(i * 3.7), p = V(x, deep(x, z) + R * 0.86, z);
+        k.on = "water";
+        const F = FACES[i];
+        k.yaw = from + F.yaw;
+        k.p.copy(p);
+        k.v.set(0, 0, 0);
+        k.mood(F.awake ? {} : { sleepy: 1 });
+        k.len = 0.5;
+        if (F.awake) F.sleep(0, k.b.soul, k, G2.gfx.cam.position);
+        else {
+          k.act("sleep");
+          for (let n = 0; n < 60; n++) k.step(0.05, { h: () => -99, water: 9 });
+        }
+        return { i, k, p, R, len: 0.6 + 0.03 * sin(i * 2.3 + 1), s: 0, sv: 0, up: 0, warm: 0, out: 0, gone: false, laid: false, F, aw: 0, sl: i * 0.9, yaw: k.yaw };
+      });
+      const g = new three_module_exports.SphereGeometry(1, 40, 28);
+      this.A = new Float32Array(kids.length * 4);
+      g.setAttribute("aI", this.aI = new three_module_exports.InstancedBufferAttribute(this.A, 4));
+      this.m = new three_module_exports.InstancedMesh(g, jelly(), kids.length);
+      this.m.frustumCulled = false;
+      G2.gfx.glass.add(this.m);
+      this.M = new three_module_exports.Matrix4();
+      this.Q = new three_module_exports.Quaternion();
+      this.C = V();
+      this.see();
+    }
+    /** a place by the eggs: so far to the right, so high, so far behind them */
+    at(x, y, z) {
+      const S3 = this.S, s = sin(S3.yaw), c3 = cos(S3.yaw);
+      return V(S3.x - c3 * x + s * z, S3.y + y, S3.z + s * x + c3 * z);
+    }
+    /** one more lies there */
+    lay(i) {
+      const e2 = this.eggs[i];
+      if (!e2 || e2.laid) return;
+      e2.laid = true;
+      e2.sv = 9;
+      this.G.gfx.scene.add(e2.k.g);
+      this.G.say?.("egg", e2.p);
+      this.G.input.rumble(0.18, 50);
+    }
+    /** the next one that way along the half circle: -1 left, 1 right; the first time from the middle */
+    lean(d2) {
+      const n = (this.sel < 0 ? 3 : ARC.indexOf(this.sel)) + d2;
+      if (n < 0 || n > 6) return -1;
+      this.wake(ARC[n]);
+      return ARC[n];
+    }
+    /** the one under a finger or the mouse */
+    under(x, y) {
+      let b6 = -1, m2 = 0.26;
+      const a6 = this.G.gfx.cam.aspect;
+      for (const e2 of this.eggs) {
+        const v = e2.p.clone().project(this.G.gfx.cam), d2 = hypot((v.x - x) * a6, v.y - y);
+        if (d2 < m2) {
+          m2 = d2;
+          b6 = e2.i;
+        }
+      }
+      return b6;
+    }
+    wake(i) {
+      if (i === this.sel) return;
+      const o = this.eggs[this.sel];
+      if (o) {
+        o.k.look(null);
+        o.k.mood({ wonder: 0, joy: 0, sleepy: o.F.awake ? 0 : 0.8 });
+        o.k.b.soul.one = null;
+        o.k.b.soul.skew = 0;
+        if (!o.F.awake) o.k.act("sleep");
+        o.sl = 0;
+      }
+      this.sel = i;
+      const e2 = this.eggs[i];
+      e2.k.near = true;
+      e2.k.look(this.G.gfx.cam.position);
+      e2.aw = 0;
+      e2.new = 1;
+      e2.sv += 2.4;
+      this.G.say?.("bubble", e2.p);
+      this.G.input.rumble(0.12, 40);
+    }
+    /** out of it goes the body, the jelly opens and drifts off */
+    open(i) {
+      const e2 = this.eggs[i];
+      if (e2.gone) return null;
+      e2.gone = true;
+      e2.k.look(null);
+      e2.k.mood({ sleepy: 0, wonder: 0, joy: 0.5 });
+      e2.k.b.soul.kept = null;
+      Object.assign(e2.k.b.soul, { one: null, skew: 0, late: -1 }, e2.F.trait);
+      this.G.say?.("hatch", e2.p);
+      this.G.pool.puff(e2.p, V(0, 1, 0), 0.8, 12);
+      return e2.k;
+    }
+    step(dt) {
+      const G2 = this.G, cam = G2.gfx.cam.position;
+      this.t += dt;
+      for (const e2 of this.eggs) {
+        const on3 = e2.i === this.sel;
+        if (e2.laid) {
+          e2.sv += ((1 - e2.s) * 120 - e2.sv * 9) * dt;
+          e2.s += e2.sv * dt;
+        }
+        e2.warm = damp2(e2.warm, on3 ? 1 : 0, 6, dt);
+        if (e2.gone) {
+          e2.out = min(1, e2.out + dt * 1.5);
+          continue;
+        }
+        e2.up = damp2(e2.up, e2.laid ? 1 : 0, 0.95, dt);
+        const k = e2.k;
+        k.len = e2.len * lerp2(0.16, 1, e2.up) * (on3 ? 1.08 : 1);
+        const so = k.b.soul;
+        let want = e2.yaw + 0.14 * sin(this.t * 0.22 + e2.i);
+        if (on3) {
+          const t0 = e2.aw, first2 = e2.new;
+          if (!first2) e2.aw += dt;
+          e2.new = 0;
+          const t = e2.aw, cx = cam.x - e2.p.x, cz = cam.z - e2.p.z, l = hypot(cx, cz) || 1;
+          if (t > (e2.F.turn || 0.1)) want = atan2(cx, cz) + 0.1 * sin(this.t * 0.9) + 0.12 * sin(e2.i * 5);
+          e2.F.wake(t, so, k, (x) => x === 0 ? first2 : t0 < x && t >= x, cam, { x: cx / l, z: cz / l });
+        } else {
+          e2.sl += dt;
+          if (e2.watch) {
+            const w = G2.hero.p, a6 = atan2(w.x - e2.p.x, w.z - e2.p.z) - e2.yaw;
+            so.kept = null;
+            want = e2.yaw + clamp2(atan2(sin(a6), cos(a6)), -1.1, 1.1);
+          } else if (e2.sl > 0.6) e2.F.sleep?.(e2.sl, so, k, cam);
+        }
+        let d2 = want - k.yaw;
+        d2 = atan2(sin(d2), cos(d2));
+        k.yaw += d2 * (1 - exp(-dt * (on3 ? 3.2 : 0.6)));
+        k.p.set(e2.p.x, e2.p.y + 0.03 * sin(this.t * 1.6 + e2.i * 2), e2.p.z);
+        k.step(dt, { go: 0, turn: on3 ? 0.1 * sin(this.t * 5) : 0, jump: 0, h: () => -99, water: U.uWet.value.w });
+      }
+    }
+    see(cam) {
+      for (const e2 of this.eggs) {
+        const r = max(1e-4, e2.R * e2.s * (1 + 0.55 * e2.out));
+        this.C.set(r, r, r);
+        this.m.setMatrixAt(e2.i, this.M.compose(e2.p, this.Q, this.C));
+        this.A.set([e2.warm * (1 - e2.out), e2.i, ss(e2.out, 0, 1), 0], e2.i * 4);
+        if (cam && !e2.gone && e2.laid) e2.k.see(cam);
+      }
+      this.m.instanceMatrix.needsUpdate = true;
+      this.aI.needsUpdate = true;
+      if (this.eggs.every((e2) => e2.out >= 1)) this.m.visible = false;
+    }
+    free() {
+      this.m.removeFromParent();
+      this.m.geometry.dispose();
+    }
+  };
+
+  // src/hunter.js
+  var leg3 = (s, len2, fat, o) => ({ k: "leg", s, a: 0.3, two: 1, len: len2, fat, out: 0.92, toes: 2, foot: 0.7, claw: 0.12, ...o });
+  var NYM = { v: 1, name: "nym", seed: 71, lid: 0.7, back: [[0, 0.04, 0.22, 0.18], [0.42, 0, 0.46, 0.32], [0.48, 0.01, 0.66, 0.42], [0.5, 0, 0.72, 0.46], [0.46, 0.02, 0.62, 0.42], [0.36, 0.05, 0.48, 0.4], [0.32, 0, 0.5, 0.46], [0.28, -0.08, 0.54, 0.5], [0.16, -0.05, 0.46, 0.42]], sag: 0.04, cheek: 0.35, parts: [leg3(0.76, 1.4, 0.09), leg3(0.64, 1.6, 0.095), leg3(0.52, 1.85, 0.1, { rake: -0.3 }), { k: "eye", s: 0.9, a: 0.6, two: 1, r: 0.265, ahead: 0.8, out: 0.03, lean: 0.1 }, { k: "mouth", kind: "scraper", size: 0.3, grin: 0.24, low: 0.44, wide: 0.84, mask: 1.25 }, { k: "shell", kind: "case", from: 0.42, to: 0.7, cover: 0.34, up: 0.1, s: 0.3 }], skin: { base: "#8f7a2e", belly: "#efdca0", mark: "#39401c", glow: "#e0b04a", eye: "#e08a1a", shell: "#56602a", pat: "bands", scale: 1.2, amount: 0.55, wet: 0.6, fuzz: 0 }, soul: { bold: 0.8, busy: 0.1, warm: 0.35, vain: 0.2, nerve: 0.1 } };
+  var LAIR = { x: -0.4, z: -3.8, yaw: 0.04 };
+  var a4 = V();
+  var b4 = V();
+  var lane = (p) => Math.abs(p.x) < 1.9 && p.z > -0.8 && p.z < 3.2;
+  var Hunter = class {
+    constructor(G2, k) {
+      this.G = G2;
+      this.k = k;
+      this.st = "away";
+      this.t = 0;
+      this.alert = 0;
+      this.hush = 0;
+      this.meals = 0;
+      k.len = 3;
+      k.near = true;
+      k.breed.want(k.b.P, 0);
+      this.sight = { p: V(), r: 1.1, dark: 1 };
+      this.home = V(LAIR.x, deep(LAIR.x, LAIR.z), LAIR.z);
+      this.yaw = LAIR.yaw;
+    }
+    get here() {
+      return this.st !== "away" && this.st !== "you";
+    }
+    /** the front of its head, where things end */
+    get mouth() {
+      return this.k.mouth.lengthSq() ? this.k.mouth : this.k.p;
+    }
+    /** it comes over everybody's heads, between them and the sun */
+    come() {
+      if (this.st !== "away") return;
+      const k = this.k;
+      this.st = "come";
+      this.t = 0;
+      k.on = "water";
+      {
+        const e2 = 3.2, x = 1.05, z = 1, S3 = this.S = V(x - 1.27 * e2, min(deep(x, z) + e2, U.uWet.value.w - 0.55), z - 0.73 * e2), A = this.A = V(S3.x + 0.1, S3.y, S3.z + 5.6);
+        k.p.copy(A);
+        k.yaw = atan2(S3.x - A.x, S3.z - A.z);
+        this.yaw = LAIR.yaw;
+        const E = this.G.eye, q3 = V(), w = V(), g = V();
+        E.cut((s) => {
+          const hp = this.G.hero.p, u4 = ss(s, 2.3, 4.1), W3 = U.uWet.value.w;
+          q3.set(lerp2(1.5, 0.5, u4), lerp2(W3 - 1, -1.15, u4), (this.far = max(this.far || 0, clamp2(hp.z + 3.5, 5.9, 7.4))) - 0.5 * u4);
+          w.set(1, deep(1, 1.5) + 0.1, 1.5);
+          g.copy(this.mouth);
+          g.y = max(g.y, -2.6) + 0.3;
+          w.lerp(g, u4 * 0.82);
+          w.x += clamp2(hp.x - w.x, -2.4, 2.4) * lerp2(0.12, 0.22, u4);
+          E.yaw = Math.PI;
+          E.pitch = 0.14;
+          return { at: q3, to: w, fov: lerp2(45, 50, u4), foc: q3.distanceTo(hp), ap: 0.06, clear: 1.2 };
+        }, 1);
+      }
+      k.mood({ hunger: 0.5 });
+      this.G.gfx.scene.add(k.g);
+      this.hush = 5.6;
+      this.G.say?.("dart", k.p);
+    }
+    /** only the tail. It sticks out of the corner of the mouth for a while, and then it does not */
+    fin(s) {
+      const f = this.fin_ ||= (() => {
+        const w = (z) => (0.12 + 0.44 * ss(z, -0.5, 0.25)) * Math.sqrt(max(0, 1 - max(0, (z - 0.25) / 0.75) ** 2)), g = lump(5, { fine: 11, rough: 0, round: 1, kind: 5, gloss: 0.4, col: (v) => {
+          const o = hypot(v.x, v.y) || 1e-3, e2 = max(Math.abs(v.y) / o * ss(v.z, -0.5, 0.1), ss(v.z, 0.8, 0.97)), rim = ss(e2, 0.9, 0.985), vein = 0.5 + 0.5 * sin(Math.atan2(v.y / o * w(v.z), v.z + 1.3) * 46), fl = sin(v.y * 17 + v.z * 9) * sin(v.z * 19 - v.y * 11) > 0.78 ? 0.65 : 0, q3 = max(rim, fl * ss(v.z, -0.3, 0.1));
+          return [lerp2(0.95 - 0.12 * vein, 0.1, q3), lerp2(0.13 - 0.05 * vein, 0.012, q3), lerp2(0.03, 0.02, q3)];
+        } }), P = g.attributes.position;
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i), y = P.getY(i), z = P.getZ(i), o = hypot(x, y) || 1e-3;
+          P.setXYZ(i, x / o * lerp2(0.1, 0.035, ss(z, -0.7, 0.2)) * (1 - ss(z, 0.9, 1) * 0.6) + 0.05 * sin(z * 2.4), y / o * w(z), z);
+        }
+        g.computeVertexNormals();
+        const m2 = new three_module_exports.Mesh(g, skin());
+        m2.visible = false;
+        this.G.gfx.add(m2, [0]);
+        return m2;
+      })();
+      this.finT = s;
+      f.visible = true;
+    }
+    tail(dt) {
+      const f = this.fin_;
+      if (!f || !f.visible) return;
+      this.finT -= dt;
+      const k = this.k, F = this.F, y = k.yaw, sd2 = this.sd || 1, t = this.finT, left = ss(t, 0.1, 0.75), s = 0.27;
+      if (F?.v) f.position.copy(F.v.p);
+      else {
+        const m2 = this.mouth;
+        const q3 = y - sd2 * 0.75, o = -0.06 + 0.26 * left;
+        f.position.set(m2.x - 0.1 * sd2 * cos(y) + o * sin(q3), m2.y - 5e-3 - 0.05 * left, m2.z + 0.1 * sd2 * sin(y) + o * cos(q3));
+      }
+      f.rotation.set(0.22 + 0.09 * sin(t * 6) * left, y - sd2 * (0.75 + 0.1 * sin(t * 4.3)), 0.12 * sin(t * 5), "YXZ");
+      f.scale.setScalar(s * (0.25 + 0.75 * left));
+      if (t < 0.1) f.visible = false;
+    }
+    /** how far its lip reaches, from the mouth */
+    get reach() {
+      const l = this.k.b.P.lip;
+      return ((l.far || 3.2) - 0.75) * this.k.scale;
+    }
+    /** v: who (or null: into the water), eat(): what becomes of it. Nothing moves, then one flick, and it looks exactly as before */
+    strike(v, eat) {
+      if (this.st === "strike") return;
+      this.st = "strike";
+      this.t = 0;
+      this.hush = 4;
+      this.flick(v, eat);
+    }
+    flick(v, eat) {
+      if (this.F) return;
+      const k = this.k, s = k.scale, m2 = this.mouth, p = v ? v.p.clone() : m2.clone().add(V(sin(k.yaw) * this.reach * 0.9, 0.05, cos(k.yaw) * this.reach * 0.9));
+      this.F = { t: 0, v, eat, at: [p.x / s, p.y / s, p.z / s] };
+      k.b.soul.kept = null;
+      this.G.say?.("snap", m2);
+    }
+    /** the lip that is an arm: out in three hundredths of a second, back in fifteen, and folded before the mouth like a hand */
+    lip(dt) {
+      const F = this.F, k = this.k, so = k.b.soul, G2 = this.G;
+      if (!F) return;
+      F.t += dt;
+      const t = F.t, out = ss(t, 0, 0.045), back = ss(t, 0.085, 0.24), q3 = out * (1 - back);
+      so.lip = { at: F.at, k: q3, open: t < 0.055 ? 1.15 * ss(t, 0, 0.03) : F.v ? 0.34 * (1 - ss(t, 0.22, 0.34)) : 0.1 * (1 - back) };
+      if (t > 0.05 && !F.hit) {
+        F.hit = 1;
+        F.v?.cut?.();
+        if (F.v?.cut) this.fin(2.6);
+        if (F.v) {
+          G2.input.rumble(0.7, 120);
+          G2.pool.puff(F.v.p, V(0, 1, 0), 0.4, 5);
+        }
+      }
+      if (F.v && F.hit) {
+        const l = k.b.places.lip, s = k.scale;
+        if (l) F.v.p.set(l[0] * s, l[1] * s, l[2] * s);
+        if (t > 0.16 && !F.g) {
+          F.g = 1;
+          k.act("gulp", 0.8);
+        }
+        F.v.small?.(1 - 0.65 * ss(t, 0.2, 0.36));
+      }
+      if (t > 0.36 && F.eat) {
+        const e2 = F.eat;
+        F.eat = null;
+        F.v = null;
+        this.meals++;
+        e2();
+        this.shame = 2.6;
+      }
+      if (t > 0.5) {
+        so.lip = null;
+        this.F = null;
+      }
+    }
+    step(dt) {
+      const G2 = this.G, k = this.k, h = G2.hero, p = k.p, v = k.v;
+      {
+        const s = this.body ||= ((q3) => (G2.pool.solid.push(q3), q3))({ p: V(0, -99, 0), r: 0.62 });
+        if (this.st === "sit" || this.st === "strike") s.p.set(p.x - 0.25 * sin(k.yaw), p.y + 0.85, p.z - 0.25 * cos(k.yaw));
+        else s.p.set(0, -99, 0);
+      }
+      this.lip(dt);
+      this.tail(dt);
+      if ((this.shame = max(0, (this.shame || 0) - dt)) > 0) {
+        const q3 = this.shame < 1.7 && this.shame > 0.2;
+        k.mood({ shy: q3 ? 0.5 : 0 });
+        if (q3) {
+          const y = k.yaw - (this.sd || 1) * 0.62;
+          k.look({ x: k.p.x + 5 * sin(y), y: k.p.y + 2.3, z: k.p.z + 5 * cos(y) });
+        }
+      }
+      if (this.st === "away" || this.st === "you") return;
+      this.t += dt;
+      this.hush = max(0, this.hush - dt);
+      const t = this.t;
+      let go = 0, jump = 0;
+      const y0 = k.yaw;
+      if (this.st === "come") {
+        const T2 = 5.2, T1 = 2.15, tt = min(T2, t + 0.15 * sin(t * 4.2) * (1 - ss(t, 4, 5.2))), A = this.A, S3 = this.S, D = this.home;
+        {
+          const one2 = tt < T1, L = one2 ? T1 : T2 - T1, u4 = clamp2(one2 ? tt / T1 : (tt - T1) / (T2 - T1)), P0 = one2 ? A : S3, P1 = one2 ? S3 : D, h0 = 2 * u4 ** 3 - 3 * u4 * u4 + 1, h1 = u4 ** 3 - 2 * u4 * u4 + u4, h2 = 3 * u4 * u4 - 2 * u4 ** 3, h3 = u4 ** 3 - u4 * u4, m2 = (q3) => (D[q3] - A[q3]) / T2 * 0.75 * L;
+          const g = (q3) => h0 * P0[q3] + h1 * (one2 ? 1.2 : 1) * m2(q3) + h2 * P1[q3] + h3 * (one2 ? m2(q3) : q3 === "y" ? -0.5 * L : 0);
+          a4.set(g("x"), 0, g("z"));
+          a4.y = max(g("y"), deep(a4.x, a4.z) + 0.55 * (1 - ss(t, 4.4, T2)));
+        }
+        v.copy(a4).sub(p).divideScalar(dt || 1);
+        p.copy(a4);
+        const s = hypot(v.x, v.z);
+        if (s > 0.3 && t < 4.5) k.yaw += wrap(atan2(v.x, v.z) - k.yaw) * (1 - exp(-dt * 5));
+        else k.yaw += wrap(this.yaw - k.yaw) * (1 - exp(-dt * 4));
+        if ((this.jet = (this.jet || 0) - dt) < 0) {
+          this.jet = 0.1;
+          if (cos(t * 4.2) > 0.1) G2.pool.puff(b4.copy(p).addScaledVector(v, -1.3 / (v.length() || 1)), b4.clone().copy(v).normalize(), 1, 3);
+        }
+        if (t > 4.7) k.on = "ground";
+        if (t >= T2) {
+          this.st = "sit";
+          this.t = 0;
+          v.set(0, 0, 0);
+          G2.pool.puff(p, V(0, 1, 0), 1.6, 12);
+          G2.eye.bump(0.25);
+          G2.say?.("splash", p, 0.4);
+          this.hush = 1.6;
+        }
+      } else if (this.st === "sit") this.sit(dt);
+      else if (this.st === "strike") {
+        v.set(0, 0, 0);
+        if (!this.F && t > 0.6) {
+          this.st = "sit";
+          this.t = 0;
+          this.fed = 2.4;
+          this.alert = 0;
+          this.hush = max(this.hush, 2.6);
+        }
+      }
+      {
+        const f = deep(p.x, p.z), e2 = max(0, p.y - f), s = this.st === "come" ? ss(this.t, 1.3, 2.9) : 1;
+        a4.set(p.x + 1.27 * e2, f + 0.1, p.z + 0.73 * e2).lerp(this.mouth, s);
+        if (this.st === "come" && this.t < 0.1) this.sight.p.copy(a4);
+        else this.sight.p.lerp(a4, 1 - exp(-dt * 7));
+      }
+      if (this.st !== "come" && this.st !== "strike") {
+        go = min(1, hypot(v.x, v.z) / 2);
+        p.addScaledVector(v, dt);
+        p.y = deep(p.x, p.z);
+      }
+      k.step(dt, { go, turn: clamp2(wrap(k.yaw - y0) / (dt || 1) / 3, -1, 1), jump, h: G2.floor, water: U.uWet.value.w });
+    }
+    /** patience. It sees what moves, and nothing else */
+    sit(dt) {
+      const G2 = this.G, k = this.k, h = G2.hero, p = k.p, m2 = this.mouth;
+      this.fed = max(0, (this.fed || 0) - dt);
+      const d2 = h.p.distanceTo(m2), sp = h.v.length(), mv = max(clamp2((sp - 0.55) / 2.6), G2.input.mag > 0.15 ? 0.3 : 0), n = 1 - ss(d2, 1.6, 5), wary = this.t > 1 && !this.fed && !G2.play.scene;
+      const off = G2.input.mag < 0.1, was = this.alert;
+      this.alert = clamp2(was + dt * (wary && mv > 0 ? mv * n * (off ? 0.7 : 1.9) : -0.55));
+      if (off) this.alert = min(this.alert, max(was, 0.8));
+      this.near = n;
+      if (!this.taught) this.alert = min(this.alert, 0.82);
+      const al = this.alert;
+      let to = this.yaw, lookAt = null;
+      if (al > 0.18) {
+        lookAt = h.p;
+        to = atan2(h.p.x - p.x, h.p.z - p.z);
+        this.hush = max(this.hush, 0.4);
+      } else if (this.eye) lookAt = this.eye;
+      if (this.shame > 0) {
+      } else if (lookAt) k.look(lookAt);
+      else k.look(null);
+      k.mood({ hunger: this.fed ? 0 : 0.5, wonder: 0 });
+      k.b.soul.rest = damp2(k.b.soul.rest, al > 0.18 ? 0.95 : this.fed ? 0.45 : 0.68, 5, dt);
+      const e2 = wrap(to - k.yaw);
+      k.yaw += clamp2(e2, -1, 1) * (1 - exp(-dt * (al > 0.55 ? 4 : al > 0.18 ? 1.1 : 0.5)));
+      const s = al > 0.5 && d2 > this.reach * 0.85 ? 1.3 : 0, back = al < 0.05 && hypot(p.x - this.home.x, p.z - this.home.z) > 0.4 ? 0.7 : 0;
+      if (s) a4.set(sin(k.yaw) * s, 0, cos(k.yaw) * s);
+      else if (back) a4.copy(this.home).sub(p).setY(0).normalize().multiplyScalar(back);
+      else a4.set(0, 0, 0);
+      k.v.lerp(a4, 1 - exp(-dt * 5));
+      if (al >= 1 && d2 < this.reach * 0.97) this.caught?.();
+    }
+    see(e2) {
+      if (this.st !== "away" && this.st !== "you") this.k.see(e2);
+    }
+  };
+
+  // src/bowl.js
+  var clamp5 = (v, a6 = 0, b6 = 1) => v < a6 ? a6 : v > b6 ? b6 : v;
+  var ss4 = (x, a6, b6) => {
+    x = clamp5((x - a6) / (b6 - a6));
+    return x * x * (3 - 2 * x);
+  };
+  var bowl = (o = {}) => ({ day: 0, soup: 0.8, fur: 0.45, weed: 0.05, fleas: 0.02, free: 0.2, rot: 0.3, taste: 0, tads: [], nymphs: [], frogs: 0, flies: 0, left: { frogs: 0, dragonflies: 0 }, eaten: { tads: 0, fleas: 0 }, you: null, news: [], land: { bees: 0.7, seeds: 0.5, beetles: 0.6, leaves: 0.6 }, ...o });
+  var lay2 = (b6, who, n) => {
+    const q3 = { n, s: 0, tail: 0, fed: 0.6 };
+    b6[who].push(q3);
+    return q3;
+  };
+  var num = (L) => L.reduce((a6, q3) => a6 + q3.n, 0);
+  var fits = (s) => 1 - ss4(s, 0.66, 0.8);
+  var down = (b6) => 1 / (1 + 5.5 * b6.soup * b6.soup + 0.8 * b6.soup);
+  var Q3 = { soup: 1.64, sink: 0.171, fur: 0.454, slough: 0.12, weed: 0.1, wilt: 0.0272, sip: 0.375, scrape: 732e-5, strain: 0.0121, rots: 0.0768, young: 0.028, kill: 0.592, hunt: 0.031, sting: 0.0993, nS: 0.0195, nF: 0.0206, seed: 0.062, dim: 0.0572, bee: 0.0406, bug: 0.0106, cull: 0.0147 };
+  var HOLD2 = { soup: 0.42, fur: 0.2, weed: 0.6, fleas: 0.12 };
+  function flow(b6, dt = 0.1) {
+    const you = b6.you || {}, I = down(b6), near3 = b6.free / (b6.free + Q3.nS), nigh = b6.free / (b6.free + Q3.nF), hide = ss4(b6.taste, 0.05, 0.5);
+    let toRot = 0, toFree = 0;
+    const flock = 1 - 0.92 * ss4(b6.soup, 0.3, 0.62), sip = b6.fleas * Q3.sip * b6.soup / (b6.soup + 0.22) * flock;
+    let mF = 0, mS = 0;
+    const fF = b6.fur / (b6.fur + 0.12), fS = b6.soup / (b6.soup + 0.5);
+    for (const q3 of b6.tads) {
+      const m2 = q3.n * (0.25 + 1.1 * q3.s) * (1 - 0.55 * hide);
+      mF += m2 * fF;
+      mS += m2 * fS;
+      q3.fed += (clamp5(1.05 * fF + 0.75 * fS) * (1 - 0.3 * hide) - q3.fed) * Math.min(1, dt * 0.8);
+    }
+    if (you.as === "tadpole") {
+      const m2 = 9 * (you.work ?? 1);
+      mF += m2 * fF;
+      mS += m2 * fS;
+    }
+    const scrape = mF * Q3.scrape, strain = mS * Q3.strain;
+    const gS = Q3.soup * b6.soup * near3 * (1 - b6.soup) * (1 - 0.55 * b6.weed), gF = Q3.fur * (b6.fur + Q3.seed) * nigh * I * (1 - b6.fur), root = (b6.free + 0.4 * b6.rot) / (b6.free + 0.4 * b6.rot + 0.1), gW = Q3.weed * b6.weed * root * clamp5(I * 1.45 * (1 - 0.7 * b6.fur) - 0.2) * (1 - b6.weed);
+    const dS = Q3.sink * b6.soup, dF = Q3.slough * b6.fur * (1 + 2 * b6.fur), dW = (Q3.wilt + Q3.dim * ss4(b6.fur, 0.55, 0.9) + 0.05 * (1 - ss4(I, 0.15, 0.45))) * b6.weed, k = b6.free / (b6.free + 0.4 * b6.rot + 1e-6);
+    b6.soup = clamp5(b6.soup + dt * (gS - dS - sip - strain), 0.01, 1);
+    b6.fur = clamp5(b6.fur + dt * (gF - dF - scrape), 0.01, 1);
+    b6.weed = clamp5(b6.weed + dt * (gW - dW), 0.02, 1);
+    toRot += HOLD2.soup * dS + HOLD2.fur * dF + HOLD2.weed * dW + 0.5 * (HOLD2.fur * scrape + HOLD2.soup * (strain + sip));
+    toFree += 0.5 * (HOLD2.fur * scrape + HOLD2.soup * (strain + sip));
+    let hF = 0, hT = 0;
+    for (const h of b6.nymphs) {
+      const big2 = 0.15 + 0.85 * h.s, cover3 = 1 - 0.55 * b6.weed, xF = b6.fleas * 5 * cover3 * (1 - 0.5 * h.s), T2 = b6.tads.map((q3) => q3.n * (0.4 + q3.s) * fits(q3.s) * (1 - 0.7 * hide) * (1 - 0.45 * q3.tail) * cover3 * ss4(h.s - q3.s * 0.55, -0.18, 0.22)), S3 = T2.reduce((a6, x) => a6 + x, 0), xT = S3 * Q3.sting, X = xF + xT, full = X / (X + 0.55);
+      h.fed += (clamp5(full + 0.16) - h.fed) * Math.min(1, dt * 0.6);
+      const rate = h.n * big2 * full;
+      hF += rate * 0.024 * xF / (X || 1);
+      const kill = rate * Q3.kill * xT / (X || 1);
+      hT += kill;
+      if (S3 > 0) b6.tads.forEach((q3, i) => q3.n = Math.max(0, q3.n - dt * kill * T2[i] / S3));
+      h.s += dt * Q3.hunt * clamp5(h.fed * 1.7);
+      h.n -= dt * h.n * (4e-3 + Q3.cull * ss4(0.3 - h.fed, 0, 0.22) + 4e-3 * Math.max(0, h.n - 8));
+    }
+    if (you.as === "nymph") {
+      const n = num(b6.tads.filter((q3) => fits(q3.s) > 0.3)), x = Math.min(n, 1.1 * (you.work ?? 1) * dt);
+      if (n > 0) {
+        for (const q3 of b6.tads) if (fits(q3.s) > 0.3) q3.n = Math.max(0, q3.n - x * q3.n / n);
+        hT += x / dt;
+      }
+    }
+    const up2 = b6.fleas * (0.62 * b6.soup / (b6.soup + 0.1) * flock + 0.16 * b6.weed) + 12e-4, off = b6.fleas * (0.17 + 0.5 * b6.fleas) + hF;
+    b6.fleas = clamp5(b6.fleas + dt * (up2 - off), 2e-3, 1);
+    toRot += HOLD2.fleas * off;
+    toFree -= HOLD2.fleas * up2;
+    b6.eaten.tads += hT * dt;
+    b6.eaten.fleas += hF * dt;
+    const rots = Q3.rots * b6.rot;
+    b6.rot = clamp5(b6.rot + dt * (toRot - rots - (1 - k) * HOLD2.weed * gW + 4e-3), 0, 2);
+    b6.free = clamp5(b6.free + dt * (rots + toFree - HOLD2.soup * gS - HOLD2.fur * gF - k * HOLD2.weed * gW - 0.03 * b6.free), 0, 2);
+    b6.taste = clamp5(b6.taste + dt * (0.3 * hT - 0.3 * b6.taste));
+    for (const q3 of b6.tads) {
+      q3.tail += dt * 0.16 * ((b6.taste > 0.1 ? 1 : 0) - q3.tail) * (b6.taste > 0.1 ? 1 : 0.35);
+      q3.s += dt * Q3.young * clamp5(0.18 + q3.fed * 1.25) * (1 - 0.12 * q3.tail);
+      q3.n -= dt * q3.n * (4e-3 + 0.06 * ss4(0.2 - q3.fed, 0, 0.2));
+    }
+    for (const [L, w, a6] of [["tads", "frogs", "frogs"], ["nymphs", "dragonflies", "flies"]]) {
+      for (const q3 of b6[L]) if (q3.s >= 1) {
+        const g = Math.min(q3.n, dt * Math.max(0.5, q3.n * 0.5));
+        q3.n -= g;
+        b6[a6] += g;
+        b6.left[w] += g;
+        if (!q3.said) {
+          q3.said = 1;
+          b6.news.push([Math.round(b6.day), w]);
+        }
+      }
+      b6[L] = b6[L].filter((q3) => q3.n >= 0.25);
+    }
+    const G2 = b6.land;
+    b6.frogs *= 1 - 0.018 * dt;
+    b6.flies *= 1 - 0.05 * dt;
+    G2.bees = clamp5(G2.bees + dt * (0.16 * G2.bees * (1 - G2.bees / 0.9) - Q3.bee * b6.flies * G2.bees) + 2e-3 * dt);
+    G2.beetles = clamp5(G2.beetles + dt * (0.13 * G2.beetles * (1 - G2.beetles / 0.85) - Q3.bug * b6.frogs * G2.beetles) + 2e-3 * dt);
+    G2.seeds += dt * 0.1 * (G2.bees / (G2.bees + 0.3) * 1.35 - G2.seeds);
+    G2.leaves += dt * 0.1 * (1.05 - 0.75 * G2.beetles - G2.leaves);
+    b6.day += dt;
+    return b6;
+  }
+
+  // src/guide.js
+  var WAY2 = [[2.6, -0.62, 2.6], [4.6, -1.7, 0.3], [7.6, -2.3, -1.6], [11, -1.7, -2.4], [11.6, -0.9, -5.2], [8.7, -0.3, -4.2], [5.2, 0.2, -3.2], [1.6, 0, -1.6], [-2.4, -0.4, -1.2], [-6.2, -0.9, -2.7], [-9.2, -1.4, -0.3], [-9.5, -2, 3.4], [-6.4, -2.3, 5.6], [-2.9, -1.9, 5.9]];
+  var OUT = [[-1.3, -1.5, 7.7], [-4.7, -2, 6.9], [-7.4, -1.7, 4.1], [-6.6, -1.2, 0.8], [-3.6, -1.7, 2.6], [-0.2, -1.7, 2], [2.3, -1.4, -0.4], [4.9, -2, 1.4], [5.6, -1.4, 4.6], [2.9, -1.9, 6.7], [1.9, -2.1, 2.9], [2.7, -1.8, -1]];
+  var SAND = { x: 0.5, z: 4.3, yaw: 0.08 };
+  var a5 = V();
+  var b5 = V();
+  var sd = V();
+  var Guide = class {
+    constructor(G2) {
+      this.G = G2;
+      this.goal = null;
+      this.on = 0;
+      this.at = V();
+      this.slow = 0;
+      this.drip = 0;
+      this.t = 0;
+      const k = this.uk = { value: 0 }, g = new three_module_exports.CylinderGeometry(1, 0.72, 1, 40, 1, true);
+      g.translate(0, 0.5, 0);
+      this.m = new three_module_exports.Mesh(g, mat({ name: "beam", shadow: false, blend: true, add: true, u: { uK: k }, vh: "in vec3 position,normal;out vec3 vO;", vs: "P=(modelMatrix*vec4(position,1.)).xyz;N=normalize(mat3(modelMatrix)*normal);vO=position;", fh: "in vec3 vO;uniform float uK;", fs: "/* soft at the sides, in strands that wander, gone before it reaches the skin or the floor */ vec3 v=normalize(uCam-vP),n=normalize(vN);float e=abs(dot(n,v));e=smoothstep(.02,.95,e);e*=e;float an=atan(vO.z,vO.x),st=.62+.22*sin(an*5.+uT*.5)+.16*sin(an*11.-uT*.83+2.);float h=vO.y,f=smoothstep(0.,.22,h)*smoothstep(1.,.45,h)*(.55+.45*smoothstep(.75,.2,h));float near=smoothstep(.7,2.2,length(uCam-vP));oC=vec4(vec3(1.,.90,.50)*uSunC*.085*e*st*f*near*uK,1.);" }));
+      this.m.material.side = three_module_exports.FrontSide;
+      this.m.frustumCulled = false;
+      this.m.renderOrder = 8;
+      this.m.visible = false;
+      G2.gfx.glass.add(this.m);
+      this.tint = V();
+    }
+    /** o: { p, r, f (the globe, if it is one) } or null */
+    to(o) {
+      if (o && this.goal && (o === this.goal || o.f && o.f === this.goal.f)) return;
+      this.goal = o;
+      this.slow = 0;
+      this.best = 99;
+      if (this.k) this.did = 0;
+    }
+    /** a globe to go to when the way is at its end: near, and rather in front than behind */
+    pick() {
+      const G2 = this.G, h = G2.hero;
+      let g = null, m2 = 99;
+      for (const f of G2.pool.food) {
+        if (f.gone || f.eaten || f.wait > 0 || f.k < 0.5) continue;
+        const d2 = f.p.distanceTo(h.p), r = hypot(f.p.x, f.p.z), e2 = Math.abs(wrap(atan2(f.p.x - h.p.x, f.p.z - h.p.z) - G2.eye.yaw)), c3 = Math.abs(d2 - 2.4) + e2 * 1.1 + Math.abs(f.p.y - h.p.y) * 1.3 + max(0, f.p.y - U.uWet.value.w + 2) * 1.5 + max(0, r - 7.5) * 1.2;
+        if (c3 < m2) {
+          m2 = c3;
+          g = f;
+        }
+      }
+      this.to(g && { p: g.p, r: g.r, f: g });
+    }
+    /** the cousin comes, from behind the one who looks */
+    come(k) {
+      const G2 = this.G, h = G2.hero, y = G2.eye.yaw;
+      this.k = k;
+      k.on = "water";
+      k.len = 0.5;
+      k.near = true;
+      k.p.set(h.p.x - sin(y) * 3 - cos(y) * 1.5, h.p.y + 0.5, h.p.z - cos(y) * 3 + sin(y) * 1.5);
+      const r = hypot(k.p.x, k.p.z);
+      if (r > 15) {
+        k.p.x *= 15 / r;
+        k.p.z *= 15 / r;
+      }
+      k.v.set(sin(y) * 4, 0, cos(y) * 4);
+      k.yaw = y;
+      k.mood({ joy: 0.4 });
+      G2.gfx.scene.add(k.g);
+      this.did = 0;
+      this.st = 0;
+    }
+    step(dt) {
+      const G2 = this.G, h = G2.hero, o = this.goal;
+      this.t += dt;
+      this.on = damp2(this.on, o ? 1 : 0, o ? 2.2 : 4, dt);
+      G2.eye.goal = o;
+      const W3 = U.uWet.value;
+      if (o) {
+        const far = this.at.distanceTo(o.p) > 0.8;
+        if (far && this.on > 0.05 && this.was !== o) {
+          this.on = max(0, this.on - dt * 7);
+          if (this.on < 0.06) this.was = o;
+        } else {
+          this.was = o;
+          this.at.copy(o.p);
+        }
+        const l = h.p.distanceTo(o.p);
+        if (l < this.best - 0.15) {
+          this.best = l;
+          this.slow = 0;
+        } else this.slow += dt;
+        if (h.hand && !(G2.play.stage === "hunt" && G2.hunter?.shame > 0) && (!h.gaze || h.gaze === o.f || h.gaze.p === o.p)) {
+          const s = G2.input.mag < 0.1 ? (this.t + 2.2) % 5.2 : 9;
+          h.k.look(s < 1.1 && !this.quiet ? G2.gfx.cam.position : o.p);
+        }
+        if ((this.drip -= dt) < 0 && h.hand && l > 1.3 && !o.dark) {
+          this.drip = G2.input.mag < 0.1 ? 0.42 : 0.8;
+          const d2 = a5.copy(o.p).sub(h.p).normalize();
+          G2.pool.drift(b5.copy(h.p).addScaledVector(d2, 0.5 * h.len + 0.1), o.p, l);
+        }
+      }
+      if (o?.yaw !== void 0 && (this.well = (this.well || 0) - dt) < 0) {
+        this.well = 0.12;
+        const u4 = Math.random() * TAU, q3 = 1.4 * sqrt(Math.random()), x = o.p.x + cos(u4) * q3, z = o.p.z + sin(u4) * q3;
+        G2.pool.puff(b5.set(x, deep(x, z) + 0.08, z), a5.set(0, -0.25, 0), 0.5, 1);
+      }
+      {
+        const s = U.uSunD.value, x = s.x / 1.33, z = s.z / 1.33, y = sqrt(max(0.1, 1 - x * x - z * z));
+        sd.set(x, y, z);
+        const dn = min(1.1, max(0.2, this.at.y - deep(this.at.x, this.at.z) + 0.2)), L = (W3.w - this.at.y) / y + dn;
+        this.m.position.copy(this.at).addScaledVector(sd, -dn);
+        this.m.quaternion.setFromUnitVectors(a5.set(0, 1, 0), sd);
+        const r = this.goal?.wide || 0.46;
+        this.m.scale.set(r, max(0.5, L), r);
+        this.uk.value = this.on * (o?.dark ? 0 : 1) * (o?.wide > 1 ? 1.7 : 1);
+        this.m.visible = this.uk.value > 0.01;
+      }
+      if (this.k) this.lead(dt);
+    }
+    /** it swims ahead, stops beside the goal and looks back; and who does not come is fetched */
+    lead(dt) {
+      const G2 = this.G, h = G2.hero, k = this.k, o = this.goal, p = k.p, v = k.v, y = G2.eye.yaw;
+      this.st += dt;
+      let stand = false;
+      const w = a5.set(0, 0, 0);
+      const H2 = G2.hunter, hush = H2?.here && H2.hush > 0, gone2 = G2.play?.lost;
+      if (hush) {
+        k.look(H2.mouth);
+      } else if (gone2) {
+        w.set(gone2.x, gone2.y + 0.35, gone2.z).sub(p).multiplyScalar(1.4);
+        if (w.length() > 3) w.setLength(3);
+        const q3 = this.st * 0.7 | 0;
+        k.look({ x: p.x + sin(q3 * 2.4) * 3, y: p.y + sin(q3 * 1.7) * 0.8, z: p.z + cos(q3 * 2.4) * 3 });
+      } else if (o?.dark) {
+        const e2 = a5.clone().copy(h.p).sub(o.p).setY(0).normalize();
+        w.set(h.p.x + e2.x * 0.5 - e2.z * 0.95, h.p.y + 0.22, h.p.z + e2.z * 0.5 + e2.x * 0.95).sub(p).multiplyScalar(2.2);
+        if (w.length() > 5) w.setLength(5);
+        k.look(o.p);
+      } else if (o) {
+        const l0 = 0, fetch2 = this.slow > 6.5 && this.slow < 10.5;
+        if (this.slow > 17) this.slow = 0;
+        const nx = o.f?.way !== void 0 && h.p.distanceTo(o.p) < 1.7 ? G2.pool.next(o.f.way) : null, T2 = nx || o;
+        if (fetch2) w.set(h.p.x + sin(y) * 0.95 - cos(y) * 0.5, h.p.y + 0.12, h.p.z + cos(y) * 0.95 + sin(y) * 0.5);
+        else {
+          const dx = T2.p.x - h.p.x, dz = T2.p.z - h.p.z, l = hypot(dx, dz) || 1, s2 = this.side ||= 1, ux = l > 0.4 ? dx / l : sin(y), uz = l > 0.4 ? dz / l : cos(y);
+          w.set(T2.p.x + ux * 0.75 - uz * 0.75 * s2, T2.p.y + 0.34, T2.p.z + uz * 0.75 + ux * 0.75 * s2);
+          const r = hypot(w.x, w.z);
+          if (r > 14.6) {
+            w.x *= 14.6 / r;
+            w.z *= 14.6 / r;
+          }
+          w.y = clamp2(w.y, deep(w.x, w.z) + 0.5, U.uWet.value.w - 0.45);
+        }
+        const d2 = b5.copy(w).sub(p), q3 = d2.length();
+        stand = q3 < 0.45;
+        const s = min(4.6 + 1.1 * h.v.length(), 1.2 + q3 * 3) * ss(q3, 0.05, 0.7);
+        w.copy(d2).multiplyScalar(s / (q3 || 1));
+        const e2 = b5.copy(p).sub(h.p), m2 = e2.length();
+        if (m2 < 0.75) w.addScaledVector(e2, (0.75 - m2) * 9 / (m2 || 1));
+        if (stand || q3 < 0.9) {
+          k.look(h.p);
+          this.wave = (this.wave ?? 0.15) - dt;
+          if (this.wave < 0) {
+            this.wave = 2.6;
+            k.act(fetch2 ? "nuzzle" : ["greet", "nod", "grin"][this.did++ % 3]);
+          }
+        } else {
+          k.look(o.p);
+          this.wave = 0.15;
+        }
+      } else if (G2.play?.clutch) {
+        const C2 = G2.play.clutch;
+        w.copy(C2.at(-1.5, 1.25, 2.5)).sub(p).multiplyScalar(1.6);
+        if (w.length() > 4) w.setLength(4);
+        k.look(C2.sel >= 0 ? C2.eggs[C2.sel].p : C2.S);
+      }
+      v.lerp(w, 1 - exp(-dt * 4));
+      p.addScaledVector(v, dt);
+      const fl = deep(p.x, p.z) + 0.3;
+      if (p.y < fl) {
+        p.y = fl;
+        v.y = max(0, v.y);
+      }
+      p.y = min(p.y, U.uWet.value.w - 0.25);
+      const sp = hypot(v.x, v.z), want = sp > 0.7 ? atan2(v.x, v.z) : atan2(h.p.x - p.x, h.p.z - p.z), was = k.yaw;
+      k.yaw += wrap(want - k.yaw) * (1 - exp(-dt * (sp > 0.7 ? 9 : 5)));
+      k.step(dt, { go: min(1, sp / 3), turn: clamp2(wrap(k.yaw - was) / dt / 5, -1, 1), jump: 0, h: G2.floor, water: U.uWet.value.w });
+    }
+    /** it goes its own way: gives back who it was */
+    leave() {
+      const k = this.k;
+      this.k = null;
+      k?.look(null);
+      return k;
+    }
+    see(e2) {
+      this.k?.see(e2);
+    }
+  };
+
+  // src/play.js
+  var HOW = { keys: { swim: ["W A S D  to swim"], act: ["SPACE  to bite and to dash"], still: ["let go  to hold still"], lay: ["SPACE  to lay your eggs"], wake: ["W A S D  to wake one"], be: ["SPACE  to be that one"], fly: ["SPACE  to fly"], crawl: ["W A S D  to crawl on"], call: ["SPACE  to call"] }, pad: { swim: ["left stick  to swim"], act: ["A  to bite and to dash"], still: ["let the stick go  to hold still"], lay: ["A  to lay your eggs"], wake: ["left stick  to wake one"], be: ["A  to be that one"], fly: ["A  to fly"], crawl: ["left stick  to crawl on"], call: ["A  to call"] }, touch: { swim: ["left thumb  swims"], act: ["the drop  bites and dashes"], still: ["let go  to hold still"], lay: ["the drop  lays your eggs"], wake: ["touch one  to wake it"], be: ["touch it again  to be that one"], fly: ["the drop  flies"], crawl: ["left thumb  crawls on"], call: ["the drop  calls"] } };
+  var prey = (k) => ({ p: k.p, small: (s) => {
+    k.held = 1;
+    k.len = (k.len0 ||= k.len) * s;
+  } });
+  var Play = class {
+    constructor(G2, sau) {
+      this.G = G2;
+      G2.floor = deep;
+      G2.ground = ground;
+      const k = G2.kin0 ? G2.kin0() : new StandIn(G2);
+      G2.gfx.scene.add(k.g);
+      G2.hero = new Hero(G2, k);
+      G2.hero.p.set(1.5, -0.9, 4.5);
+      G2.eye = new Eye(G2);
+      G2.pool = new Pool(G2, sau);
+      G2.words = new Words(G2);
+      G2.pool.lay(WAY2);
+      G2.guide = new Guide(G2);
+      this.friend = G2.friend?.();
+      if (G2.nymph) {
+        G2.hunter = new Hunter(G2, G2.nymph());
+        G2.hunter.caught = () => this.caught();
+      }
+      G2.web = place2();
+      this.cousins = [];
+      this.t = 0;
+      this.idle = 0;
+      this.stage = "wake";
+      this.told = {};
+      G2.eye.snap(2.6);
+    }
+    go(s) {
+      this.stage = s;
+      this.t = 0;
+      this.idle = 0;
+      this.G.words.clear();
+    }
+    /** what to do now, in the hands of whoever plays; said again whenever nothing has happened for a while */
+    how(k, after, o) {
+      const G2 = this.G;
+      if (this.idle > after) G2.words.say(HOW[G2.input.kind][k], o);
+    }
+    /** the water holds still: go on, how loud, once more from the start. Up and down choose, left and right change, the one button does it; a finger taps the line itself */
+    rest_(dt) {
+      const G2 = this.G, I = G2.input, L = this.menu, line = (i) => i === 1 ? `sound  ${"o".repeat(Math.round(G2.set.vol * 5)) || "-"}` : ["go on", "", L.sure ? "really from the start?" : "start again"][i], show = () => G2.words.say([0, 1, 2].map((i) => i === L.i ? `~ ${line(i)} ~` : line(i)), { size: 0.5, y: 0.1, most: 0.075, step: 0.056, whole: 1 });
+      const vol = (d2) => {
+        G2.set.vol = clamp2(Math.round((G2.set.vol + d2) * 5) / 5);
+        G2.keep();
+        G2.say?.("bubble");
+      };
+      let go = I.hit.ok || I.hit.act;
+      if (I.kind === "touch" && I.at.on && !L.touch) {
+        const y = I.at.y, th = 0.075 * 1.25, k = Math.round((0.1 - y) / (th * 2) + 1);
+        if (k >= 0 && k < 3) {
+          if (k === 1) {
+            vol(I.at.x < 0 ? -0.2 : 0.2);
+            L.i = 1;
+          } else {
+            go = L.i === k || k === 0;
+            L.i = k;
+          }
+        }
+      }
+      L.touch = I.at.on;
+      if (I.hit.mu) L.i = (L.i + 2) % 3, L.sure = 0;
+      if (I.hit.md) L.i = (L.i + 1) % 3, L.sure = 0;
+      if (L.i === 1 && (I.hit.ml || I.hit.mr)) vol(I.hit.mr ? 0.2 : -0.2);
+      if (I.hit.pause || I.hit.back || go && L.i === 0) {
+        this.menu = null;
+        G2.words.clear();
+        I.loose(false);
+        return;
+      }
+      if (go && L.i === 2) {
+        if (L.sure) {
+          G2.save = {};
+          G2.keep();
+          globalThis.location?.reload?.();
+        }
+        L.sure = 1;
+      }
+      show();
+      G2.words.step(dt);
+    }
+    step(dt) {
+      if (!this.menu && this.G.input.hit.pause) {
+        this.menu = { i: 0, touch: 1 };
+        this.G.input.loose(true);
+        return;
+      }
+      if (this.menu) return this.rest_(dt);
+      const G2 = this.G, h = G2.hero, P = G2.pool, I = G2.input;
+      this.t += dt;
+      this.idle += dt;
+      if (h.on === "water") {
+        h.hand = !this.scene && this.stage !== "wake";
+        h.choose(this.scene ? [] : this.nest ? [...P.list(), this.nest] : P.list());
+        h.swim(dt);
+      } else if (h.on === "floor") {
+        h.hand = !this.scene;
+        h.crawl(dt);
+      }
+      h.grow(dt);
+      P.step(dt);
+      this.show();
+      G2.hunter?.step(dt);
+      G2.guide.step(dt);
+      if (this.B) {
+        flow(this.B, dt * 0.33);
+        P.want = clamp2(this.B.soup * 0.62 - 0.02, 0, 0.5);
+      }
+      this[this.stage]?.(dt);
+      if (this.told.pop) this.nursery(dt);
+      this.clutch?.step(dt);
+      for (const c3 of this.cousins) c3.step(dt);
+      G2.eye.step(dt);
+      G2.words.step(dt);
+    }
+    /** what is next, always one thing and always to be seen: the globes of the first way one after the other, then the sunny sand, then whatever hangs nearest */
+    show() {
+      const G2 = this.G, P = G2.pool, g = G2.guide, h_ = G2.hero, s = this.stage;
+      P.dim = s === "wake" ? 0 : 1;
+      if (g.goal?.f && (g.goal.f.gone || g.goal.f.eaten || g.goal.f.wait > 0)) g.to(null);
+      if (s === "eat" || s === "tail" || s === "sink" && !this.nest) {
+        const f = P.next();
+        g.to(f ? { p: f.p, r: f.r, f } : null);
+      } else if (s === "sink") g.to(this.sand ||= { p: this.nest.p, r: 0.5, wide: 1.5, yaw: SAND.yaw });
+      else if (s === "hunt") {
+        if (this.full) g.to(this.since > 2.6 ? this.bank ||= this.bank_() : null);
+        else {
+          let c3 = null, m2 = 1e9;
+          for (const q3 of this.cousins) {
+            const d2 = q3.k.p.distanceTo(h_.p) + (q3.seen === 1 ? -4 : 0) + (q3.was ? 6 : 0);
+            if (d2 < m2) {
+              m2 = d2;
+              c3 = q3;
+            }
+          }
+          if (c3 && (this.look_ = (this.look_ || 0) - 1) < 0) {
+            this.look_ = 90;
+            g.to(c3.goal ||= { p: c3.k.p, r: 0.2, dark: 1 });
+          }
+        }
+      } else if (s === "family" && G2.hunter?.here && (!this.told.lost || G2.hunter.st === "strike" || G2.hunter.shame > 0.4)) {
+        const c3 = this.dare;
+        if (c3 && G2.hunter.st === "sit" && !this.told.lost) g.to(c3.goal ||= { p: c3.k.p, r: 0.4, dark: 1 });
+        else g.to(G2.hunter.sight);
+      } else if (s === "family" && P.next()) {
+        const f = P.next();
+        g.to({ p: f.p, r: f.r, f });
+      } else if (s === "family" && G2.hunter) g.to(this.bank ||= this.bank_());
+      else if (s === "family" || s === "stay") {
+        if (!g.goal || g.goal === this.sand) g.pick();
+      } else g.to(null);
+    }
+    /** where the sand comes out of the water: the way to everything else */
+    bank_() {
+      let z = -4.5;
+      while (z > -9 && deep(1.2, z) < 1.5 - 0.75) z -= 0.1;
+      return { p: V(1.2, deep(1.2, z) + 0.45, z), r: 0.5, wide: 1.3, yaw: Math.PI - 0.15 };
+    }
+    /** how far it is to what is next */
+    get left() {
+      const o = this.G.guide.goal;
+      return o ? o.p.distanceTo(this.G.hero.p) : 99;
+    }
+    /** the title stands in the water until somebody touches anything */
+    wake() {
+      const G2 = this.G;
+      if (!G2.words.text && this.t > 0.3 && !(this.t > 1.2 && G2.input.any)) {
+        G2.words.say(["DISTANT", "COUSINS"], { size: 0.62, y: 0.4, most: 0.15, step: 0.052, quick: 1 });
+      }
+      const H_2 = G2.eye.how;
+      H_2.far = 1.75;
+      H_2.up = 0.42;
+      if (this.t > 1.2 && G2.input.any) {
+        H_2.far = 2.9;
+        H_2.up = 0;
+        this.go("eat");
+        this.spin = 1.1;
+        G2.hero.rest = 0.8;
+        G2.hero.k.act("greet");
+      }
+    }
+    /** it looks at the globe in the sun, at you, and at the globe again; only then does anybody say a word. And 'bite' is said when there is something before the mouth */
+    eat(dt) {
+      const G2 = this.G, h = G2.hero, g = G2.guide, t = this.t, near3 = this.left < 1.45, I = G2.input;
+      if (this.spin > 0) {
+        this.spin -= dt;
+        if (I.mag < 0.1 && g.goal) {
+          let d2 = Math.atan2(g.goal.p.x - h.p.x, g.goal.p.z - h.p.z) - h.yaw;
+          d2 = Math.atan2(sin(d2), cos(d2));
+          h.yaw += d2 * (1 - Math.exp(-dt * 5));
+        }
+      }
+      if (t < 2.6 && I.mag < 0.2 && g.goal) {
+        h.k.look(t > 0.9 && t < 1.9 ? G2.gfx.cam.position : g.goal.p);
+        if (t > 1 && !this.told.hi) {
+          this.told.hi = 1;
+          h.k.act("greet");
+        }
+      }
+      if (I.mag > 0.2) this.told.swam = (this.told.swam || 0) + 1;
+      if (h.bites !== this.n0) {
+        this.n0 = h.bites;
+        this.idle = 0;
+        if (h.bites) G2.words.clear();
+      }
+      if (!h.snaps) {
+        if (near3) {
+          this.told.act = 1;
+          this.how("act", -1);
+        } else if ((this.told.swam || 0) < 40) {
+          if (t > 2.3) this.how("swim", 0);
+        } else if (this.told.act ? this.idle > 2 : !this.told.off) {
+          this.told.off = 1;
+          G2.words.clear();
+        }
+        if (I.mag > 0.2) this.idle = 0;
+        else if (!near3 && (this.told.swam || 0) >= 40) this.how("swim", 7);
+      } else {
+        if (!this.told.friend && this.friend) {
+          this.told.friend = 1;
+          g.come(this.friend);
+        }
+        this.how(near3 ? "act" : "swim", 12);
+      }
+      if (!this.told.friend && g.slow > 14 && this.friend) {
+        this.told.friend = 1;
+        g.come(this.friend);
+      }
+      if ((G2.pool.done >= 6 || h.bites >= 9) && h.snaps) this.go("tail");
+    }
+    /** the tail comes of darting */
+    tail() {
+      const h = this.G.hero;
+      h.tail = ss(this.t, 0.15, 0.6) + 0.18 * sin(this.t * 24) * Math.exp(-this.t * 4) * (this.t > 0.3);
+      h.k.grow("tail", clamp2(h.tail));
+      if (this.t > 0.3 && !this.told.pop) {
+        this.told.pop = 1;
+        h.k.act("laugh");
+        this.G.say?.("grow", h.p);
+        this.G.pool.puff(h.p, V(0, 1, 0), 1, 14);
+        this.G.input.rumble(0.6, 160);
+      }
+      if (this.t > 1.6) {
+        h.tail = 1;
+        this.go("sink");
+      }
+    }
+    /** nobody but you eats here: the water sinks and thickens, and the sun stands on the sand where it once woke */
+    sink(dt) {
+      const G2 = this.G, h = G2.hero, P = G2.pool, N4 = P.at;
+      P.lv = 1.5;
+      P.want = clamp2(0.12 + this.t * 8e-3, 0, 0.42);
+      const S3 = this.shore ||= Object.assign(V(SAND.x, deep(SAND.x, SAND.z), SAND.z), { yaw: SAND.yaw });
+      const T_ = this.over_ ||= V();
+      T_.set(S3.x, S3.y + 1.05, S3.z);
+      if (!P.next() || this.t > 75) {
+        this.lit = (this.lit || 0) + dt;
+        this.nest ||= { p: T_, r: 1, kind: "nest", good: 3, does: () => this.go("lay") };
+        if (this.lit > 1.2) {
+          if (h.p.distanceTo(T_) < 2) this.how("lay", -1);
+          else this.how("swim", 12);
+          if (G2.input.mag > 0.2) this.idle = min(this.idle, 8);
+        }
+        if (h.gaze === this.nest && !this.told.near) {
+          this.told.near = 1;
+          this.idle = 5;
+        }
+      }
+    }
+    /** their bodies take a while to make: begin early, one after the other */
+    nursery(dt) {
+      const G2 = this.G;
+      if (!G2.cousin) return;
+      this.kids ||= [];
+      this.kidT = (this.kidT ?? 0.5) - dt;
+      if (this.kids.length < 7 && this.kidT < 0) {
+        this.kidT = 0.7;
+        {
+          const k = G2.cousin(this.kids.length + 1);
+          this.kids.push(k);
+          k.breed.want(k.b.P, 0);
+        }
+      }
+    }
+    /** she goes along over the sunny sand, back and forth, and where she has been lies an egg, and another one. Seven */
+    lay(dt) {
+      const G2 = this.G, h = G2.hero, S3 = this.shore;
+      if (!this.scene) {
+        this.scene = 1;
+        this.nest = null;
+        G2.pool.want = G2.pool.soup;
+        h.k.look(null);
+        while ((this.kids ||= []).length < 7) this.kids.push(G2.cousin(this.kids.length + 1));
+        const C3 = this.clutch = new Clutch(G2, S3, this.kids), tall = G2.gfx.cam.aspect < 1, A = C3.at(0, tall ? 1.15 : 0.66, tall ? -7.2 : -4.85), T_ = C3.at(0, tall ? 0.5 : 0.46, 0.2), D = V(), at3 = A.clone(), to = T_.clone(), eye2 = V();
+        let near3 = 0;
+        G2.pool.glow(0);
+        G2.eye.cut((st, dt2 = 0) => {
+          const e3 = C3.eggs[C3.sel], k = 1 - Math.exp(-dt2 * 2.1);
+          near3 += ((e3 ? 1 : 0) - near3) * k;
+          D.copy(T_);
+          if (e3) {
+            D.copy(e3.p);
+            D.y -= 0.02;
+          }
+          to.lerp(D, k);
+          D.copy(A);
+          if (e3) {
+            eye2.copy(A).sub(e3.p).setY(0).normalize();
+            D.copy(e3.p).addScaledVector(eye2, tall ? 1.9 : 1.32);
+            D.y += 0.13;
+          }
+          at3.lerp(D, k);
+          return { at: at3, to, fov: 41, foc: at3.distanceTo(e3 ? e3.p : T_), ap: lerp2(0.05, 0.035, near3), clear: 0.3 };
+        }, 1.5);
+      }
+      const C2 = this.clutch, O = [4, 0, 2, 6, 1, 3, 5], n = Math.floor((this.t - 0.8) / 0.42), e2 = C2.eggs[O[clamp2(n + (n < 0 ? 1 : 0), 0, 6)]], o = this.t > 3.9, w = o ? C2.at(1.5, 1.3, 2.4) : V(e2.p.x, e2.p.y + 0.78, e2.p.z), p0 = h.p.clone();
+      h.p.lerp(w, 1 - Math.exp(-dt * (o ? 3 : 7)));
+      h.v.copy(h.p).sub(p0).divideScalar(dt || 1);
+      if (hypot(h.v.x, h.v.z) > 0.4) {
+        let d2 = Math.atan2(h.v.x, h.v.z) - h.yaw;
+        h.yaw += Math.atan2(sin(d2), cos(d2)) * (1 - Math.exp(-dt * 8));
+      }
+      for (let i = 0; i < min(7, n); i++) if (!C2.eggs[O[i]].laid) {
+        C2.lay(O[i]);
+        G2.pool.puff(h.p, V(0, 1, 0), 0.4, 3);
+      }
+      if (this.t > 5) {
+        h.v.set(0, 0, 0);
+        this.go("brood");
+        G2.input.loose(true);
+      }
+    }
+    /** lean towards one and it wakes and looks at you; press, and you are that one. The mother stays, and is one more who lives here */
+    brood(dt) {
+      const G2 = this.G, h = G2.hero, I = G2.input, C2 = this.clutch, S3 = this.shore, k = h.k;
+      {
+        const t = this.t;
+        h.p.lerp(C2.at(1.5 + 0.12 * sin(t * 0.7), 1.3 + 0.08 * sin(t * 1.3), 2.4), 1 - Math.exp(-dt * 2));
+        h.v.set(0, 0, 0);
+        let d2 = Math.atan2(S3.x - h.p.x, S3.z - h.p.z) - h.yaw;
+        d2 = Math.atan2(sin(d2), cos(d2));
+        h.yaw += d2 * (1 - Math.exp(-dt * 3));
+        if (C2.sel >= 0) k.look(C2.eggs[C2.sel].p);
+        else k.look(S3);
+      }
+      if (this.t < 0.5) return;
+      const A = I.at, m2 = hypot(I.x, I.y);
+      this.lean = (this.lean ?? 0) - dt;
+      if (m2 < 0.3) this.lean = 0;
+      else if (this.lean <= 0) {
+        this.lean = 0.42;
+        this.idle = 0;
+        if (C2.lean((abs(I.x) > 0.3 ? I.x : -I.y) < 0 ? -1 : 1) >= 0) G2.words.clear();
+      }
+      let pick3 = false;
+      if (I.kind === "touch") {
+        const on3 = !!A.on;
+        if (on3 && !this.was_) {
+          const i = C2.under(A.x, A.y);
+          if (i >= 0) {
+            if (i === C2.sel) pick3 = true;
+            else {
+              C2.wake(i);
+              this.idle = 0;
+              G2.words.clear();
+            }
+          } else if (abs(A.x) > 0.4) {
+            C2.lean(Math.sign(A.x));
+            this.idle = 0;
+          }
+        }
+        this.was_ = on3;
+        if (I.hit.act && C2.sel >= 0 && !on3) pick3 = true;
+      } else {
+        if (I.kind === "keys" && this.at_ && hypot(A.x - this.at_.x, A.y - this.at_.y) > 4e-3) {
+          const i = C2.under(A.x, A.y);
+          if (i >= 0 && C2.sel < 0) {
+            C2.wake(i);
+            this.idle = 0;
+            G2.words.clear();
+          }
+        }
+        this.at_ = { x: A.x, y: A.y };
+        if (I.kind === "keys" && C2.sel >= 0) {
+          this.edge = abs(A.x) > 0.72 ? (this.edge || 0) + dt : 0;
+          if (this.edge > 0.55) {
+            this.edge = -0.7;
+            C2.lean(Math.sign(A.x));
+            this.idle = 0;
+          }
+        }
+        if (I.hit.act) {
+          if (C2.sel < 0) C2.wake(6);
+          else pick3 = true;
+        }
+      }
+      if (C2.sel < 0 && this.t > 9) {
+        C2.wake(1);
+        this.idle = 0;
+      }
+      this.how(C2.sel < 0 ? "wake" : "be", C2.sel < 0 ? 0.6 : 3.4, { y: -0.74 });
+      if (pick3 && C2.sel >= 0 && C2.t > 1) this.out(C2.sel);
+    }
+    /** and now somebody else is you */
+    out(i) {
+      const G2 = this.G, h = G2.hero, C2 = this.clutch, old = h.k, me = C2.open(i), N4 = G2.pool.at;
+      G2.input.loose(false);
+      this.child = me;
+      me.near = true;
+      me.grow("tail", 1);
+      this.home = V(N4.x + 0.4, -0.75, N4.z + 9.4);
+      this.join(old, 0, old.len, 1);
+      h.become(me);
+      me.act("dart");
+      G2.say?.("dart", me.p);
+      {
+        const y = this.shore.yaw + Math.PI;
+        h.yaw = y + 0.9;
+        h.v.set(sin(y) * 1.9, 2, cos(y) * 1.9);
+      }
+      this.scene = 1;
+      G2.words.clear(true);
+      G2.eye.yaw = this.shore.yaw;
+      G2.eye.pitch = 0.16;
+      G2.eye.how.plus = 0.42;
+      G2.input.rumble(0.5, 160);
+      this.go("family");
+      {
+        const e2 = C2.eggs[i], S3 = this.shore.yaw, q3 = V(sin(S3), 0, cos(S3)), A = this.face0 = e2.p.clone(), B = this.face1 = e2.p.clone().addScaledVector(q3, -1.15);
+        B.y += 0.5;
+        this.face = 1;
+        const c0 = G2.gfx.cam.position.clone(), to = B.clone().addScaledVector(q3, -2.05);
+        to.y = max(B.y + 0.1, G2.floor(to.x, to.z) + 0.45);
+        to.x += 0.38 * cos(S3);
+        G2.eye.cut((s) => {
+          const u4 = ss(s, 0, 1.1), m2 = h.p, at3 = c0.clone().lerp(to, u4);
+          return { at: at3, to: [lerp2(A.x, m2.x, 0.85), lerp2(A.y, m2.y, 0.85) + 0.03, lerp2(A.z, m2.z, 0.85)], fov: 44, foc: at3.distanceTo(m2), ap: 0.1, clear: 0.5 };
+        }, 0.5);
+      }
+      this.B = bowl({ soup: 0.66, fur: 0.35, weed: 0.25 });
+      lay2(this.B, "tads", 56).s = 0.3;
+      this.b0 = h.bites;
+      this.open_ = 0.5;
+      G2.pool.lay(OUT);
+    }
+    /** your brothers come out after you, and are curious. They eat as you do: from where they are the water clears */
+    family(dt) {
+      const G2 = this.G, h = G2.hero, C2 = this.clutch;
+      if (this.face) {
+        const t = this.t, u4 = ss(t, 0.05, 1), k = h.k;
+        h.p.lerpVectors(this.face0, this.face1, u4);
+        h.p.y += 0.05 * sin(t * 2.6);
+        h.v.set(0, 0, 0);
+        h.yaw = this.shore.yaw + Math.PI + 0.3 * sin(t * 1.5) * (1 - ss(t, 1.4, 2)) + 1.9 * ss(t, 2.35, 2.9);
+        k.look(t < 2.2 ? G2.gfx.cam.position : G2.pool.next()?.p || null);
+        if (t > 0.8 && this.face === 1) {
+          this.face = 2;
+          k.act("grin");
+        }
+        if (C2) {
+          for (const e2 of C2.eggs) if (!e2.gone && !e2.watch && t > 0.5 + 0.16 * e2.i) {
+            e2.k.near = true;
+            e2.watch = 1;
+            e2.k.b.soul.kept = null;
+            e2.k.b.soul.one = null;
+            e2.k.mood({ sleepy: 0, wonder: 0.7 });
+            e2.k.look(k.p);
+          }
+        }
+        if (t > 2.75) {
+          this.face = 0;
+          this.scene = 0;
+          k.look(null);
+          h.v.set(sin(h.yaw) * 1.5, 0.3, cos(h.yaw) * 1.5);
+          G2.eye.cut(null, 1.3);
+        }
+        return;
+      }
+      if (C2 && (this.open_ -= dt) < 0) {
+        const e2 = C2.eggs.find((e3) => !e3.gone);
+        if (e2) {
+          this.open_ = 0.7;
+          const k = C2.open(e2.i);
+          k.grow("tail", 1);
+          this.join(k, e2.i + 1, e2.len);
+        } else if (C2.eggs.every((e3) => e3.out >= 1)) {
+          C2.free();
+          this.clutch = null;
+        }
+      }
+      const ate = h.bites - this.b0;
+      if (ate < 1 && this.left < 1.6 && (!G2.hunter || G2.hunter.st === "away")) this.how("act", 3);
+      {
+        const f = G2.eye.fwd;
+        this.home.lerp(V(h.p.x + f.x * 3.7, clamp2(h.p.y, -2.4, -0.4), h.p.z + f.z * 3.7), 1 - Math.exp(-dt * 1.2));
+      }
+      this.danger(dt);
+      if (!G2.hunter ? this.t > 22 && G2.pool.done >= 9 : this.bank && G2.guide.goal === this.bank && this.left < 1.5 || this.t > 240) this.go(this.land ? "ashore" : "end");
+      if (G2.frog && !this.land) {
+        if (this.t > 4 && this.frog0?.src !== h.k) {
+          this.frog0?.free();
+          const f = this.frog0 = G2.frog(h.k.genome);
+          f.src = h.k;
+          f.near = true;
+          f.breed.want(f.b.P, 0);
+        }
+        if (this.told.lost) this.land = new Shore(this);
+      }
+    }
+    /** out of the water: shore.js (this.shore is something else: the place where the eggs lie) */
+    ashore(dt) {
+      this.land.step(dt);
+    }
+    /** a shadow goes over the sand, and everybody holds still. Then it sits there, beside the way, and has time */
+    danger(dt) {
+      const G2 = this.G, H2 = G2.hunter, h = G2.hero;
+      if (!H2) return;
+      if (this.grab > 0) return this.held(dt);
+      if (H2.st === "away" && G2.pool.done >= 6 && (lane(h.p) || G2.pool.done >= 9)) {
+        H2.come();
+        G2.words.clear(true);
+      }
+      if (H2.st === "sit" && H2.t > 0.7 && !this.told.back && !this.duo_) {
+        this.told.back = 1;
+        G2.eye.cut(null, 1.6);
+      }
+      h.k.mood({ fear: H2.here && (H2.hush > 0 || H2.alert > 0.1) ? 0.55 : 0 });
+      if (H2.here && H2.hush > 0 && G2.input.mag < 0.1) h.k.look(H2.mouth);
+      if (H2.st === "come" && H2.t > 0.7 && G2.input.mag < 0.1) h.p.y = damp2(h.p.y, Math.min(h.p.y, G2.floor(h.p.x, h.p.z) + 0.95), 1.7, dt);
+      if (H2.st === "sit" && !this.told.lost && H2.t > 0.6 && (h.p.distanceTo(H2.k.p) < 7.5 || H2.t > 5)) {
+        let c3 = this.dare;
+        if (!c3) {
+          let m2 = 1e9;
+          for (const q3 of this.cousins) if (!q3.was) {
+            const d2 = q3.k.p.distanceTo(H2.mouth);
+            if (d2 < m2) {
+              m2 = d2;
+              c3 = q3;
+            }
+          }
+          if (c3) {
+            this.dare = c3;
+            c3.dare = 1;
+            c3.near = 0;
+            H2.eye = c3.k.p;
+            H2.fed = 9;
+          }
+        }
+        if (c3) {
+          const l = c3.k.p.distanceTo(H2.mouth);
+          if (l < H2.reach * 1.9 && !this.duo_) {
+            this.duo_ = 1;
+            this.told.back = 1;
+            this.scene = 1;
+            G2.words.clear(true);
+            {
+              const s = this.duo(H2.mouth.clone(), H2.k.yaw);
+              H2.sd = s.s;
+              G2.pool.free_ = [s];
+              G2.eye.cut(s, 1.5);
+            }
+          }
+          if (this.duo_ === 1) this.duoT = (this.duoT || 0) + dt;
+          if ((l < H2.reach * 0.95 || this.duoT > 6) && (c3.near += dt) > 2.5) {
+            if (!c3.still) {
+              c3.still = 1;
+              H2.hush = max(H2.hush, 1.6);
+            }
+            c3.k.v.set(0, 0, 0);
+            if (c3.near > 3.7) {
+              this.told.lost = 1;
+              H2.fed = 0;
+              H2.strike(prey(c3.k), () => {
+                this.away(c3);
+                H2.eye = null;
+              });
+            }
+          }
+        }
+      }
+      if (this.duo_ === 1) {
+        h.v.multiplyScalar(Math.exp(-dt * 4));
+        const y = H2.k.yaw, s_ = H2.sd || 1, w = V(H2.mouth.x + 4.6 * sin(y) + 1.5 * s_ * cos(y), -1.7, H2.mouth.z + 4.6 * cos(y) - 1.5 * s_ * sin(y)).sub(h.p), q3 = w.length();
+        w.y = max(w.y, G2.floor(h.p.x, h.p.z) + 0.7 - h.p.y);
+        {
+          const e2 = h.p.clone().sub(H2.k.p).setY(0), l = e2.length() || 1;
+          if (l < 2.4) w.addScaledVector(e2, 3 * (2.4 - l) / l);
+        }
+        if (q3 > 0.15) h.p.addScaledVector(w, dt * min(2.4, q3 * 2) / (w.length() || 1));
+        if (this.dare) h.k.look(this.dare.gone ? H2.k.eye : this.dare.k.p);
+        if (this.told.lost && H2.st === "sit" && H2.shame < 0.25) {
+          this.duo_ = 2;
+          this.scene = 0;
+          h.k.look(null);
+          const a6 = Math.atan2(H2.k.p.x - h.p.x, H2.k.p.z - h.p.z);
+          h.yaw = a6;
+          G2.eye.yaw = a6 + 0.4 * (H2.sd || 1);
+          G2.eye.pitch = 0.14;
+          G2.eye.free = 1.2;
+          G2.eye.cut(null, 1.5);
+        }
+      }
+      if (H2.alert > 0.3 && !this.scene) {
+        if (!this.told.w) {
+          this.told.w = 1;
+          this.told.still = (this.told.still || 0) + 1;
+        }
+        if (this.told.still < 5) this.how("still", -1);
+        if (!H2.taught && (G2.words.age > 2.6 && G2.words.text || (this.w8 = (this.w8 || 0) + dt) > 3.2)) H2.taught = 1;
+      } else if (H2.alert < 0.05 && this.told.w) {
+        this.told.w = 0;
+        G2.words.clear();
+      }
+    }
+    /** two who look at one another, from the side: its whole face, the small one, and what is between them. d: how far off, a: how much from in front, up: how far the middle lies before its mouth */
+    duo(m2, yaw, o = {}) {
+      const G2 = this.G, want = o.want || 0, F = V(sin(yaw), 0, cos(yaw)), S3 = V(-cos(yaw), 0, sin(yaw)), tall = G2.gfx.cam.aspect < 1, d2 = (o.d || 3.6) * (tall ? 1.45 : 1), a6 = tall ? 0.75 : o.a ?? 0.24, mid = m2.clone().addScaledVector(F, o.up ?? 0.5), put = (s2) => {
+        const p = mid.clone().addScaledVector(S3, s2 * d2 * cos(a6)).addScaledVector(F, d2 * sin(a6));
+        p.y = min(max(G2.floor(p.x, p.z) + 0.45, m2.y + 0.34), U.uWet.value.w - 0.6);
+        return p;
+      }, bad = (s2) => {
+        const p = put(s2);
+        return max(0, G2.floor(p.x, p.z) + 0.5 - m2.y) + max(0, Math.hypot(p.x, p.z) - 14.5);
+      }, s = o.s || (bad(1) - 0.5 * want <= bad(-1) + 0.5 * want ? 1 : -1), at3 = put(s), to = mid;
+      to.y += o.rise ?? 0.06;
+      return { at: at3.toArray(), to: to.toArray(), fov: o.fov || 46, foc: at3.distanceTo(m2), ap: 0.06, clear: 2.3, mid: V(mid.x, m2.y, mid.z), s, m: m2.clone(), F };
+    }
+    /** the eye on our side: whoever looks into that one shows us his own face as well */
+    near_eye(k, yaw, s = this.G.hunter?.sd || 1) {
+      return V(k.eye.x - s * 0.55 * cos(yaw), k.eye.y, k.eye.z + s * 0.55 * sin(yaw));
+    }
+    /** what bowl.js says of the brood, seen on everybody: who tastes that brothers are eaten gets a high red tail in a week */
+    redden(k, dt) {
+      const w = clamp2((this.B?.tads[0]?.tail || 0) * 1.35), r = k.red || 0;
+      if (abs(w - r) < 2e-3) return;
+      k.red = r + (w - r) * (1 - Math.exp(-dt * 0.8));
+      this.tail_(k);
+    }
+    tail_(k) {
+      k.grow("tail", max(0.02, (1 + 0.25 * (k.red || 0)) * (1 - (k.short || 0))));
+    }
+    /** it is round before the lip is there: what is left behind is the tail */
+    jump_(c3) {
+      const k = c3.k, m2 = this.G.hero.k.mouth, d2 = k.p.clone().sub(m2).setY(0).normalize();
+      k.yaw = Math.atan2(d2.x, d2.z);
+      c3.from = d2;
+      k.act("startle");
+    }
+    stub(c3) {
+      const k = c3.k, d2 = c3.from, G2 = this.G, p = V(k.p.x - d2.x * 0.42 * c3.len, k.p.y + 0.02, k.p.z - d2.z * 0.42 * c3.len);
+      return { p, cut: () => {
+        k.short = 1;
+        this.tail_(k);
+        {
+          const s = -(this.sd || 1), y = G2.hero.yaw;
+          k.v.set(d2.x * 3.4 - s * 2 * cos(y), 0.9, d2.z * 3.4 + s * 2 * sin(y));
+        }
+        c3.off = 0.25;
+        c3.seen = 0;
+        G2.say?.("dart", k.p);
+      } };
+    }
+    /** one is no longer there */
+    away(c3) {
+      c3.gone = 1;
+      const i = this.cousins.indexOf(c3);
+      if (i >= 0) this.cousins.splice(i, 1);
+      c3.k.g.removeFromParent();
+      const q3 = this.B?.tads[0];
+      if (q3) {
+        q3.n = max(0, q3.n - 8);
+        this.B.taste = Math.min(1, this.B.taste + 0.55);
+      }
+    }
+    /** it was quicker. And now? */
+    caught() {
+      const G2 = this.G, h = G2.hero, H2 = G2.hunter;
+      if (this.stage !== "family" || this.scene) return;
+      this.scene = 1;
+      this.lost = h.p.clone();
+      h.v.set(0, 0, 0);
+      G2.words.clear(true);
+      const s = this.duo(H2.mouth.clone(), H2.k.yaw);
+      H2.sd = s.s;
+      G2.pool.free_ = [s];
+      G2.eye.cut(s, 0.6);
+      this.grab = 1.5;
+    }
+    /** the two of you, eye to eye. Nothing moves. Then it was quicker */
+    held(dt) {
+      const G2 = this.G, h = G2.hero, H2 = G2.hunter, y = H2.k.yaw, m2 = H2.mouth, e2 = this.near_eye(H2.k, y);
+      h.v.set(0, 0, 0);
+      H2.k.v.set(0, 0, 0);
+      H2.alert = 1;
+      {
+        const q3 = clamp2(h.p.distanceTo(m2), H2.reach * 0.62, H2.reach * 0.86), b6 = 0.3 * (H2.sd || 1), k = 1 - Math.exp(-dt * 6);
+        h.p.lerp(V(m2.x + q3 * sin(y) + b6 * cos(y), clamp2(h.p.y, m2.y - 0.1, m2.y + 0.45), m2.z + q3 * cos(y) - b6 * sin(y)), k);
+        const d2 = Math.atan2(e2.x - h.p.x, e2.z - h.p.z) - h.yaw;
+        h.yaw += Math.atan2(sin(d2), cos(d2)) * k;
+      }
+      h.k.look(e2);
+      if ((this.grab -= dt) <= 0) {
+        this.grab = 0;
+        H2.strike({ p: h.p }, () => {
+          h.k.g.visible = false;
+          this.go("dark");
+        });
+      }
+    }
+    /** nothing at all, for as long as one breath. Then somebody opens their eyes: large ones, amber. The life went on */
+    dark(dt) {
+      const G2 = this.G, h = G2.hero, H2 = G2.hunter, o = G2.gfx.o, k = H2.k, s = k.b.soul;
+      if (this.t < 1.7) {
+        o.fade = min(1, o.fade + dt * 9);
+        h.v.set(0, 0, 0);
+        if (o.fade > 0.99 && this.frog0 && !this.land) {
+          this.frog0.free();
+          this.frog0 = null;
+        }
+        if (o.fade > 0.99 && G2.glider) this.wing ||= new Glider(G2, G2.glider());
+        return;
+      }
+      if (H2.st !== "you") {
+        const old = h.k;
+        H2.st = "you";
+        H2.body?.p.set(0, -99, 0);
+        k.p.copy(H2.home);
+        k.yaw = LAIR.yaw;
+        k.v.set(0, 0, 0);
+        h.become(k);
+        h.on = "floor";
+        h.len = k.len;
+        h.yaw = k.yaw;
+        old.g.removeFromParent();
+        G2.gfx.scene.add(k.g);
+        k.b.soul.kept = null;
+        k.mood({ hunger: 0.7, fear: 0 });
+        G2.guide.to(null);
+        Object.assign(G2.eye.how, { far: 1.05, plus: 0.9, up: 0.35, pitch: 0.16 });
+        const y = k.yaw + 0.34, m3 = k.p.clone();
+        m3.y += k.size.h * 0.72;
+        m3.x += sin(k.yaw) * 1.1;
+        m3.z += cos(k.yaw) * 1.1;
+        G2.eye.cut({ at: [m3.x + sin(y) * 2.5, m3.y + 0.22, m3.z + cos(y) * 2.5], to: [m3.x, m3.y - 0.04, m3.z], fov: 42, foc: 2.4, ap: 0.05, clear: 2.5 }, 0);
+        let n = 0;
+        for (const c4 of this.cousins) {
+          if (!c4.was) {
+            const a6 = n++;
+            c4.k.p.set(-1.9 + 1 * a6, -2.3 + 0.55 * (a6 % 3), 0.9 + 0.9 * (a6 * 2 % 3));
+            c4.k.v.set(0, 0, 0);
+            c4.froze = 1;
+          }
+          c4.seen = 0;
+          c4.dare = 0;
+          c4.wait = c4.was ? 1e9 : 5 + 3.4 * this.cousins.indexOf(c4);
+        }
+      }
+      const t = this.t - 1.7;
+      o.fade = max(0, 1 - ss(t, 0.1, 1.6));
+      s.one = [-1.1 * (1 - ss(t, 0.9, 2.3)), -1.1 * (1 - ss(t, 0.9, 2.3))];
+      let c3 = null, m2 = 1e9;
+      for (const q3 of this.cousins) {
+        const d2 = q3.k.p.distanceTo(k.p);
+        if (d2 < m2) {
+          m2 = d2;
+          c3 = q3;
+        }
+      }
+      k.look(t > 3.3 && c3 ? c3.k.p : G2.gfx.cam.position);
+      if (t > 5) {
+        s.one = null;
+        this.scene = 0;
+        G2.eye.yaw = k.yaw + 0.25;
+        G2.eye.pitch = 0.16;
+        G2.eye.cut(null, 2.2);
+        this.meals = 0;
+        this.calm = 3;
+        this.go("hunt");
+      }
+    }
+    /** and they come, because they are curious. Nobody says a word, and nobody presses the button for you */
+    hunt(dt) {
+      const G2 = this.G, h = G2.hero, I = G2.input, k = h.k, m2 = k.mouth, H2 = G2.hunter;
+      this.calm = h.v.length() < 0.4 ? this.calm + dt : 0;
+      this.since = this.full ? (this.since || 0) + dt : 0;
+      {
+        let n = null, d2 = 4.6;
+        for (const q3 of this.cousins) if (!q3.was) {
+          const l = q3.k.p.distanceTo(m2) + (q3.seen === 1 ? 0 : 3);
+          if (l < d2) {
+            d2 = l;
+            n = q3;
+          }
+        }
+        if (n && n.seen !== 1) n = null;
+        const Y6 = h.yaw, a_ = n ? Math.atan2(n.k.p.x - h.p.x, n.k.p.z - h.p.z) - Y6 : 0, a6 = Math.atan2(sin(a_), cos(a_));
+        this.look_n = n;
+        if (n && this.calm > 0.5 && I.mag < 0.1 && !this.side_ && !this.snap && H2.shame <= 0) h.yaw += a6 * (1 - Math.exp(-dt * 1.3));
+        const on3 = this.calm > 0.8 && I.mag < 0.1 && !(this.full && this.since > 2.8) && (n && (this.side_ || d2 < 3.1 && abs(a6) < 0.7) || this.snap || H2.shame > 0 || this.calm > 0.95 && !this.full);
+        if (on3 && !this.side_) {
+          const s = this.duo(m2.clone(), h.yaw, { want: n && abs(a6) > 0.12 ? a6 > 0 ? -1 : 1 : 0 });
+          this.side_ = 1;
+          G2.pool.free_ = [s];
+          this.sd = H2.sd = s.s;
+          this.near_ = 0;
+          G2.eye.cut(s, 1.15);
+        } else if (this.side_ && on3 && !this.near_ && n && n.seen === 1 && n.hi > 0.35 && !this.snap) {
+          this.near_ = 1;
+          const s = this.duo(m2.clone(), h.yaw, { s: this.sd, d: 2.75, up: 0.34, a: 0.22, rise: 0.18 });
+          G2.pool.free_ = [s];
+          G2.eye.cut(s, 2.6);
+        } else if (this.side_ && (I.mag > 0.1 || !on3)) {
+          this.off_ = (this.off_ || 0) + dt;
+          if (I.mag > 0.1 || this.off_ > (this.full ? 1 : 6.5)) {
+            this.side_ = 0;
+            this.off_ = 0;
+            G2.eye.cut(null, 1.1);
+          }
+        } else this.off_ = 0;
+      }
+      this.fright = max(0, (this.fright || 0) - dt);
+      k.mood({ hunger: this.full ? 0 : 0.7 });
+      const f = V(sin(h.yaw), 0, cos(h.yaw));
+      let c3 = null, best = H2.reach;
+      for (const q3 of this.cousins) {
+        const d2 = q3.k.p.clone().sub(m2), l = d2.length();
+        if (l < best && (l < 1 || d2.dot(f) / l > 0.1)) {
+          best = l;
+          c3 = q3;
+        }
+      }
+      if (H2.shame > 0.2 && H2.shame < 1.7) {
+      } else if (!this.full) k.look(this.side_ ? ((n_) => n_ ? n_.k.p : V(m2.x + 4 * f.x, m2.y + 0.3, m2.z + 4 * f.z))(this.look_n) : c3 ? c3.k.p : G2.guide.goal?.p || null);
+      const z = this.snap;
+      if (!z && I.hit.act && h.rest < 0) {
+        this.idle = 0;
+        h.rest = 0.8;
+        this.snap = { t: 0 };
+        const T_ = c3 && (c3.k.red || 0) > 0.82 && !c3.k.short;
+        if (T_) this.jump_(c3);
+        H2.flick(T_ ? this.stub(c3) : c3 ? prey(c3.k) : null, c3 ? () => {
+          if (!T_) this.away(c3);
+          this.meals++;
+          this.fright = 2.6;
+          this.look_ = 0;
+          [...this.cousins].filter((q3) => !q3.was).sort((a6, b6) => a6.k.p.distanceTo(m2) - b6.k.p.distanceTo(m2)).forEach((q3, j) => {
+            q3.seen = 0;
+            q3.wait = 4.2 + 2.6 * j;
+          });
+        } : null);
+      } else if (z) {
+        z.t += dt;
+        if (z.t > 0.75 && !H2.F) this.snap = null;
+      }
+      if (this.calm > 22 && this.t > 24) this.how("act", 22);
+      if (this.meals >= 3 || this.t > 90 || !this.cousins.some((q3) => !q3.was)) {
+        if (!this.full) {
+          this.full = 1;
+          k.look(null);
+        } else if (H2.shame <= 0 && this.side_) k.look(V(m2.x + 4 * f.x, m2.y + 0.6, m2.z + 4 * f.z));
+        if (this.since > 4.5 && this.left < 1.9 || this.t > 260) {
+          this.side_ = 0;
+          this.go(this.wing ? "rise" : "end");
+        }
+      }
+    }
+    /** where somebody floats who has come to look at you, now that you are this. The first goes right up to your eye and looks in; the others stay a little behind it, one never knows. After a while it goes down before your mouth: what is that? */
+    spot(c3) {
+      const k = this.G.hero.k, y = this.G.hero.yaw, s = this.sd || 1, L = this.cousins.filter((q3) => q3.seen === 1).sort((a7, b6) => b6.hi - a7.hi || 0), i = L.indexOf(c3), at3 = (p, f, side, up2) => V(p.x + f * sin(y) - side * cos(y), p.y + up2, p.z + f * cos(y) + side * sin(y));
+      if (i > 0) return at3(k.mouth, 1.75 + 0.35 * (i % 2), s * [0, -0.85, 0.95, -0.1][i % 4], [0, 0.42, -0.15, 0.95][i % 4]);
+      const u4 = ss(c3.hi, 3.6, 4.8), a6 = at3(k.eye, 0.97, s * -0.32, 0.06);
+      return a6.lerp(at3(k.mouth, 1.55, s * -0.3, 0.1), u4);
+    }
+    /** one more of the old kind, a little different, that goes about its business: it eats */
+    join(k, i, len2, was) {
+      const G2 = this.G, P = G2.pool, c3 = { was, a: i * 1.7, f: null, t: 0, len: len2, seen: 0, wait: was ? 20 : 6 + i * 2.7 };
+      if (!k.g.parent) G2.gfx.scene.add(k.g);
+      k.on = "water";
+      k.len = len2;
+      k.mood({ sleepy: 0, wonder: 0, joy: 0.25 });
+      if (!was) k.v.set(rnd(-1, 1), 0.8, 1.6);
+      this.cousins.push(c3);
+      Object.assign(c3, { k, see: (e2) => k.see(e2), step: (dt) => {
+        if (k.held) {
+          k.v.set(0, 0, 0);
+          k.step(dt, { go: 0, turn: 0, jump: 0, h: () => -99, water: U.uWet.value.w });
+          return;
+        }
+        c3.t -= dt;
+        if (!c3.f || c3.f.gone || c3.t < 0) {
+          let m2 = 1e9;
+          c3.f = null;
+          for (const f of P.food) if (!f.gone && f.k > 0.8 && f.way === void 0 && f !== G2.guide.goal?.f) {
+            const d2 = f.p.distanceTo(k.p) + 3 * ((f.i * 7 + i * 13) % 5);
+            if (d2 < m2) {
+              m2 = d2;
+              c3.f = f;
+            }
+          }
+          c3.t = 5;
+        }
+        this.redden(k, dt);
+        if (k.short) {
+          if (c3.off > 0) c3.off -= dt;
+          k.short = max(0, k.short - dt / 40);
+          this.tail_(k);
+        }
+        const v = k.v, stay = this.stage === "family" && this.t < 9;
+        let w;
+        const hp = G2.hero.p, near_ = hp.distanceTo(k.p);
+        c3.wait -= dt;
+        if (G2.hunter?.here && c3.seen === 1) {
+          c3.seen = 2;
+          k.look(null);
+        }
+        if (c3.seen === 0 && c3.wait < 0 && !G2.hunter?.here && (this.t < 40 || this.stage === "hunt")) {
+          c3.seen = 1;
+          c3.hi = 0;
+        }
+        if (c3.seen === 1) {
+          const hq = this.stage === "hunt" ? this.spot(c3) : hp;
+          w = hq.clone().sub(k.p);
+          const l2 = w.length() || 1;
+          k.look(this.stage === "hunt" ? this.near_eye(G2.hero.k, G2.hero.yaw) : hp);
+          if (this.stage === "hunt") w.multiplyScalar(min(3, l2 * 1.9) / l2);
+          else w.multiplyScalar((l2 > 1.15 ? 1 : -0.5) * 3.4 / l2);
+          if (l2 < (this.stage === "hunt" ? 0.5 : 1.7)) {
+            c3.hi += dt;
+            if (!c3.said) {
+              c3.said = 1;
+              k.act(["greet", "sniff", "grin", "nod"][i % 4]);
+            }
+          }
+          if (c3.hi > (this.stage === "hunt" ? 9 : 1.9) || c3.wait < (this.stage === "hunt" ? -20 : -7)) {
+            c3.seen = 2;
+            k.look(null);
+            if (this.stage === "hunt") {
+              c3.seen = 0;
+              c3.wait = 6;
+            }
+          }
+        } else if (c3.loit = this.stage === "hunt" && !was && !(this.fright > 0)) {
+          const go_ = 1 - ss(this.calm, 0.15, 0.9);
+          const j = this.cousins.filter((q4) => !q4.was).indexOf(c3), tall = G2.gfx.cam.aspect < 1, s = this.sd || 1, y = G2.hero.yaw, q3 = G2.hero.k.mouth, t = this.t * 0.5 + i * 2.1, f = (tall ? 1.15 + 0.22 * (j % 3) : 1.75 + 0.38 * (j % 3)) + 0.28 * sin(t) + 1 * go_, b6 = lerp2(s * -(0.7 + 0.62 * j) + 0.3 * cos(t * 0.8), ((j + 0.5) % 5 - 2) * 0.95, go_), u4 = [0.3, 0.95, 0.02, 0.62, 1.25][j % 5] * (tall ? 1.5 : 1) + 0.16 * sin(t * 1.3);
+          w = V(q3.x + f * sin(y) - b6 * cos(y), q3.y + u4, q3.z + f * cos(y) + b6 * sin(y)).sub(k.p);
+          const l2 = w.length() || 1;
+          w.multiplyScalar(min(4.2, l2 * 1.3) / l2);
+          const look = l2 < 2.5 && sin(t * 0.9 + i) > 0.1;
+          if (look !== !!c3.peek) {
+            c3.peek = look;
+            k.look(look ? this.near_eye(G2.hero.k, y) : null);
+          }
+        } else if (stay) {
+          const o = this.home, t = this.t, a6 = t * (0.62 + 0.05 * (i % 3)) + i * 1.047, r2 = 1.75 + 0.5 * (i % 2);
+          w = V(o.x + r2 * 1.35 * sin(a6), o.y + 0.85 * sin(i * 2.1), o.z + r2 * 0.8 * cos(a6)).sub(k.p);
+          w.multiplyScalar(2.4);
+          if (w.length() > 5) w.setLength(5);
+        } else {
+          w = c3.f ? c3.f.p.clone().sub(k.p) : V(sin(c3.a), 0, cos(c3.a));
+          const l2 = w.length() || 1;
+          w.multiplyScalar((l2 < 1 ? 5 : 2.6) / l2);
+        }
+        const H2 = G2.hunter, hunt = this.stage === "hunt", hush = !c3.dare && (H2?.here && H2.hush > 0 || this.stage === "dark" || hunt && this.fright > 0);
+        if (c3.dare && H2?.here) {
+          const m2 = H2.mouth, y = H2.k.yaw, y_ = y;
+          {
+            const q3 = H2.reach * 0.8 - 0.35 * ss(c3.near, 0.8, 2.4);
+            const b6 = 0.34 * (H2.sd || 1);
+            w = V(m2.x + q3 * sin(y) + b6 * cos(y), m2.y + 0.12, m2.z + q3 * cos(y) - b6 * sin(y)).sub(k.p);
+          }
+          const l2 = w.length() || 1;
+          w.multiplyScalar(min(3.4, l2 * 2.2) / l2);
+          k.look(this.near_eye(H2.k, y_));
+          if (l2 < 0.5 && !c3.said_) {
+            c3.said_ = 1;
+            k.act("greet");
+          }
+        } else if (hush) {
+          w = V(0, H2?.st === "come" && k.p.y > G2.floor(k.p.x, k.p.z) + 0.8 ? -0.8 : 0, 0);
+          k.look(H2.st === "you" ? k.p.clone().setY(k.p.y + 2) : H2.mouth);
+          c3.froze = 1;
+        } else if (c3.froze) {
+          c3.froze = 0;
+          k.look(null);
+          k.mood({ fear: 0 });
+        }
+        if (hush) k.mood({ fear: 0.6 });
+        if (hunt && !hush && G2.hero.v.length() > 0.5) {
+          c3.wait = max(c3.wait, 3 + i * 0.8);
+          if (c3.seen === 1) c3.seen = 0;
+          const e2 = k.p.clone().sub(G2.hero.p), q3 = e2.length();
+          if (q3 < 3.1) w.addScaledVector(e2, 5 * (3.1 - q3) / q3);
+        }
+        const l = c3.f ? c3.f.p.distanceTo(k.p) : 9;
+        for (const o of this.cousins) if (o.k && o.k !== k) {
+          const d2 = k.p.clone().sub(o.k.p), q3 = d2.length();
+          if (q3 < 1.15 && q3 > 0.01) w.addScaledVector(d2, 2.8 * (1.15 - q3) / q3);
+        }
+        if (c3.seen !== 1 && !hush && !c3.dare) {
+          const E = G2.gfx.cam.position, d2 = hp.clone().sub(E), l2 = d2.lengthSq() || 1, u4 = clamp2(k.p.clone().sub(E).dot(d2) / l2, 0, 1.1), q3 = k.p.clone().sub(E).addScaledVector(d2, -u4), m2 = q3.length(), r2 = 0.55 + 0.75 * u4;
+          if (m2 < r2) w.addScaledVector(q3, 6 * (r2 - m2) / (m2 || 1));
+          if (near_ < 1.35) w.addScaledVector(k.p.clone().sub(hp), 3.5 * (1.35 - near_) / (near_ || 1));
+        }
+        if (H2 && H2.st !== "away") for (const m2 of [H2.k.eye, H2.k.back]) {
+          if (m2 === H2.k.eye && c3.seen === 1 && this.stage === "hunt") continue;
+          const d2 = k.p.clone().sub(m2), q3 = d2.length();
+          if (q3 < 1.25 && !k.held) w.addScaledVector(d2, 6 * (1.25 - q3) / (q3 || 1));
+        }
+        if (c3.off > 0) w.set(v.x * 0.55, v.y * 0.4, v.z * 0.55);
+        if (c3.still) {
+          w.set(0, 0, 0);
+          v.set(0, 0, 0);
+          dt *= 0.15;
+        }
+        if (G2.eye.shot && G2.pool.free_ && !c3.dare) for (const s of G2.pool.free_) {
+          const A = s.at, X = s.mid.x - A[0], Y6 = s.mid.y - A[1], Z = s.mid.z - A[2], u4 = clamp2(((k.p.x - A[0]) * X + (k.p.y - A[1]) * Y6 + (k.p.z - A[2]) * Z) / (X * X + Y6 * Y6 + Z * Z), 0, 0.8), dx = k.p.x - A[0] - X * u4, dy = k.p.y - A[1] - Y6 * u4, dz = k.p.z - A[2] - Z * u4, q3 = hypot(dx, dy, dz) || 0.01, r2 = 1.9 - 0.8 * u4;
+          if (q3 < r2) {
+            const z = 5 * (r2 - q3) / q3;
+            w.x += dx * z;
+            w.y += dy * z;
+            w.z += dz * z;
+          }
+        }
+        v.lerp(w, 1 - Math.exp(-dt * 2.4));
+        k.p.addScaledVector(v, dt);
+        k.p.y = clamp2(k.p.y, G2.floor(k.p.x, k.p.z) + 0.3 * c3.len, U.uWet.value.w - 0.3 * c3.len);
+        const r = hypot(k.p.x, k.p.z), R = 15.6 - 0.75 * max(0, 0.8 - k.p.y);
+        if (r > R) {
+          k.p.x *= R / r;
+          k.p.z *= R / r;
+        }
+        if (c3.f && l < 0.3 + c3.f.r) {
+          c3.f.gone = 1;
+          P.ate(c3.f, k.mouth?.lengthSq() ? k.mouth : k.p);
+          k.act("gulp", 1, c3.f.p);
+          c3.f = null;
+        }
+        {
+          const T_ = c3.dare && H2?.here ? this.near_eye(H2.k, H2.k.yaw) : hunt && (c3.seen === 1 || c3.loit && c3.peek && !(k.short > 0.5)) ? this.near_eye(G2.hero.k, G2.hero.yaw) : null, q3 = T_ ? T_.distanceTo(k.p) : 9, face = T_ && q3 < (c3.loit ? 5 : 3);
+          if (face || hypot(v.x, v.z) > 0.2) {
+            let d2 = (face ? Math.atan2(T_.x - k.p.x, T_.z - k.p.z) : Math.atan2(v.x, v.z)) - k.yaw;
+            d2 = Math.atan2(sin(d2), cos(d2));
+            k.yaw += d2 * (1 - Math.exp(-dt * (face ? 5 : 6)));
+          }
+        }
+        k.step(dt, { go: hush ? 0 : 1, turn: 0, jump: 0, h: G2.floor, water: U.uWet.value.w });
+      } });
+    }
+    /** up through the skin of the water, over the rim: the whole yard, empty, yours. It stays there until somebody wants to go on */
+    end() {
+      const G2 = this.G;
+      if (!this.told.end) {
+        this.told.end = 1;
+        G2.input.any = false;
+        const N4 = G2.pool.at, K2 = [[[N4.x + 1.1, N4.y + 1.35, N4.z - 3], [N4.x, N4.y + 0.8, N4.z + 8]], [[3, 24, -29], [8, 6, 40]], [[120, 46, -56], [160, 34, 300]], [[220, 40, -52], [388, 157, 900]]];
+        G2.eye.cut((s) => {
+          const u4 = clamp2(s / 9) * 3, i = min(2, Math.floor(u4)), f = ss(u4 - i, 0, 1), m2 = (a6, b6) => a6.map((v, j) => lerp2(v, b6[j], f)), at3 = m2(K2[i][0], K2[i + 1][0]), to = m2(K2[i][1], K2[i + 1][1]);
+          return { at: at3, to, fov: 54, foc: lerp2(9, 300, clamp2(s / 9) ** 2), ap: 0.12, clear: 2 };
+        }, 0);
+      }
+      {
+        const u4 = ss(this.t, 1, 7), g = G2.gfx.o;
+        g.ex = lerp2(1.06, 0.86, u4);
+        g.sat = lerp2(1.1, 1.22, u4);
+        g.bloom = lerp2(0.05, 0.026, u4);
+      }
+      if (this.t > 11) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
+      if (this.t > 13 && G2.input.any) this.free();
+    }
+    /** one morning, up a stick out of the water. The old skin stays there, eyes shut, still holding on; and somebody sits on it who has the same eyes */
+    rise(dt) {
+      const G2 = this.G, I = G2.input, o = G2.gfx.o, h = G2.hero, W3 = this.wing, t = this.t - 1.1;
+      this.scene = 1;
+      G2.guide.to(null);
+      if (t < 0) {
+        o.fade = min(1, o.fade + dt * 3.2);
+        h.v.set(0, 0, 0);
+        if (o.fade > 0.95) work(12, W3.k.breed);
+        return;
+      }
+      if (W3.k.making && t > 1.9 && t < 2.5 && (this.late_ = (this.late_ || 0) + dt) < 20) {
+        this.t -= dt;
+        work(7, W3.k.breed);
+      }
+      if (!this.told.rise) {
+        this.told.rise = 1;
+        G2.words.clear(true);
+        I.any = false;
+        h.on = "fly";
+        const H2 = this.hatch = new Hatch(h.k, W3, V(9.8, 2.4, 12.4), new three_module_exports.Euler(0.35, 2.2, 0.28, "XZY"));
+        this.stick = H2;
+        G2.gfx.scene.add(W3.k.g);
+        let T_ = 0;
+        G2.eye.cut(() => {
+          if (this.stage === "rise") T_ = this.t;
+          return H2.eye(max(0, T_ - 1.1), G2.gfx.cam.aspect < 1);
+        }, 0);
+        Object.assign(o, { ex: 0.82, sat: 1.18, bloom: 0.018 });
+      }
+      if (I.hit.act && t > 2.2 && t < FREE - 1.4) this.t = 1.1 + FREE - 1.4;
+      o.fade = max(0, 1 - ss(t, 0.1, 1.3));
+      this.hatch.step(this.t - 1.1, dt, G2);
+      if (t > TELL) G2.words.say(
+        HOW[I.kind].fly,
+        G2.gfx.cam.aspect < 1 ? { y: 0.84 } : { x: 0.5, y: 0.78 }
+        /* beside his head, not behind it */
+      );
+      if (t > FREE && I.hit.act || t > GOES) {
+        this.told.lift = 1;
+        W3.k.b.soul.one = null;
+        this.go("soar");
+      }
+    }
+    /** the whole yard from above, for the first time. The way is laid; how one leans in it is one's own */
+    soar(dt) {
+      const G2 = this.G, I = G2.input, W3 = this.wing, g = W3.k, C2 = G2.gfx.cam, t = this.t, tall = C2.aspect < 1, yw = this.yw ??= Math.atan2(-this.stick.n.x, -this.stick.n.z), F = V(sin(yw), 0, cos(yw)), frame = (f, u5) => new three_module_exports.Quaternion().setFromRotationMatrix(new three_module_exports.Matrix4().makeBasis(V().crossVectors(u5, f), u5, f));
+      if (!this.told.soar) {
+        this.told.soar = 1;
+        I.any = false;
+        G2.words.clear(true);
+        const S3 = this.stick, c0 = C2.position.clone(), l0 = V(0, 0, -1).applyQuaternion(C2.quaternion).multiplyScalar(8.8).add(c0), v0 = C2.fov;
+        {
+          const u5 = g.up.clone().normalize(), f = V(sin(g.yaw), 0, cos(g.yaw));
+          f.addScaledVector(u5, -f.dot(u5)).normalize();
+          this.q0 = frame(f, u5);
+          this.f0 = g.p.clone().addScaledVector(f, HEAD2).addScaledVector(u5, TALL);
+        }
+        this.ox = this.oy = 0;
+        g.on = "air";
+        g.b.grip = null;
+        g.b.tuck = 0;
+        W3.wet = 0;
+        W3.size = 1;
+        G2.say?.("dart", g.p);
+        G2.eye.cut(() => {
+          const S4 = sight(this.t, C2.aspect < 1, c0, l0, v0), t2 = this.t;
+          if (t2 < 2.4) {
+            const e3 = g.eye.clone();
+            e3.y -= 0.35;
+            S4.to = l0.clone().lerp(e3, ss(t2, 0, 0.5)).lerp(V(...S4.to), ss(t2, 1.1, 2.4)).toArray();
+          }
+          S4.foc = Math.max(4, V(...S4.at).distanceTo(g.eye));
+          return S4;
+        }, 0);
+      }
+      {
+        const u5 = ss(t, 1, 8), q3 = G2.gfx.o;
+        q3.ex = lerp2(0.82, 0.8, u5);
+        q3.sat = lerp2(1.18, 1.22, u5);
+        q3.bloom = lerp2(0.018, 0.022, u5);
+      }
+      const r = V(1, 0, 0).applyQuaternion(C2.quaternion), u4 = V(0, 1, 0).applyQuaternion(C2.quaternion), near3 = ss(t, TURN - 0.4, TURN + 1.4), D = C2.position.distanceTo(g.p) / 9, x0 = this.ox, y0 = this.oy, hand = ss(t, 2.2, 3) * (1 - near3), on_ = Math.hypot(I.x, I.y) * hand > 0.1, hold_ = on_ ? 7 : 0.55, hx2 = this.hx = damp2(this.hx || 0, I.x * hand, hold_, dt), hy = this.hy = damp2(this.hy || 0, I.y * hand, hold_, dt), lx = this.lx = damp2(this.lx || 0, I.x * hand, 15, dt), ly = this.ly = damp2(this.ly || 0, I.y * hand, 15, dt), sx = this.sx = damp2(this.sx || 0, I.x * hand, 3.2, dt), sy = this.sy = damp2(this.sy || 0, I.y * hand, 3.2, dt), deep_ = V(0, 0, -1).applyQuaternion(C2.quaternion).setY(0).normalize(), X = (tall ? 0.5 : 1) * (hx2 * 4.4 * D + 0.5 * sin(t * 0.62) - (tall ? 0 : 1.7 * near3)), Y6 = -hy * (hy > 0 ? 1.25 : 2.3) * D + 0.4 * sin(t * 0.97 + 1) - 0.5 * near3;
+      this.oz = damp2(this.oz || 0, -hy * (hy < 0 ? 5 : 2.1), 2.2, dt);
+      this.ox += (X - this.ox) * (1 - Math.exp(-dt * 3.2));
+      this.oy += (Y6 - this.oy) * (1 - Math.exp(-dt * 3.2));
+      const vx = (this.ox - x0) / dt, vy = (this.oy - y0) / dt, go = way(t + 0.05).sub(way(t - 0.05)).multiplyScalar(10), k = ss(t, 0.1, 1.5), P = way(t).addScaledVector(r, this.ox).addScaledVector(u4, this.oy).addScaledVector(deep_, this.oz), H0 = this.f0.clone().addScaledVector(this.stick.n, 2.7 * ss(t, 0, 0.6) + 1.2 * t).add(V(0, 0.9 * t, 0)).lerp(P, k);
+      const gl_ = Math.hypot(go.x, go.z), kp = on_ ? this.kp = [I.x * hand, I.y * hand] : max(abs(hx2), abs(hy)) > 0.3 && this.kp || [0, 0], wish = V(go.x, 0, go.z).addScaledVector(r, kp[0] * (gl_ + 11)).addScaledVector(deep_, -kp[1] * (gl_ * 0.7 + 7));
+      const held = max(abs(hx2), abs(hy));
+      const along = hx2 * (go.x * r.x + go.z * r.z) / (gl_ || 1) * 1.25;
+      this.ag = clamp2((this.ag || 0) + ((this.tf || 0) < -0.3 ? dt : -dt * 0.3), 0, 6);
+      {
+        const wind = ss(this.ag, 2.6, 5.4);
+        this.tf = damp2(this.tf || 0, on_ ? clamp2(along, -lerp2(1.2, 0.45, wind), 0.8) : -lerp2(0.94, 0.4, wind) * ss(held, 0.12, 0.5), 5, dt);
+      }
+      if (t > 4.4 && t < TURN - 1) this.t += dt * this.tf * ss(gl_, 4, 12);
+      const y1 = Math.atan2(wish.x, wish.z), y2 = Math.atan2(C2.position.x - g.p.x, C2.position.z - g.p.z) - 0.62, a6 = near3 > 0.02 || go.length() < 3 && held < 0.2 ? y2 : y1, e0 = Math.atan2(sin(a6 - yw), cos(a6 - yw)), ec = Math.atan2(sin(y2 + 0.62 - yw), cos(y2 + 0.62 - yw)), rd = this.rd = held > 0.15 && t < TURN - 1 && abs(e0) > 1.9 ? this.rd || Math.sign(ec) : 0, e2 = rd && Math.sign(e0) !== rd ? e0 + 2 * PI * rd : e0, w1 = e2 * (1 - Math.exp(-dt * lerp2(6.5, 3.2 + 3.6 * held, ss(t, 1, 2.2)))) * ss(t, 0.3, 0.65), w = this.w_ = held > 0.02 ? damp2(this.w_ ?? w1, w1, 16, dt) : w1;
+      this.yw += w;
+      const bank = clamp2(-w / dt * 0.26, -0.6, 0.6) * ss(t, 0.7, 1.4) * (1 - near3) + clamp2(vx * 0.1, -0.4, 0.4) * (Math.cos(yw - Math.atan2(-r.z, r.x) - PI / 2) > 0 ? -1 : 1), side = V(-cos(yw), 0, sin(yw));
+      this.bk = damp2(this.bk || 0, bank, 4, dt);
+      const lift = clamp2((go.y + vy) * 0.035 - hy * 0.22, -0.42, 0.5), U2 = V(0, 1, 0).addScaledVector(side, this.bk).addScaledVector(F, -lift).addScaledVector(r, lx * 0.46).addScaledVector(deep_, -ly * 0.4).normalize();
+      W3.clear = ss(t, 2, 3);
+      W3.flash = min(1, Math.hypot(lx - sx, ly - sy) * 1.5);
+      {
+        const f = V(sin(this.yw), 0, cos(this.yw));
+        f.addScaledVector(U2, -f.dot(U2)).normalize();
+        const Q5 = this.q0.clone().slerp(frame(f, U2), ss(t, 0, 0.55)), up2 = V(0, 1, 0).applyQuaternion(Q5), fw = V(0, 0, 1).applyQuaternion(Q5), y = Math.abs(up2.y) < 4e-3 ? 4e-3 * (up2.y < 0 ? -1 : 1) : up2.y;
+        g.up.copy(up2);
+        g.yaw = Math.atan2(fw.x - up2.x * fw.y / y, fw.z - up2.z * fw.y / y);
+        g.p.copy(H0).addScaledVector(fw, -HEAD2).addScaledVector(up2, -TALL);
+      }
+      g.v.set(0, clamp2(vy, -2, 2), 0);
+      const push = min(1, I.mag * 1.2);
+      W3.up = damp2(W3.up, 0, 6, dt);
+      W3.open = 1;
+      W3.ready = damp2(W3.ready || 0, 0, 3, dt);
+      W3.beat = damp2(W3.beat, t < 2.6 ? 1 : max(0.88 * near3, push * 0.85, ss(sin(t * 0.85 + 0.6), 0.2, 0.6)), 5, dt);
+      {
+        const to = C2.position.clone().sub(g.p).normalize();
+        g.look(t < 5.2 && held < 0.2 || !on_ && held > 0.16 || t > TURN - 0.6 || t > 9.4 && t < 10.7 ? C2.position : g.p.clone().addScaledVector(F, 12).addScaledVector(to, 14).add(V(0, 1.5, 0)));
+      }
+      if (W3.beat > 0.35) G2.say?.("flit", g.p, W3.beat);
+      g.b.tuck = ss(t, 0.5, 1.6);
+      g.mood({ joy: 0.5, wonder: lerp2(0.7, 0.4, ss(t, 4, 6)), hunger: 0 });
+      g.step(dt, { go: 0, h: () => -99, water: null });
+      W3.step(dt);
+      if (t > TURN + 2) G2.words.say(["one of a hundred"], { x: -0.44, y: 0.82, size: 0.4 });
+      if (t < TURN + 1) I.any = false;
+      if (t > TURN + 3 && I.hit.act || t > TURN + 7 && I.any) this.bye ||= t;
+      if (this.bye) {
+        G2.gfx.o.fade = ss(t - this.bye, 0, 0.7);
+        if (t - this.bye > 0.75) {
+          g.g.removeFromParent();
+          W3.root.visible = false;
+          G2.words.clear(true);
+          this.free();
+          G2.gfx.o.fade = 1;
+        }
+      }
+    }
+    /** and then one may stay: the water is clear, the family is at work, and nothing is asked */
+    free() {
+      const G2 = this.G;
+      Object.assign(G2.gfx.o, G2.hour?.o || {});
+      this.B = null;
+      if (G2.hero.on === "floor" || G2.hero.on === "fly" || G2.hero.on === "land") {
+        const c3 = this.cousins.find((q3) => !q3.was) || this.cousins[0];
+        if (G2.hero.on === "floor") G2.hero.k.g.removeFromParent();
+        if (c3) {
+          this.cousins.splice(this.cousins.indexOf(c3), 1);
+          const l = c3.len;
+          G2.hero.become(c3.k);
+          G2.hero.len = l;
+        }
+        G2.hero.on = "water";
+      }
+      if (G2.hunter?.here) {
+        G2.hunter.k.g.removeFromParent();
+        G2.hunter.st = "away";
+      }
+      this.lost = null;
+      Object.assign(G2.eye.how, { far: 2.9, plus: 0.7, up: 0, pitch: 0.13 });
+      this.scene = 0;
+      G2.input.loose(false);
+      G2.pool.glow(0);
+      G2.pool.want = 0;
+      G2.hero.p.set(-3, -0.8, 1);
+      G2.hero.v.set(0, 0, 0);
+      G2.eye.cut(null, this.bye ? 0 : 1.6);
+      this.go("stay");
+      G2.save.done = 1;
+      G2.keep?.();
+    }
+    /** nothing is asked. But who stops for a while is looked at: it turns round, and is glad that you are still there */
+    stay(dt) {
+      const G2 = this.G;
+      if (G2.gfx.o.fade > 0) G2.gfx.o.fade = max(0, G2.gfx.o.fade - dt * 0.9);
+      const h = G2.hero, k = h.k, c3 = G2.gfx.cam.position, t = this.idle_ = G2.input.mag < 0.1 && h.v.length() < 0.7 ? (this.idle_ || 0) + dt : 0;
+      if (t > 1 && t < 4.6) {
+        const w = Math.atan2(c3.x - h.p.x, c3.z - h.p.z) + 0.35;
+        h.yaw += Math.atan2(sin(w - h.yaw), cos(w - h.yaw)) * (1 - Math.exp(-dt * 2.6));
+        k.look(c3);
+        this.saw = 1;
+        if (t > 2.2 && !this.wink) {
+          this.wink = 1;
+          k.act("greet");
+        }
+      } else if (this.saw) {
+        this.saw = this.wink = 0;
+        k.look(null);
+      }
+      if (t > 24) this.idle_ = 0.9;
+    }
+    see(e2) {
+      if (this.land && !this.land.over) this.land.see(e2);
+      if (this.wing && (this.stage === "rise" || this.stage === "soar")) this.wing.k.see(e2);
+      this.G.guide.see(e2);
+      this.G.hunter?.see(e2);
+      this.clutch?.see(e2);
+      for (const c3 of this.cousins) c3.see?.(e2);
+    }
+    at() {
+      return this.stage === "end" || this.stage === "rise" || this.stage === "soar" ? this.G.gfx.cam.position : this.stage === "ashore" ? this.land.F.p : this.G.hero.p;
+    }
+  };
+
   // rooms/yard.js
   async function room(G2) {
     const all2 = () => [...G2.gfx.scene.children, ...G2.gfx.glass.children], base = new Set(all2()), land = G2.land = new Land(G2), grass = new Grass(G2), b6 = bed(G2, land), dry1 = all2().filter((m2) => !base.has(m2)), sau = G2.sau = new Saucer(G2);
@@ -55622,7 +56186,7 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
     G2.nowords = G2.Q.has("nowords");
     G2.nymph ||= () => new Kin(G2, NYM, { near: false, seed: 3, later: true });
     if (G2.Q.has("land")) G2.frog ||= (g) => new Kin(G2, froglet(g), { near: false, seed: 6, later: true });
-    if (G2.Q.has("dry")) G2.glider ||= () => new Kin(G2, GLIDER, { near: false, seed: 4, later: true });
+    G2.glider ||= () => new Kin(G2, GLIDER, { near: false, seed: 4, later: true });
     const play = G2.Q.has("look") ? null : G2.play = new Play(G2, sau);
     return { step(dt) {
       play?.step(dt);
@@ -55661,7 +56225,7 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
   G.gfx = new Gfx(cv);
   G.input = new Input(cv);
   G.sound = new Sound(G);
-  G.say = (n, at2, k) => G.sound.say(n, at2, k);
+  G.say = (n, at3, k) => G.sound.say(n, at3, k);
   window.__hand = (k) => G.input.use(k);
   var size = G.size = () => {
     const k = Math.min(devicePixelRatio, +Q4.get("px") || [1, 1.35, 2][G.set.q]), m2 = Q4.has("px") ? 1 : Math.sqrt(Math.min(1, [13e5, 24e5, 5e6][G.set.q] / (innerWidth * innerHeight * k * k)));
@@ -55717,9 +56281,9 @@ Stuff s=stuff(L.alb,L.rough,L.ao);s.coat=L.coat;s.coatR=L.coatR;s.coatN=normaliz
     console.log("> first picture", performance.now() - t0 | 0);
     const l = document.getElementById("load");
     if (l) {
-      l.style.transition = "opacity .6s";
+      l.style.transition = "opacity 1.1s ease-in-out";
       l.style.opacity = 0;
-      setTimeout(() => l.remove(), 640);
+      setTimeout(() => l.remove(), 1150);
     }
     window.done = 1;
     run();
