@@ -2,7 +2,7 @@
 
 A forgotten back yard has room for a hundred kinds of animals, and has none. You are the first: one small orange fish in an old clay bowl.
 
-This is a first look, about two minutes long. Follow the lit balls round the bowl, lay seven eggs on the sunny sand, wake them one after the other and swim off as the one you like best. Then somebody large moves in. It sees only what moves, so let go and hold still. If it gets you all the same, you play on as the hunter. Legs and dry land are being built and will turn up here one after the other.
+This is a first look, about two minutes long. Follow the lit balls round the bowl, lay seven eggs on the sunny sand, wake them one after the other and swim off as the one you like best. Then somebody large moves in. It sees only what moves, so let go and hold still. If it gets you all the same, you play on as the hunter. The small ones near it grow a red tail: bite there and you get only the tail, and it grows again. Legs and dry land are being built and will turn up here one after the other.
 
 **Play: https://roygbiv36.github.io/distant-cousins/**
 
