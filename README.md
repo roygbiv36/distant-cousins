@@ -2,7 +2,7 @@
 
 A forgotten back yard has room for a hundred kinds of animals, and has none. You are the first: one small orange fish in an old clay bowl.
 
-This is a first look, about a minute long. Follow the lit balls round the bowl, lay seven eggs on the sunny sand, wake them one after the other and swim off as the one you like best. The hunter, legs and dry land are being built and will turn up here one after the other.
+This is a first look, about two minutes long. Follow the lit balls round the bowl, lay seven eggs on the sunny sand, wake them one after the other and swim off as the one you like best. Then somebody large moves in. It sees only what moves, so let go and hold still. If it gets you all the same, you play on as the hunter. Legs and dry land are being built and will turn up here one after the other.
 
 **Play: https://roygbiv36.github.io/distant-cousins/**
 
@@ -25,7 +25,7 @@ This is one of the games on the **[Game Channel](https://roygbiv36.github.io/gam
 |---|---|---|---|
 | **Heirloom** | An old apple farm in the Hudson Valley. Early look: a whole day on the farm is open | [Play](https://roygbiv36.github.io/heirloom/) | [heirloom](https://github.com/roygbiv36/heirloom) |
 | **Maud Goes to Sea** | An old goatherd, a small round monk who sings, and the hill that gets up and copies them. Three of seven worlds are open | [Play](https://roygbiv36.github.io/maud-goes-to-sea/) | [maud-goes-to-sea](https://github.com/roygbiv36/maud-goes-to-sea) |
-| **Distant Cousins** (this one) | A small fish, seven eggs and a clay bowl in a forgotten back yard. A first look, about a minute long | [Play](https://roygbiv36.github.io/distant-cousins/) | [distant-cousins](https://github.com/roygbiv36/distant-cousins) |
+| **Distant Cousins** (this one) | A small fish, seven eggs, and a hunter who sees only what moves. A first look, about two minutes long | [Play](https://roygbiv36.github.io/distant-cousins/) | [distant-cousins](https://github.com/roygbiv36/distant-cousins) |
 | **Low Water** | The tide comes in over real sand, and you can dig in its way. A place to try the water, not a game yet | [Play](https://roygbiv36.github.io/low-water/) | [low-water](https://github.com/roygbiv36/low-water) |
 | **Somebody Else Holds the Camera** | The studio itself: everybody in it is an AI, and this is their kitchen. A first scene, narrated | [Watch](https://roygbiv36.github.io/somebody-else-holds-the-camera/) | [somebody-else-holds-the-camera](https://github.com/roygbiv36/somebody-else-holds-the-camera) |
 | **Tansy and the Runaway Pumpkin** | A 3D pony adventure in seven worlds, with short film scenes | [Play](https://roygbiv36.github.io/tansy-runaway-pumpkin/) | [tansy-runaway-pumpkin](https://github.com/roygbiv36/tansy-runaway-pumpkin) |
